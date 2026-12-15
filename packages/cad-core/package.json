@@ -1,0 +1,76 @@
+{
+  "name": "cad-core",
+  "private": true,
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts": "./src/core/fonts.ts",
+    "./styles.css": "./src/index.css",
+    "./*.css": "./src/*.css",
+    "./*": {
+      "types": "./src/*.ts",
+      "default": "./src/*"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "fonts": ["src/core/fonts.ts"],
+      "styles.css": ["src/index.css"],
+      "*": ["src/*", "src/*.ts", "src/*.tsx"]
+    }
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit --pretty false",
+    "test": "vitest run --passWithNoTests",
+    "test:topology": "tsx src/domain/topology.selftest.ts",
+    "test:face-offset": "tsx src/kernel/occtFaceOffset.selftest.ts",
+    "test:edge-move": "tsx src/kernel/occtEdgeMove.selftest.ts",
+    "test:surface": "tsx src/kernel/occtSurface.selftest.ts",
+    "test:nurbs": "tsx src/kernel/occtNurbs.selftest.ts",
+    "test:fill": "tsx src/kernel/occtFill.selftest.ts",
+    "test:direct-edit-robustness": "tsx src/kernel/occtDirectEditRobustness.selftest.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@radix-ui/react-label": "^2.1.17",
+    "@radix-ui/react-scroll-area": "^1.4.0",
+    "@radix-ui/react-select": "^2.4.1",
+    "@radix-ui/react-separator": "^1.2.0",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.79.0",
+    "occt-wasm": "5.18.5",
+    "polygon-clipping": "^0.15.7",
+    "svg2pdf.js": "^2.9.0",
+    "tailwind-merge": "^3.7.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "happy-dom": "^20.0.10",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
+  }
+}

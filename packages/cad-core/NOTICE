@@ -1,0 +1,12 @@
+CAD Core
+Copyright 2026 CAD Core contributors
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file in this directory.
+
+This product includes third-party software. See THIRD_PARTY_NOTICES
+and src/core/fonts/NOTICE.md.
+
+crates/cad-kernel (the Rust 2D kernel and its generated WASM output in
+packages/cad-core/src/kernel/pkg) is licensed under the MIT License.
+The rest of this project is licensed under the Apache License, Version 2.0.

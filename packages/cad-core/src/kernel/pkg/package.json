@@ -1,0 +1,17 @@
+{
+  "name": "cad-kernel",
+  "type": "module",
+  "description": "2D CAD kernel (boolean / offset) compiled to WASM",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "cad_kernel_bg.wasm",
+    "cad_kernel.js",
+    "cad_kernel.d.ts"
+  ],
+  "main": "cad_kernel.js",
+  "types": "cad_kernel.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

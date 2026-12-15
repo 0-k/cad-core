@@ -1,0 +1,891 @@
+import { getCoreConfig } from "../core/config";
+
+export type Unit = "mm" | "cm" | "m";
+
+export type Vec2 = { x: number; y: number };
+
+export type LineStyle = "solid" | "dashed" | "center";
+
+/** Reference to a movable point on an entity. */
+export type PointRef = {
+  entityId: string;
+  /** start|end|center|origin|from|to|v0|v1|… */
+  role: string;
+};
+
+/** Sketch plane orientation for a layer (default Top = XY). */
+export type SketchPlaneId = "top" | "front" | "side";
+
+/**
+ * Layer plane id. `"custom"` is stored only on CadLayer; `normalizeSketchPlane`
+ * still maps unknown values (including `"custom"`) to `"top"` so older clients
+ * degrade without crashing.
+ */
+export type LayerPlaneId = SketchPlaneId | "custom";
+
+/** Orthonormal right-handed frame for a custom sketch plane. */
+export type PlaneFrameJson = {
+  origin: { x: number; y: number; z: number };
+  u: { x: number; y: number; z: number };
+  v: { x: number; y: number; z: number };
+  n: { x: number; y: number; z: number };
+};
+
+export type CadLayer = {
+  id: string;
+  name: string;
+  color: string;
+  visible: boolean;
+  locked: boolean;
+  strokeWidthMm: number;
+  /**
+   * Sketch plane orientation. Entities on this layer use UV local coords;
+   * Top = XY, Front = XZ, Side = YZ. `"custom"` uses `frame`. Default `"top"`.
+   */
+  plane?: LayerPlaneId;
+  /**
+   * Offset of this layer's sketch plane along its normal from the document
+   * origin (mm). Historically named offsetZMm (Top normal = +Z).
+   * For custom frames this is along `frame.n`.
+   */
+  offsetZMm?: number;
+  /** Optional bind to CadParameter.id for offsetZMm. */
+  offsetZParamId?: string;
+  /** Present when `plane === "custom"`. Ignored by older clients. */
+  frame?: PlaneFrameJson;
+};
+
+/** Named document parameter (lengths in mm by convention). */
+export type CadParameter = {
+  id: string;
+  name: string;
+  value: number;
+  /** Optional expression (e.g. `seatHeight*2+10`); value is derived when set. */
+  expression?: string;
+};
+
+type EntityBase = {
+  id: string;
+  layerId: string;
+  /** Flat selection group — members move/select together. */
+  groupId?: string;
+  stroke?: string;
+  strokeWidthMm?: number;
+  lineStyle?: LineStyle;
+};
+
+/** Bill-of-materials line linked to drawing entities and/or solid features. */
+export type BomItem = {
+  id: string;
+  partNumber: string;
+  name: string;
+  qty: number;
+  entityIds: string[];
+  featureIds: string[];
+  notes?: string;
+  /** Where the row came from when imported (opaque product/plugin string). */
+  source?: string;
+  sourceRef?: string;
+};
+
+export type LineEntity = EntityBase & {
+  type: "line";
+  start: Vec2;
+  end: Vec2;
+};
+
+export type RectEntity = EntityBase & {
+  type: "rect";
+  origin: Vec2;
+  width: number;
+  height: number;
+};
+
+export type CircleEntity = EntityBase & {
+  type: "circle";
+  center: Vec2;
+  radius: number;
+};
+
+/** Axis-aligned ellipse (center + radii). */
+export type EllipseEntity = EntityBase & {
+  type: "ellipse";
+  center: Vec2;
+  radiusX: number;
+  radiusY: number;
+};
+
+/**
+ * Stadium / pill: axis-aligned rounded rectangle with end-cap radius
+ * equal to half the short side (full semicircle caps).
+ */
+export type PillEntity = EntityBase & {
+  type: "pill";
+  origin: Vec2;
+  width: number;
+  height: number;
+};
+
+export type DimensionEntity = EntityBase & {
+  type: "dimension";
+  from: Vec2;
+  to: Vec2;
+  /**
+   * Offset of dimension line from measured segment (mm).
+   * DIN EN ISO 129-1 default used in UI: 10 mm.
+   */
+  offset: number;
+};
+
+/** Drafting text (height in model mm). */
+export type TextEntity = EntityBase & {
+  type: "text";
+  origin: Vec2;
+  content: string;
+  heightMm: number;
+  rotationDeg?: number;
+};
+
+/**
+ * Open cubic spline through control points (Catmull-Rom / NURBS-style preview).
+ * Degree is fixed at 3 for v1.
+ */
+export type SplineEntity = EntityBase & {
+  type: "spline";
+  controlPoints: Vec2[];
+  closed?: boolean;
+};
+
+/** Polyline vertex; optional AutoCAD bulge = tan(Δθ/4) for the segment to the next vertex. */
+export type PolylineVertex = Vec2 & { bulge?: number };
+
+export type PolylineEntity = EntityBase & {
+  type: "polyline";
+  vertices: PolylineVertex[];
+  closed: boolean;
+};
+
+/** Circular arc; angles in radians from +X, CCW positive when `ccw`. */
+export type ArcEntity = EntityBase & {
+  type: "arc";
+  center: Vec2;
+  radius: number;
+  startAngle: number;
+  endAngle: number;
+  ccw: boolean;
+};
+
+export type CadEntity =
+  | LineEntity
+  | RectEntity
+  | CircleEntity
+  | EllipseEntity
+  | PillEntity
+  | DimensionEntity
+  | PolylineEntity
+  | ArcEntity
+  | TextEntity
+  | SplineEntity;
+
+export type SheetSize = "A4" | "A3" | "A2" | "A1" | "Letter" | "Legal";
+export type SheetMode = "infinite" | "document";
+export type SheetOrientation = "portrait" | "landscape";
+
+/**
+ * DIN 6771-1 Schriftfeld fields (180×27 mm).
+ * Legacy keys (material, drawnBy, date, revision) remain for older saves.
+ */
+export type TitleBlock = {
+  /** Zulässige Abweichungen */
+  zulAbw: string;
+  /** Oberfläche */
+  surface: string;
+  /** Maßstab */
+  scale: string;
+  /** Bearb. name */
+  bearb: string;
+  bearbDate: string;
+  /** Gepr. name */
+  gepr: string;
+  geprDate: string;
+  /** Norm name */
+  norm: string;
+  normDate: string;
+  /** Benennung */
+  title: string;
+  /** Zeichnungsnummer */
+  drawingNo: string;
+  /** Ersatz für */
+  replaces: string;
+  /** Ersetzt durch */
+  replacedBy: string;
+  /** Company / logo text */
+  company: string;
+  /** Blatt */
+  sheet: string;
+  /** @deprecated prefer surface */
+  material: string;
+  /** @deprecated prefer bearb */
+  drawnBy: string;
+  /** @deprecated prefer bearbDate */
+  date: string;
+  revision: string;
+};
+
+export type SheetSettings = {
+  mode: SheetMode;
+  size: SheetSize;
+  /** Paper orientation; portrait uses catalog size as-is, landscape swaps W/H. */
+  orientation: SheetOrientation;
+  showTitleBlock: boolean;
+  titleBlock: TitleBlock;
+  /**
+   * When true in document mode, draw Top / Front / Side plan projections
+   * of solids in a standard sheet layout.
+   */
+  multiview?: boolean;
+};
+
+export const STROKE_WIDTH_PRESETS_MM = [0.25, 0.5, 0.75, 1] as const;
+
+export function DEFAULT_TITLE_BLOCK(): TitleBlock {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    zulAbw: "",
+    surface: "",
+    scale: "1:1",
+    bearb: "",
+    bearbDate: today,
+    gepr: "",
+    geprDate: "",
+    norm: "",
+    normDate: "",
+    title: "Untitled",
+    drawingNo: "—",
+    replaces: "",
+    replacedBy: "",
+    company: getCoreConfig().titleBlockCompany,
+    sheet: "1 / 1",
+    material: "",
+    drawnBy: "",
+    date: today,
+    revision: "A",
+  };
+}
+
+export const DEFAULT_SHEET = (): SheetSettings => ({
+  mode: "infinite",
+  size: "A4",
+  orientation: "portrait",
+  showTitleBlock: true,
+  titleBlock: DEFAULT_TITLE_BLOCK(),
+});
+
+/** Sheet sizes in mm (portrait). */
+export const SHEET_SIZE_MM: Record<SheetSize, { width: number; height: number }> =
+  {
+    A4: { width: 210, height: 297 },
+    A3: { width: 297, height: 420 },
+    A2: { width: 420, height: 594 },
+    A1: { width: 594, height: 841 },
+    Letter: { width: 215.9, height: 279.4 },
+    Legal: { width: 215.9, height: 355.6 },
+  };
+
+export type CoincidentConstraint = {
+  id: string;
+  type: "coincident";
+  a: PointRef;
+  b: PointRef;
+};
+
+export type DistanceConstraint = {
+  id: string;
+  type: "distance";
+  a: PointRef;
+  b: PointRef;
+  distanceMm: number;
+};
+
+/** Make a line horizontal (dy → 0), keeping start fixed. */
+export type HorizontalConstraint = {
+  id: string;
+  type: "horizontal";
+  entityId: string;
+};
+
+/** Make a line vertical (dx → 0), keeping start fixed. */
+export type VerticalConstraint = {
+  id: string;
+  type: "vertical";
+  entityId: string;
+};
+
+/** Make line B parallel to line A (rotate B about its start). */
+export type ParallelConstraint = {
+  id: string;
+  type: "parallel";
+  aEntityId: string;
+  bEntityId: string;
+};
+
+/** Make line B the same length as line A (scale B about its start). */
+export type EqualConstraint = {
+  id: string;
+  type: "equal";
+  aEntityId: string;
+  bEntityId: string;
+};
+
+/** Angle between two lines (degrees). Rotates B about its start. */
+export type AngleConstraint = {
+  id: string;
+  type: "angle";
+  aEntityId: string;
+  bEntityId: string;
+  angleDeg: number;
+};
+
+/** Line tangent to circle (translate line along its normal). */
+export type TangentConstraint = {
+  id: string;
+  type: "tangent";
+  lineEntityId: string;
+  circleEntityId: string;
+};
+
+export type CadConstraint =
+  | CoincidentConstraint
+  | DistanceConstraint
+  | HorizontalConstraint
+  | VerticalConstraint
+  | ParallelConstraint
+  | EqualConstraint
+  | AngleConstraint
+  | TangentConstraint;
+
+export type SketchFeature = {
+  id: string;
+  kind: "sketch";
+  name?: string;
+  profileEntityIds: string[];
+  suppressed?: boolean;
+};
+
+export type ExtrudeDirection = "positive" | "midplane" | "twoDir";
+
+/**
+ * Sketch-plane array of an extrude tool (X/Y = U/V of the sketch frame).
+ * Optional on ExtrudeFeature so older documents stay valid JSON.
+ * A 1D row is `countU` + `spacingU`; omit `countV` / `spacingV` or set
+ * `countV` to 1. Y is only hashed when countV > 1.
+ */
+export type SketchArray =
+  | {
+      kind: "linear";
+      countU: number;
+      countV?: number;
+      spacingU: number;
+      spacingV?: number;
+      spacingUParamId?: string;
+      spacingVParamId?: string;
+    }
+  | {
+      kind: "circular";
+      count: number;
+      angleDeg: number;
+      centerU: number;
+      centerV: number;
+    };
+
+export type ExtrudeFeature = {
+  id: string;
+  kind: "extrude";
+  name?: string;
+  sketchId: string;
+  depthMm: number;
+  /** Optional bind to CadParameter.id for depthMm. */
+  depthParamId?: string;
+  /**
+   * Start offset from the sketch plane along +Z (mm).
+   * Solid spans [offsetMm, offsetMm + depthMm] for positive direction.
+   */
+  offsetMm?: number;
+  offsetParamId?: string;
+  /**
+   * positive (default): plane → +depth
+   * midplane: ±depth/2 about plane
+   * twoDir: +depth and −depth2Mm about plane
+   */
+  direction?: ExtrudeDirection;
+  /** Negative-side depth when direction === "twoDir". */
+  depth2Mm?: number;
+  depth2ParamId?: string;
+  /** Profile boolean before extrude (not mesh CSG). */
+  combine: "none" | "union" | "difference" | "intersect" | "xor";
+  /**
+   * `"regions"` nests holes and islands. Undefined / `"rings"` is the
+   * legacy per-entity extrude (first ring only when combine is none).
+   */
+  profileMode?: "rings" | "regions";
+  /** Undefined = `"new"` (today). Join/cut consume `targetFeatureId`. */
+  op?: "new" | "join" | "cut";
+  /** Body to join with / cut; must appear earlier in `featureOrder`. */
+  targetFeatureId?: string;
+  /**
+   * Extrude against the plane normal. The occupied interval is reflected
+   * about the sketch plane (midplane is unchanged; twoDir swaps the sides).
+   */
+  flip?: boolean;
+  /** Cut only: depth = target bounding-box diagonal. */
+  throughAll?: boolean;
+  /** Pattern the tool in the sketch plane, then one boolean against the target. */
+  array?: SketchArray;
+  suppressed?: boolean;
+};
+
+export type RevolveFeature = {
+  id: string;
+  kind: "revolve";
+  name?: string;
+  sketchId: string;
+  angleDeg: number;
+  /**
+   * Rotation axis in the sketch plane.
+   * Prefer `axisEntityId` (a sketch line). Else explicit `axisFrom`/`axisTo`.
+   * Legacy docs may only have `axis: "y" | "x"`.
+   */
+  axisEntityId?: string;
+  axisFrom?: Vec2;
+  axisTo?: Vec2;
+  /** @deprecated Prefer axisEntityId / axisFrom+axisTo */
+  axis?: "y" | "x";
+  /** Profile boolean before revolve (same set as Extrude). */
+  combine?: ExtrudeFeature["combine"];
+  suppressed?: boolean;
+};
+
+/** Soft cap for persisted OCCT BREP strings (UTF-16 code units ≈ bytes for ASCII BREP). */
+export const BREP_CACHE_MAX_CHARS = 6_000_000;
+export const BREP_CACHE_MAX_ENTRIES = 24;
+
+/**
+ * Fillet edges of a prior solid feature (OCCT).
+ * `edgeIndices` indexes into OCCT `getSubShapes(shape, "edge")`; omit / empty = all edges.
+ */
+export type FilletFeature = {
+  id: string;
+  kind: "fillet";
+  name?: string;
+  sourceFeatureId: string;
+  radiusMm: number;
+  radiusParamId?: string;
+  edgeIndices?: number[];
+  suppressed?: boolean;
+};
+
+/** Chamfer edges of a prior solid feature (OCCT). */
+export type ChamferFeature = {
+  id: string;
+  kind: "chamfer";
+  name?: string;
+  sourceFeatureId: string;
+  distanceMm: number;
+  distanceParamId?: string;
+  edgeIndices?: number[];
+  suppressed?: boolean;
+};
+
+/**
+ * Rectangular linear or circular (polar) pattern of a prior solid feature.
+ * Instances are fused into one result solid when OCCT is available.
+ * Omit `mode` or set `"linear"` for XY copies; `"circular"` uses count/angleDeg/axis.
+ */
+export type PatternFeature = {
+  id: string;
+  kind: "pattern";
+  name?: string;
+  sourceFeatureId: string;
+  mode?: "linear" | "circular";
+  countX: number;
+  countY: number;
+  spacingXMm: number;
+  spacingYMm: number;
+  spacingXParamId?: string;
+  spacingYParamId?: string;
+  /** Circular: number of instances including the source (≥ 2). */
+  count?: number;
+  /** Circular: total sweep in degrees (360 = full circle, no duplicate of source). */
+  angleDeg?: number;
+  /** Circular: world axis through the origin. */
+  axis?: "x" | "y" | "z";
+  suppressed?: boolean;
+};
+
+/** Cached OCCT BREP string keyed by feature id (hash must match rebuild hash). */
+export type BrepCacheEntry = {
+  hash: string;
+  brep: string;
+};
+
+/** Boolean of two prior solid features (OCCT). */
+export type BooleanFeature = {
+  id: string;
+  kind: "boolean";
+  name?: string;
+  op: "fuse" | "cut" | "common";
+  aFeatureId: string;
+  bFeatureId: string;
+  suppressed?: boolean;
+};
+
+/** Loft through 2+ sketch profiles (OCCT). */
+export type LoftFeature = {
+  id: string;
+  kind: "loft";
+  name?: string;
+  sketchIds: string[];
+  /** Ruled loft (straight sections) when true. */
+  ruled?: boolean;
+  suppressed?: boolean;
+};
+
+/** Sweep a closed profile sketch along an open path. */
+export type SweepFeature = {
+  id: string;
+  kind: "sweep";
+  name?: string;
+  profileSketchId: string;
+  /** Open path entity ids (line / polyline / etc.). */
+  pathEntityIds: string[];
+  suppressed?: boolean;
+};
+
+/** Circular pipe along an open path. */
+export type PipeFeature = {
+  id: string;
+  kind: "pipe";
+  name?: string;
+  pathEntityIds: string[];
+  radiusMm: number;
+  radiusParamId?: string;
+  suppressed?: boolean;
+};
+
+/** Mirror a solid feature across a principal plane through the origin. */
+export type MirrorFeature = {
+  id: string;
+  kind: "mirror";
+  name?: string;
+  sourceFeatureId: string;
+  /** Mirror plane normal basis: top=XY (normal Z), front=XZ (normal Y), side=YZ (normal X). */
+  plane: SketchPlaneId;
+  suppressed?: boolean;
+};
+
+/** Hollow a solid (OCCT shell). Optional face openings by index. */
+export type ShellFeature = {
+  id: string;
+  kind: "shell";
+  name?: string;
+  sourceFeatureId: string;
+  thicknessMm: number;
+  thicknessParamId?: string;
+  /** Faces to open (getSubShapes face indices); omit/empty = closed hollow. */
+  faceIndices?: number[];
+  suppressed?: boolean;
+};
+
+/** Uniform offset / thicken of a solid (OCCT offset). */
+export type ThickenFeature = {
+  id: string;
+  kind: "thicken";
+  name?: string;
+  sourceFeatureId: string;
+  distanceMm: number;
+  distanceParamId?: string;
+  suppressed?: boolean;
+};
+
+/** Draft faces of a solid along a direction (OCCT draft). */
+export type DraftFeature = {
+  id: string;
+  kind: "draft";
+  name?: string;
+  sourceFeatureId: string;
+  angleDeg: number;
+  /** Pull direction plane normal: top=+Z, front=+Y, side=+X. */
+  direction: SketchPlaneId;
+  suppressed?: boolean;
+};
+
+/** Simple cylindrical hole cut through / into a solid. */
+export type HoleFeature = {
+  id: string;
+  kind: "hole";
+  name?: string;
+  sourceFeatureId: string;
+  diameterMm: number;
+  diameterParamId?: string;
+  depthMm: number;
+  depthParamId?: string;
+  /** Hole axis / placement plane (default top). */
+  plane?: SketchPlaneId;
+  /** Center in sketch UV of `plane` (mm). */
+  centerU: number;
+  centerV: number;
+  /** Offset along plane normal for hole start (mm). */
+  offsetMm?: number;
+  /**
+   * Optional custom-plane frame. When set, UV/center use this frame instead
+   * of `plane` (older clients ignore it).
+   */
+  frame?: PlaneFrameJson;
+  suppressed?: boolean;
+};
+
+/**
+ * Face offset / move (L1 planar · L2 freeform via thicken).
+ * Pushes or pulls a face along its normal field.
+ */
+export type FaceOffsetFeature = {
+  id: string;
+  kind: "faceOffset";
+  name?: string;
+  sourceFeatureId: string;
+  op: "offset" | "move";
+  /** OCCT sub-shape hash (decimal string); see FaceRef.faceKey. */
+  faceKey: string;
+  /** Best-effort index from last resolve; may go stale after upstream edits. */
+  faceIndex?: number;
+  distanceMm: number;
+  distanceParamId?: string;
+  suppressed?: boolean;
+};
+
+/** Translate a solid edge; adjacent faces update (L2). */
+export type EdgeMoveFeature = {
+  id: string;
+  kind: "edgeMove";
+  name?: string;
+  sourceFeatureId: string;
+  /** OCCT sub-shape hash (decimal string) for the edge. */
+  edgeKey: string;
+  edgeIndex?: number;
+  deltaXMm: number;
+  deltaYMm: number;
+  deltaZMm: number;
+  suppressed?: boolean;
+};
+
+/**
+ * Imprint a sketch onto a planar face and offset that region (L2.3).
+ * Positive distance pads; negative pockets. Uses sketch profile + face normal.
+ */
+export type ImprintFeature = {
+  id: string;
+  kind: "imprint";
+  name?: string;
+  sourceFeatureId: string;
+  faceKey: string;
+  faceIndex?: number;
+  sketchId: string;
+  distanceMm: number;
+  distanceParamId?: string;
+  suppressed?: boolean;
+};
+
+/**
+ * First-class surface / open shell (L3). Built via OCCT loft(isSolid=false),
+ * open-wire extrude, exact NURBS CV net, or N-sided fill. Optional thickness
+ * extrudes the face into a solid. See ADR-0008.
+ */
+export type SurfaceFeature = {
+  id: string;
+  kind: "surface";
+  name?: string;
+  mode: "ruled" | "loft" | "extrude" | "nurbs" | "fill";
+  /** Loft/ruled/fill: 1+ sketch features (profiles / boundary). */
+  sketchIds?: string[];
+  /** Extrude surface: single sketch (open path preferred; closed OK). */
+  sketchId?: string;
+  depthMm?: number;
+  depthParamId?: string;
+  /** When set and non-zero, thicken surface face into a solid (mm). */
+  thicknessMm?: number;
+  thicknessParamId?: string;
+  ruled?: boolean;
+  /** Fill solver degree (default 3). OCCT N-sided fill — not Class-A. */
+  fillDegree?: number;
+  /**
+   * Boundary continuity for fill. G0 = free edges (sketch). G1/G2 use
+   * `supportFaces` free-rim edges (G2 falls back to G1 if OCCT rejects).
+   */
+  fillContinuity?: "G0" | "G1" | "G2";
+  /**
+   * Support faces for G1/G2 fill (same solid). Free edges among these faces
+   * form the rim; each edge keeps its owning face as support.
+   */
+  supportFaces?: Array<{
+    featureId: string;
+    faceKey: string;
+    faceIndex?: number;
+  }>;
+  /** Exact NURBS CV net (`mode: "nurbs"`). */
+  nurbs?: {
+    degreeU: number;
+    degreeV: number;
+    /** poles[i][j] along u=i, v=j. */
+    poles: Array<Array<{ x: number; y: number; z: number }>>;
+    knotsU: number[];
+    knotsV: number[];
+    multiplicitiesU: number[];
+    multiplicitiesV: number[];
+  };
+  suppressed?: boolean;
+};
+
+export type CadFeature =
+  | SketchFeature
+  | ExtrudeFeature
+  | RevolveFeature
+  | FilletFeature
+  | ChamferFeature
+  | PatternFeature
+  | BooleanFeature
+  | LoftFeature
+  | SweepFeature
+  | PipeFeature
+  | MirrorFeature
+  | ShellFeature
+  | ThickenFeature
+  | DraftFeature
+  | HoleFeature
+  | FaceOffsetFeature
+  | EdgeMoveFeature
+  | ImprintFeature
+  | SurfaceFeature;
+
+/**
+ * Optional shaded colors. Not hashed: appearance is not geometry.
+ * Face keys use the same FaceRef (`featureId` + OCCT face hash) as sketch-on-face.
+ */
+export type CadAppearance = {
+  /** Hex `#rrggbb` keyed by solid feature id. */
+  bodies?: Record<string, string>;
+  /** Hex `#rrggbb` keyed by `${featureId}:${faceKey}`. */
+  faces?: Record<string, string>;
+};
+
+export type CadDocument = {
+  /** 1 = legacy; 2 = constraints + features */
+  version: 1 | 2;
+  name: string;
+  unit: Unit;
+  layers: CadLayer[];
+  entities: Record<string, CadEntity>;
+  entityOrder: string[];
+  constraints?: CadConstraint[];
+  features?: Record<string, CadFeature>;
+  featureOrder?: string[];
+  /** Named parameters for binding feature / layer lengths */
+  parameters?: CadParameter[];
+  /** Optional OCCT BREP cache for faster rebuild / STEP continuity */
+  brepCache?: Record<string, BrepCacheEntry>;
+  /** Paper / title-block settings for document view */
+  sheet?: SheetSettings;
+  /** Bill of materials (parts list) */
+  bom?: BomItem[];
+  /**
+   * Optional body / face colors. Omitted on legacy documents.
+   * Face color overrides body color overrides the default shaded green.
+   */
+  appearance?: CadAppearance;
+  /**
+   * Optional per-body material assignment. Omitted on legacy documents.
+   * Opaque plugin data — hashFeatureSolid ignores this field. Product
+   * simulation code interprets the values.
+   */
+  materials?: Record<string, unknown>;
+};
+
+export type ToolId =
+  | "select"
+  | "pan"
+  | "zoom"
+  | "focus"
+  | "measure"
+  | "line"
+  | "rect"
+  | "circle"
+  | "arc"
+  | "polyline"
+  | "spline"
+  | "text"
+  | "dimension"
+  | "move"
+  | "copy"
+  | "rotate"
+  | "mirror"
+  | "offset"
+  | "trim"
+  | "extend"
+  | "group"
+  | "ungroup"
+  | "array"
+  | "extrude"
+  | "revolve"
+  | "fillet"
+  | "chamfer"
+  | "pattern"
+  | "loft"
+  | "sweep"
+  | "pipe"
+  | "featureMirror"
+  | "shell"
+  | "thicken"
+  | "draft"
+  | "hole"
+  | "faceOffset"
+  | "edgeMove"
+  | "imprint"
+  | "surface"
+  | "fuseAll"
+  | "cut"
+  | "fuse"
+  | "common"
+  | "union"
+  | "difference"
+  | "intersect"
+  | "xor"
+  | "coincident"
+  | "distance"
+  | "horizontal"
+  | "vertical"
+  | "parallel"
+  | "equal"
+  | "angle"
+  | "tangent";
+
+export type ViewportMode = "2d" | "3d";
+
+export type SnapKind =
+  | "grid"
+  | "endpoint"
+  | "midpoint"
+  | "center"
+  | "nearest"
+  | "perpendicular";
+
+export type SnapResult = {
+  point: Vec2;
+  kind: SnapKind;
+  entityId?: string;
+};
+
+export type Viewport2D = {
+  /** world mm at screen center */
+  center: Vec2;
+  /** pixels per mm */
+  scale: number;
+};

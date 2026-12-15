@@ -1,0 +1,1215 @@
+import type { Locale } from "./locale";
+
+export type CadMessages = {
+  groups: Record<string, string>;
+  tools: Record<string, { label: string; tooltip: string }>;
+  subtools: Record<string, { label: string; tooltip: string }>;
+  ui: Record<string, string>;
+};
+
+const en: CadMessages = {
+  groups: {
+    navigate: "Navigate",
+    draw: "2D",
+    solid: "3D",
+    modify: "Modify",
+    boolean: "Boolean",
+    constraint: "Constraints",
+  },
+  tools: {
+    select: {
+      label: "Select",
+      tooltip: "Select entities. Subtools: pointer, object, lasso, ellipse.",
+    },
+    pan: { label: "Pan", tooltip: "Pan the 2D view (or middle-drag)" },
+    zoom: {
+      label: "Zoom",
+      tooltip: "Click to zoom in · Shift-click to zoom out · drag a window",
+    },
+    focus: {
+      label: "Focus",
+      tooltip: "Fit all drawing elements in the view",
+    },
+    line: {
+      label: "Line",
+      tooltip: "Straight segment. Subtools: two-point, center-point, polygon.",
+    },
+    rect: { label: "Rectangle", tooltip: "Axis-aligned rectangle by two corners" },
+    circle: {
+      label: "Circle",
+      tooltip: "Circle, ellipse, or pill. Subtools on hover.",
+    },
+    arc: { label: "Arc", tooltip: "Three-point circular arc" },
+    polyline: {
+      label: "Polyline",
+      tooltip:
+        "Multi-segment polyline — double-click or Enter to finish open; click start to close",
+    },
+    spline: {
+      label: "Spline",
+      tooltip: "Spline. Subtools: fit (Enter) or 3-point.",
+    },
+    text: { label: "Text", tooltip: "Place drafting text (height in mm)" },
+    dimension: {
+      label: "Dimension",
+      tooltip: "Linear dimension (DIN EN ISO 129-1 style)",
+    },
+    move: { label: "Move", tooltip: "Move selection by two points" },
+    copy: { label: "Copy", tooltip: "Copy selection by two points" },
+    rotate: { label: "Rotate", tooltip: "Rotate selection about a point" },
+    mirror: {
+      label: "Mirror",
+      tooltip: "Mirror selection across a two-point axis",
+    },
+    offset: { label: "Offset", tooltip: "Offset closed profiles / edges" },
+    trim: {
+      label: "Trim",
+      tooltip:
+        "Power trim: drag a dashed stroke over curves. Closed shapes and splines explode to segments first.",
+    },
+    extend: {
+      label: "Extend",
+      tooltip:
+        "Drag a line end — dashed preview follows the cursor; release to set. Click alone extends to the next boundary.",
+    },
+    group: { label: "Group", tooltip: "Group selected entities (select 2+)" },
+    ungroup: { label: "Ungroup", tooltip: "Ungroup selected entities" },
+    array: {
+      label: "Array",
+      tooltip:
+        "Rectangular array — enter cols rows, then two points for column spacing",
+    },
+    extrude: {
+      label: "Extrude",
+      tooltip: "Extrude selected closed profile(s) into a solid",
+    },
+    revolve: {
+      label: "Revolve",
+      tooltip:
+        "Revolve selected closed profile(s) about a sketch line (rotation axis)",
+    },
+    fillet: {
+      label: "Fillet",
+      tooltip: "Fillet edges on the active solid feature",
+    },
+    cut: {
+      label: "Cut",
+      tooltip: "Boolean cut of the last two solid features",
+    },
+    fuse: {
+      label: "Fuse",
+      tooltip: "Boolean fuse (union) of the last two solid features",
+    },
+    common: {
+      label: "Common",
+      tooltip: "Boolean common (intersection) of the last two solid features",
+    },
+    union: {
+      label: "Union",
+      tooltip: "Boolean union of selected closed profiles",
+    },
+    difference: {
+      label: "Difference",
+      tooltip: "Boolean difference (first minus rest)",
+    },
+    intersect: { label: "Intersect", tooltip: "Boolean intersection" },
+    xor: { label: "XOR", tooltip: "Boolean exclusive or" },
+    coincident: {
+      label: "Coincident",
+      tooltip: "Constraint: make two points coincident",
+    },
+    distance: {
+      label: "Distance",
+      tooltip: "Constraint: fixed distance between points",
+    },
+    horizontal: {
+      label: "Horizontal",
+      tooltip: "Constraint: line horizontal",
+    },
+    vertical: { label: "Vertical", tooltip: "Constraint: line vertical" },
+    parallel: {
+      label: "Parallel",
+      tooltip: "Constraint: two lines parallel",
+    },
+    equal: { label: "Equal", tooltip: "Constraint: equal length" },
+    angle: { label: "Angle", tooltip: "Constraint: angle between lines" },
+    tangent: {
+      label: "Tangent",
+      tooltip: "Constraint: line tangent to circle",
+    },
+  },
+  subtools: {
+    "select-pointer": {
+      label: "Pointer",
+      tooltip: "Click to select; Shift adds",
+    },
+    "select-object": {
+      label: "Object",
+      tooltip: "Click picks whole object / closed profile",
+    },
+    "select-lasso": {
+      label: "Lasso",
+      tooltip:
+        "Drag a freehand polygon; entities with samples inside are selected",
+    },
+    "select-ellipse": {
+      label: "Ellipse",
+      tooltip: "Drag an elliptical marquee to select entities inside",
+    },
+    "line-two-point": {
+      label: "Two-point",
+      tooltip: "Click start, click end",
+    },
+    "line-center-point": {
+      label: "Center-point",
+      tooltip: "Center then end point (symmetric)",
+    },
+    "line-polygon": {
+      label: "Polygon line",
+      tooltip:
+        "Chain into polyline — double-click or Enter to finish open; click start to close",
+    },
+    "circle-center": { label: "Circle", tooltip: "Center + radius" },
+    "circle-ellipse": {
+      label: "Ellipse",
+      tooltip: "Center + corner (axis-aligned)",
+    },
+    "circle-pill": {
+      label: "Pill",
+      tooltip: "Stadium / pill by two corners",
+    },
+    "spline-fit": {
+      label: "Fit",
+      tooltip: "Multi control points — Enter to finish (min 2)",
+    },
+    "spline-3pt": {
+      label: "3-point",
+      tooltip: "Three control points — commits on third click",
+    },
+  },
+  ui: {
+    file: "File",
+    save: "Save JSON",
+    share: "Share",
+    print: "Print PDF (document sheet or full drawing)",
+    undo: "Undo",
+    redo: "Redo",
+    commandPalette: "Command palette",
+    cloudProjects: "Cloud projects",
+    viewportMode: "Viewport mode",
+    viewport3d: "3D viewport",
+    inspector: "Inspector",
+    hideInspector: "Hide inspector",
+    showInspector: "Show inspector",
+    showLayers: "Show layers & features",
+    hideLayers: "Hide layers & features",
+    layers: "Layers",
+    addLayer: "Add layer",
+    document: "Document",
+    name: "Name",
+    unit: "Unit",
+    sheet: "Sheet",
+    view: "View",
+    orientation: "Orientation",
+    portrait: "Portrait",
+    landscape: "Landscape",
+    infinite: "Infinite",
+    documentView: "Document",
+    titleBlock: "Title block (DIN 6771-1)",
+    showOnSheet: "Show on sheet",
+    topStrip: "Top strip",
+    signatures: "Signatures",
+    identification: "Identification",
+    selectEntity: "Select an entity to inspect.",
+    lineStyle: "Line style",
+    thickness: "Thickness (mm)",
+    color: "Color",
+    content: "Content",
+    heightMm: "Height (mm)",
+    tool: "Tool",
+    zoom: "Zoom",
+    entities: "ent",
+    osnap: "OSNAP",
+    snap: "SNAP",
+    grid: "GRID",
+    ortho: "ORTHO",
+    objectSnap: "Object snap (end/mid/cen/nea/per)",
+    gridSnap: "Grid snap",
+    showGrid: "Show grid",
+    orthoHint: "Ortho (or hold Shift)",
+    features: "Features",
+    bom: "BOM",
+    commandLine: "Command line",
+  },
+};
+
+const de: CadMessages = {
+  groups: {
+    navigate: "Navigation",
+    draw: "2D",
+    solid: "3D",
+    modify: "Ändern",
+    boolean: "Boolesch",
+    constraint: "Bedingungen",
+  },
+  tools: {
+    select: {
+      label: "Auswahl",
+      tooltip: "Objekte wählen. Unterwerkzeuge: Zeiger, Objekt, Lasso, Ellipse.",
+    },
+    pan: { label: "Schwenken", tooltip: "2D-Ansicht schwenken (oder mittlere Maustaste)" },
+    zoom: {
+      label: "Zoom",
+      tooltip: "Klick zoomen · Umschalt+Klick herauszoomen · Fenster ziehen",
+    },
+    focus: {
+      label: "Fokus",
+      tooltip: "Alle Zeichnungselemente in die Ansicht einpassen",
+    },
+    line: {
+      label: "Linie",
+      tooltip: "Gerade. Unterwerkzeuge: zwei Punkte, Mittelpunkt, Polygonzug.",
+    },
+    rect: { label: "Rechteck", tooltip: "Achsenparalleles Rechteck über zwei Ecken" },
+    circle: {
+      label: "Kreis",
+      tooltip: "Kreis, Ellipse oder Stadium. Unterwerkzeuge per Hover.",
+    },
+    arc: { label: "Bogen", tooltip: "Kreisbogen über drei Punkte" },
+    polyline: {
+      label: "Polylinie",
+      tooltip:
+        "Mehrsegment-Polylinie — Doppelklick oder Enter öffnet beenden; Start anklicken zum Schließen",
+    },
+    spline: {
+      label: "Spline",
+      tooltip: "Spline. Unterwerkzeuge: Fit (Enter) oder 3-Punkt.",
+    },
+    text: { label: "Text", tooltip: "Beschriftung platzieren (Höhe in mm)" },
+    dimension: {
+      label: "Bemaßung",
+      tooltip: "Lineare Bemaßung (DIN EN ISO 129-1)",
+    },
+    move: { label: "Verschieben", tooltip: "Auswahl über zwei Punkte verschieben" },
+    copy: { label: "Kopieren", tooltip: "Auswahl über zwei Punkte kopieren" },
+    rotate: { label: "Drehen", tooltip: "Auswahl um einen Punkt drehen" },
+    mirror: {
+      label: "Spiegeln",
+      tooltip: "Auswahl an einer Achse aus zwei Punkten spiegeln",
+    },
+    offset: { label: "Versatz", tooltip: "Geschlossene Profile / Kanten versetzen" },
+    trim: {
+      label: "Stutzen",
+      tooltip: "Power-Trim: gestrichelten Strich über Kurven ziehen.",
+    },
+    extend: {
+      label: "Dehnen",
+      tooltip: "Linienende ziehen — Vorschau folgt; Loslassen setzt.",
+    },
+    group: { label: "Gruppieren", tooltip: "Ausgewählte Objekte gruppieren (mind. 2)" },
+    ungroup: { label: "Gruppierung aufheben", tooltip: "Gruppierung der Auswahl aufheben" },
+    array: {
+      label: "Anordnung",
+      tooltip:
+        "Rechteckige Anordnung — Spalten Zeilen eingeben, dann zwei Punkte für Spaltenabstand",
+    },
+    extrude: {
+      label: "Extrudieren",
+      tooltip: "Ausgewählte geschlossene Profile zu einem Volumen extrudieren",
+    },
+    revolve: {
+      label: "Drehen",
+      tooltip: "Ausgewählte geschlossene Profile um eine Achse drehen",
+    },
+    fillet: {
+      label: "Verrundung",
+      tooltip: "Kanten am aktiven Volumen verrunden",
+    },
+    cut: {
+      label: "Schneiden",
+      tooltip: "Boolescher Schnitt der letzten beiden Volumen",
+    },
+    fuse: {
+      label: "Vereinigen",
+      tooltip: "Boolesche Vereinigung der letzten beiden Volumen",
+    },
+    common: {
+      label: "Gemeinsam",
+      tooltip: "Boolesche Schnittmenge der letzten beiden Volumen",
+    },
+    union: { label: "Vereinigung", tooltip: "Boolesche Vereinigung geschlossener Profile" },
+    difference: {
+      label: "Differenz",
+      tooltip: "Boolesche Differenz (erstes minus rest)",
+    },
+    intersect: { label: "Schnitt", tooltip: "Boolesche Schnittmenge" },
+    xor: { label: "XOR", tooltip: "Boolesches exklusives Oder" },
+    coincident: {
+      label: "Koinzident",
+      tooltip: "Bedingung: zwei Punkte zusammenfallen",
+    },
+    distance: {
+      label: "Abstand",
+      tooltip: "Bedingung: fester Abstand zwischen Punkten",
+    },
+    horizontal: {
+      label: "Horizontal",
+      tooltip: "Bedingung: Linie horizontal",
+    },
+    vertical: { label: "Vertikal", tooltip: "Bedingung: Linie vertikal" },
+    parallel: {
+      label: "Parallel",
+      tooltip: "Bedingung: zwei Linien parallel",
+    },
+    equal: { label: "Gleich", tooltip: "Bedingung: gleiche Länge" },
+    angle: { label: "Winkel", tooltip: "Bedingung: Winkel zwischen Linien" },
+    tangent: {
+      label: "Tangente",
+      tooltip: "Bedingung: Linie tangential zum Kreis",
+    },
+  },
+  subtools: {
+    "select-pointer": {
+      label: "Zeiger",
+      tooltip: "Klicken zum Auswählen; Umschalt addiert",
+    },
+    "select-object": {
+      label: "Objekt",
+      tooltip: "Klick wählt ganzes Objekt / geschlossenes Profil",
+    },
+    "select-lasso": {
+      label: "Lasso",
+      tooltip: "Freihand-Polygon ziehen; Objekte darin werden gewählt",
+    },
+    "select-ellipse": {
+      label: "Ellipse",
+      tooltip: "Ellipsen-Auswahlrahmen ziehen",
+    },
+    "line-two-point": {
+      label: "Zwei Punkte",
+      tooltip: "Start klicken, Ende klicken",
+    },
+    "line-center-point": {
+      label: "Mittelpunkt",
+      tooltip: "Mitte, dann Endpunkt (symmetrisch)",
+    },
+    "line-polygon": {
+      label: "Polygonzug",
+      tooltip:
+        "Als Polylinie ketten — Doppelklick/Enter öffnet beenden; Start zum Schließen",
+    },
+    "circle-center": { label: "Kreis", tooltip: "Mittelpunkt + Radius" },
+    "circle-ellipse": {
+      label: "Ellipse",
+      tooltip: "Mittelpunkt + Ecke (achsenparallel)",
+    },
+    "circle-pill": {
+      label: "Stadium",
+      tooltip: "Stadium / Pill über zwei Ecken",
+    },
+    "spline-fit": {
+      label: "Fit",
+      tooltip: "Mehrere Kontrollpunkte — Enter beendet (min. 2)",
+    },
+    "spline-3pt": {
+      label: "3-Punkt",
+      tooltip: "Drei Kontrollpunkte — Commit beim dritten Klick",
+    },
+  },
+  ui: {
+    file: "Datei",
+    save: "JSON speichern",
+    share: "Teilen",
+    print: "PDF drucken (Blatt oder gesamte Zeichnung)",
+    undo: "Rückgängig",
+    redo: "Wiederholen",
+    commandPalette: "Befehlspalette",
+    cloudProjects: "Cloud-Projekte",
+    viewportMode: "Ansichtsmodus",
+    viewport3d: "3D-Ansicht",
+    inspector: "Inspektor",
+    hideInspector: "Inspektor ausblenden",
+    showInspector: "Inspektor einblenden",
+    showLayers: "Ebenen & Features einblenden",
+    hideLayers: "Ebenen & Features ausblenden",
+    layers: "Ebenen",
+    addLayer: "Ebene hinzufügen",
+    document: "Dokument",
+    name: "Name",
+    unit: "Einheit",
+    sheet: "Blatt",
+    view: "Ansicht",
+    orientation: "Ausrichtung",
+    portrait: "Hochformat",
+    landscape: "Querformat",
+    infinite: "Unendlich",
+    documentView: "Dokument",
+    titleBlock: "Schriftfeld (DIN 6771-1)",
+    showOnSheet: "Auf Blatt anzeigen",
+    topStrip: "Kopfzeile",
+    signatures: "Unterschriften",
+    identification: "Kennzeichnung",
+    selectEntity: "Objekt zum Prüfen auswählen.",
+    lineStyle: "Linienstil",
+    thickness: "Stärke (mm)",
+    color: "Farbe",
+    content: "Inhalt",
+    heightMm: "Höhe (mm)",
+    tool: "Werkzeug",
+    zoom: "Zoom",
+    entities: "Obj.",
+    osnap: "OSNAP",
+    snap: "SNAP",
+    grid: "RASTER",
+    ortho: "ORTHO",
+    objectSnap: "Objektfang (End/Mit/Zen/Nah/Lot)",
+    gridSnap: "Rasterfang",
+    showGrid: "Raster anzeigen",
+    orthoHint: "Ortho (oder Umschalt halten)",
+    features: "Features",
+    bom: "Stückliste",
+    commandLine: "Befehlszeile",
+  },
+};
+
+const sv: CadMessages = {
+  groups: {
+    navigate: "Navigera",
+    draw: "2D",
+    solid: "3D",
+    modify: "Ändra",
+    boolean: "Boolesk",
+    constraint: "Villkor",
+  },
+  tools: {
+    select: {
+      label: "Markera",
+      tooltip: "Markera objekt. Underverktyg: pekare, objekt, lasso, ellips.",
+    },
+    pan: { label: "Panorera", tooltip: "Panorera 2D-vyn (eller mittenklick-dra)" },
+    zoom: {
+      label: "Zoom",
+      tooltip: "Klicka för att zooma in · Skift-klick ut · dra ett fönster",
+    },
+    focus: {
+      label: "Fokus",
+      tooltip: "Anpassa vyn till alla ritningselement",
+    },
+    line: {
+      label: "Linje",
+      tooltip: "Rak segment. Underverktyg: två punkter, mittpunkt, polygon.",
+    },
+    rect: { label: "Rektangel", tooltip: "Axelparallel rektangel med två hörn" },
+    circle: {
+      label: "Cirkel",
+      tooltip: "Cirkel, ellips eller stadium. Underverktyg vid hover.",
+    },
+    arc: { label: "Båge", tooltip: "Cirkelbåge med tre punkter" },
+    polyline: {
+      label: "Polylinje",
+      tooltip:
+        "Flersegments polylinje — dubbelklick eller Enter avslutar öppen; klicka start för att stänga",
+    },
+    spline: {
+      label: "Spline",
+      tooltip: "Spline. Underverktyg: fit (Enter) eller 3-punkt.",
+    },
+    text: { label: "Text", tooltip: "Placera ritningstext (höjd i mm)" },
+    dimension: {
+      label: "Mått",
+      tooltip: "Linjärt mått (DIN EN ISO 129-1)",
+    },
+    move: { label: "Flytta", tooltip: "Flytta markering med två punkter" },
+    copy: { label: "Kopiera", tooltip: "Kopiera markering med två punkter" },
+    rotate: { label: "Rotera", tooltip: "Rotera markering kring en punkt" },
+    mirror: {
+      label: "Spegla",
+      tooltip: "Spegla markering över en axel med två punkter",
+    },
+    offset: { label: "Offset", tooltip: "Offset slutna profiler / kanter" },
+    trim: {
+      label: "Trimma",
+      tooltip: "Power-trim: dra streckad stroke över kurvor.",
+    },
+    extend: {
+      label: "Förläng",
+      tooltip: "Dra linjens ände — streckad förhandsvisning följer.",
+    },
+    group: { label: "Gruppera", tooltip: "Gruppera markerade objekt (minst 2)" },
+    ungroup: { label: "Dela grupp", tooltip: "Ta bort gruppering för markering" },
+    array: {
+      label: "Array",
+      tooltip:
+        "Rektangulär array — ange kolumner rader, sedan två punkter för kolumnavstånd",
+    },
+    extrude: {
+      label: "Extrudera",
+      tooltip: "Extrudera valda slutna profiler till en solid",
+    },
+    revolve: {
+      label: "Rotera",
+      tooltip: "Rotera valda slutna profiler runt en axel",
+    },
+    fillet: {
+      label: "Filé",
+      tooltip: "Filékanter på aktiv solidfunktion",
+    },
+    cut: {
+      label: "Skär",
+      tooltip: "Boolesk skärning av de två senaste soliderna",
+    },
+    fuse: {
+      label: "Sammanfoga",
+      tooltip: "Boolesk sammanfogning av de två senaste soliderna",
+    },
+    common: {
+      label: "Gemensam",
+      tooltip: "Boolesk skärningsmängd av de två senaste soliderna",
+    },
+    union: { label: "Union", tooltip: "Boolesk union av slutna profiler" },
+    difference: {
+      label: "Differens",
+      tooltip: "Boolesk differens (första minus övriga)",
+    },
+    intersect: { label: "Skärning", tooltip: "Boolesk skärning" },
+    xor: { label: "XOR", tooltip: "Boolesk exklusiv eller" },
+    coincident: {
+      label: "Sammanfallande",
+      tooltip: "Villkor: två punkter sammanfaller",
+    },
+    distance: {
+      label: "Avstånd",
+      tooltip: "Villkor: fast avstånd mellan punkter",
+    },
+    horizontal: {
+      label: "Horisontell",
+      tooltip: "Villkor: linje horisontell",
+    },
+    vertical: { label: "Vertikal", tooltip: "Villkor: linje vertikal" },
+    parallel: {
+      label: "Parallell",
+      tooltip: "Villkor: två linjer parallella",
+    },
+    equal: { label: "Lika", tooltip: "Villkor: lika längd" },
+    angle: { label: "Vinkel", tooltip: "Villkor: vinkel mellan linjer" },
+    tangent: {
+      label: "Tangent",
+      tooltip: "Villkor: linje tangent till cirkel",
+    },
+  },
+  subtools: {
+    "select-pointer": {
+      label: "Pekare",
+      tooltip: "Klicka för att markera; Shift lägger till",
+    },
+    "select-object": {
+      label: "Objekt",
+      tooltip: "Klick tar hela objektet / sluten profil",
+    },
+    "select-lasso": {
+      label: "Lasso",
+      tooltip: "Dra frihandspolygon; objekt inuti markeras",
+    },
+    "select-ellipse": {
+      label: "Ellips",
+      tooltip: "Dra elliptisk markeringsram",
+    },
+    "line-two-point": {
+      label: "Två punkter",
+      tooltip: "Klicka start, klicka slut",
+    },
+    "line-center-point": {
+      label: "Mittpunkt",
+      tooltip: "Mitten sedan slutpunkt (symmetrisk)",
+    },
+    "line-polygon": {
+      label: "Polygonlinje",
+      tooltip:
+        "Kedja till polylinje — dubbelklick/Enter avslutar öppen; start för att stänga",
+    },
+    "circle-center": { label: "Cirkel", tooltip: "Centrum + radie" },
+    "circle-ellipse": {
+      label: "Ellips",
+      tooltip: "Centrum + hörn (axelparallell)",
+    },
+    "circle-pill": {
+      label: "Stadium",
+      tooltip: "Stadium / pill med två hörn",
+    },
+    "spline-fit": {
+      label: "Fit",
+      tooltip: "Flera kontrollpunkter — Enter avslutar (min 2)",
+    },
+    "spline-3pt": {
+      label: "3-punkt",
+      tooltip: "Tre kontrollpunkter — klar vid tredje klick",
+    },
+  },
+  ui: {
+    file: "Fil",
+    save: "Spara JSON",
+    share: "Dela",
+    print: "Skriv ut PDF (ark eller hela ritningen)",
+    undo: "Ångra",
+    redo: "Gör om",
+    commandPalette: "Kommandopalett",
+    cloudProjects: "Molnprojekt",
+    viewportMode: "Visningsläge",
+    viewport3d: "3D-vy",
+    inspector: "Inspektör",
+    hideInspector: "Dölj inspektör",
+    showInspector: "Visa inspektör",
+    showLayers: "Visa lager & features",
+    hideLayers: "Dölj lager & features",
+    layers: "Lager",
+    addLayer: "Lägg till lager",
+    document: "Dokument",
+    name: "Namn",
+    unit: "Enhet",
+    sheet: "Ark",
+    view: "Vy",
+    orientation: "Orientering",
+    portrait: "Stående",
+    landscape: "Liggande",
+    infinite: "Oändlig",
+    documentView: "Dokument",
+    titleBlock: "Namnlist (DIN 6771-1)",
+    showOnSheet: "Visa på arket",
+    topStrip: "Övre list",
+    signatures: "Signaturer",
+    identification: "Identifiering",
+    selectEntity: "Markera ett objekt att inspektera.",
+    lineStyle: "Linjestil",
+    thickness: "Tjocklek (mm)",
+    color: "Färg",
+    content: "Innehåll",
+    heightMm: "Höjd (mm)",
+    tool: "Verktyg",
+    zoom: "Zoom",
+    entities: "obj",
+    osnap: "OSNAP",
+    snap: "SNAP",
+    grid: "RUTNÄT",
+    ortho: "ORTHO",
+    objectSnap: "Objektknapp (ände/mitt/cen/nära/norm)",
+    gridSnap: "Rutnätsknapp",
+    showGrid: "Visa rutnät",
+    orthoHint: "Ortho (eller håll Shift)",
+    features: "Features",
+    bom: "BOM",
+    commandLine: "Kommandorad",
+  },
+};
+
+const fi: CadMessages = {
+  groups: {
+    navigate: "Navigointi",
+    draw: "2D",
+    solid: "3D",
+    modify: "Muokkaa",
+    boolean: "Boolean",
+    constraint: "Ehdot",
+  },
+  tools: {
+    select: {
+      label: "Valitse",
+      tooltip: "Valitse kohteita. Alityökalut: osoitin, objekti, lasso, ellipsi.",
+    },
+    pan: { label: "Vieritä", tooltip: "Vieritä 2D-näkymää (tai keskinäppäin)" },
+    zoom: {
+      label: "Zoom",
+      tooltip: "Napsauta lähentääksesi · Vaihto+napsautus loitontaa · vedä ikkuna",
+    },
+    focus: {
+      label: "Kohdista",
+      tooltip: "Sovita kaikki piirustuksen elementit näkymään",
+    },
+    line: {
+      label: "Viiva",
+      tooltip: "Suora. Alityökalut: kaksi pistettä, keskipiste, moniviiva.",
+    },
+    rect: { label: "Suorakulmio", tooltip: "Akselisuora suorakulmio kahdella kulmalla" },
+    circle: {
+      label: "Ympyrä",
+      tooltip: "Ympyrä, ellipsi tai stadium. Alityökalut hoverilla.",
+    },
+    arc: { label: "Kaari", tooltip: "Ympyränkaari kolmella pisteellä" },
+    polyline: {
+      label: "Moniviiva",
+      tooltip:
+        "Monisegmenttinen moniviiva — kaksoisnapsautus tai Enter lopettaa auki; alkuun napsautus sulkee",
+    },
+    spline: {
+      label: "Spline",
+      tooltip: "Spline. Alityökalut: fit (Enter) tai 3-piste.",
+    },
+    text: { label: "Teksti", tooltip: "Sijoita piirustusteksti (korkeus mm)" },
+    dimension: {
+      label: "Mitoitus",
+      tooltip: "Lineaarinen mitoitus (DIN EN ISO 129-1)",
+    },
+    move: { label: "Siirrä", tooltip: "Siirrä valinta kahdella pisteellä" },
+    copy: { label: "Kopioi", tooltip: "Kopioi valinta kahdella pisteellä" },
+    rotate: { label: "Kierrä", tooltip: "Kierrä valintaa pisteen ympäri" },
+    mirror: {
+      label: "Peilaa",
+      tooltip: "Peilaa valinta kahden pisteen akselilla",
+    },
+    offset: { label: "Offset", tooltip: "Offset suljetuille profiileille / reunoille" },
+    trim: {
+      label: "Trimmaa",
+      tooltip: "Power-trim: vedä katkoviivaa käyrien yli.",
+    },
+    extend: {
+      label: "Jatka",
+      tooltip: "Vedä viivan päätä — katkoviivaesikatselu seuraa.",
+    },
+    group: { label: "Ryhmittä", tooltip: "Ryhmittä valitut (vähintään 2)" },
+    ungroup: { label: "Pura ryhmä", tooltip: "Poista valinnan ryhmitys" },
+    array: {
+      label: "Taulukko",
+      tooltip:
+        "Suorakulmainen taulukko — anna sarakkeet rivit, sitten kaksi pistettä sarakkeelle",
+    },
+    extrude: {
+      label: "Pursota",
+      tooltip: "Pursota valitut suljetut profiilit kiinteäksi",
+    },
+    revolve: {
+      label: "Pyöräytä",
+      tooltip: "Pyöräytä valitut suljetut profiilit akselin ympäri",
+    },
+    fillet: {
+      label: "Pyöristys",
+      tooltip: "Pyöristä aktiivisen kiinteän ominaisuuden reunat",
+    },
+    cut: {
+      label: "Leikkaus",
+      tooltip: "Kahden viimeisen kiinteän ominaisuuden boolean-leikkaus",
+    },
+    fuse: {
+      label: "Yhdistä",
+      tooltip: "Kahden viimeisen kiinteän ominaisuuden boolean-yhdistys",
+    },
+    common: {
+      label: "Yhteinen",
+      tooltip: "Kahden viimeisen kiinteän ominaisuuden boolean-leikkauspinta",
+    },
+    union: { label: "Unioni", tooltip: "Boolean-unioni suljetuille profiileille" },
+    difference: {
+      label: "Erotus",
+      tooltip: "Boolean-erotus (ensimmäinen miinus muut)",
+    },
+    intersect: { label: "Leikkaus", tooltip: "Boolean-leikkaus" },
+    xor: { label: "XOR", tooltip: "Boolean XOR" },
+    coincident: {
+      label: "Yhteensattuva",
+      tooltip: "Ehto: kaksi pistettä samaan paikkaan",
+    },
+    distance: {
+      label: "Etäisyys",
+      tooltip: "Ehto: kiinteä etäisyys pisteiden välillä",
+    },
+    horizontal: {
+      label: "Vaaka",
+      tooltip: "Ehto: viiva vaakasuora",
+    },
+    vertical: { label: "Pysty", tooltip: "Ehto: viiva pystysuora" },
+    parallel: {
+      label: "Rinnakkain",
+      tooltip: "Ehto: kaksi viivaa rinnakkain",
+    },
+    equal: { label: "Yhtäsuuri", tooltip: "Ehto: sama pituus" },
+    angle: { label: "Kulma", tooltip: "Ehto: kulma viivojen välillä" },
+    tangent: {
+      label: "Tangentti",
+      tooltip: "Ehto: viiva ympyrän tangentti",
+    },
+  },
+  subtools: {
+    "select-pointer": {
+      label: "Osoitin",
+      tooltip: "Napsauta valitaksesi; Shift lisää",
+    },
+    "select-object": {
+      label: "Objekti",
+      tooltip: "Napsautus valitsee koko objektin / suljetun profiilin",
+    },
+    "select-lasso": {
+      label: "Lasso",
+      tooltip: "Vedä vapaamuotoinen monikulmio; sisällä olevat valitaan",
+    },
+    "select-ellipse": {
+      label: "Ellipsi",
+      tooltip: "Vedä elliptinen valintakeke",
+    },
+    "line-two-point": {
+      label: "Kaksi pistettä",
+      tooltip: "Napsauta alku, napsauta loppu",
+    },
+    "line-center-point": {
+      label: "Keskipiste",
+      tooltip: "Keskipiste sitten päätepiste (symmetrinen)",
+    },
+    "line-polygon": {
+      label: "Moniviiva",
+      tooltip:
+        "Ketjuta moniviivaksi — kaksoisnapsautus/Enter lopettaa auki; alku sulkee",
+    },
+    "circle-center": { label: "Ympyrä", tooltip: "Keskipiste + säde" },
+    "circle-ellipse": {
+      label: "Ellipsi",
+      tooltip: "Keskipiste + kulma (akselisuora)",
+    },
+    "circle-pill": {
+      label: "Stadium",
+      tooltip: "Stadium / pill kahdella kulmalla",
+    },
+    "spline-fit": {
+      label: "Fit",
+      tooltip: "Useita kontrollipisteitä — Enter lopettaa (min 2)",
+    },
+    "spline-3pt": {
+      label: "3-piste",
+      tooltip: "Kolme kontrollipistettä — valmis kolmannella napsautuksella",
+    },
+  },
+  ui: {
+    file: "Tiedosto",
+    save: "Tallenna JSON",
+    share: "Jaa",
+    print: "Tulosta PDF (arkki tai koko piirustus)",
+    undo: "Kumoa",
+    redo: "Tee uudelleen",
+    commandPalette: "Komentopaletti",
+    cloudProjects: "Pilviprojektit",
+    viewportMode: "Näkymätila",
+    viewport3d: "3D-näkymä",
+    inspector: "Tarkastaja",
+    hideInspector: "Piilota tarkastaja",
+    showInspector: "Näytä tarkastaja",
+    showLayers: "Näytä tasot & featuret",
+    hideLayers: "Piilota tasot & featuret",
+    layers: "Tasot",
+    addLayer: "Lisää taso",
+    document: "Asiakirja",
+    name: "Nimi",
+    unit: "Yksikkö",
+    sheet: "Arkki",
+    view: "Näkymä",
+    orientation: "Suunta",
+    portrait: "Pysty",
+    landscape: "Vaaka",
+    infinite: "Ääretön",
+    documentView: "Asiakirja",
+    titleBlock: "Nimilehti (DIN 6771-1)",
+    showOnSheet: "Näytä arkilla",
+    topStrip: "Yläkaista",
+    signatures: "Allekirjoitukset",
+    identification: "Tunnistus",
+    selectEntity: "Valitse tarkastettava kohde.",
+    lineStyle: "Viivatyyli",
+    thickness: "Paksuus (mm)",
+    color: "Väri",
+    content: "Sisältö",
+    heightMm: "Korkeus (mm)",
+    tool: "Työkalu",
+    zoom: "Zoom",
+    entities: "kohdetta",
+    osnap: "OSNAP",
+    snap: "SNAP",
+    grid: "RUUDUKKO",
+    ortho: "ORTHO",
+    objectSnap: "Objektinapsaus (pää/keski/kesk/lähellä/norm)",
+    gridSnap: "Ruudukkonapsaus",
+    showGrid: "Näytä ruudukko",
+    orthoHint: "Ortho (tai pidä Shift)",
+    features: "Featuret",
+    bom: "OSALUETTELO",
+    commandLine: "Komentorivi",
+  },
+};
+
+const fr: CadMessages = {
+  groups: {
+    navigate: "Navigation",
+    draw: "2D",
+    solid: "3D",
+    modify: "Modifier",
+    boolean: "Booléen",
+    constraint: "Contraintes",
+  },
+  tools: {
+    select: {
+      label: "Sélection",
+      tooltip: "Sélectionner. Sous-outils : pointeur, objet, lasso, ellipse.",
+    },
+    pan: { label: "Panoramique", tooltip: "Déplacer la vue 2D (ou clic molette)" },
+    zoom: {
+      label: "Zoom",
+      tooltip: "Clic pour zoomer · Maj+clic pour dézoomer · glisser une fenêtre",
+    },
+    focus: {
+      label: "Cadrer",
+      tooltip: "Ajuster la vue à tous les éléments du dessin",
+    },
+    line: {
+      label: "Ligne",
+      tooltip: "Segment droit. Sous-outils : deux points, centre, polygone.",
+    },
+    rect: { label: "Rectangle", tooltip: "Rectangle aligné par deux coins" },
+    circle: {
+      label: "Cercle",
+      tooltip: "Cercle, ellipse ou pillule. Sous-outils au survol.",
+    },
+    arc: { label: "Arc", tooltip: "Arc circulaire en trois points" },
+    polyline: {
+      label: "Polyligne",
+      tooltip:
+        "Polyligne multi-segments — double-clic ou Entrée pour finir ouverte ; clic sur le départ pour fermer",
+    },
+    spline: {
+      label: "Spline",
+      tooltip: "Spline. Sous-outils : fit (Entrée) ou 3 points.",
+    },
+    text: { label: "Texte", tooltip: "Placer un texte (hauteur en mm)" },
+    dimension: {
+      label: "Cote",
+      tooltip: "Cote linéaire (DIN EN ISO 129-1)",
+    },
+    move: { label: "Déplacer", tooltip: "Déplacer la sélection par deux points" },
+    copy: { label: "Copier", tooltip: "Copier la sélection par deux points" },
+    rotate: { label: "Rotation", tooltip: "Tourner la sélection autour d’un point" },
+    mirror: {
+      label: "Miroir",
+      tooltip: "Miroir de la sélection sur un axe à deux points",
+    },
+    offset: { label: "Décalage", tooltip: "Décaler profils fermés / arêtes" },
+    trim: {
+      label: "Ajuster",
+      tooltip: "Power trim : glisser un trait en pointillés sur les courbes.",
+    },
+    extend: {
+      label: "Prolonger",
+      tooltip: "Glisser l’extrémité — aperçu en pointillés.",
+    },
+    group: { label: "Grouper", tooltip: "Grouper la sélection (2+)" },
+    ungroup: { label: "Dégrouper", tooltip: "Dégrouper la sélection" },
+    array: {
+      label: "Réseau",
+      tooltip:
+        "Réseau rectangulaire — saisir cols lignes, puis deux points pour l’espacement",
+    },
+    extrude: {
+      label: "Extruder",
+      tooltip: "Extruder le(s) profil(s) fermé(s) sélectionné(s) en solide",
+    },
+    revolve: {
+      label: "Révolution",
+      tooltip: "Faire tourner le(s) profil(s) fermé(s) autour d’un axe",
+    },
+    fillet: {
+      label: "Congé",
+      tooltip: "Congé sur les arêtes de la fonction solide active",
+    },
+    cut: {
+      label: "Couper",
+      tooltip: "Coupe booléenne des deux dernières fonctions solides",
+    },
+    fuse: {
+      label: "Fusionner",
+      tooltip: "Fusion booléenne des deux dernières fonctions solides",
+    },
+    common: {
+      label: "Commun",
+      tooltip: "Intersection booléenne des deux dernières fonctions solides",
+    },
+    union: { label: "Union", tooltip: "Union booléenne de profils fermés" },
+    difference: {
+      label: "Différence",
+      tooltip: "Différence booléenne (premier moins le reste)",
+    },
+    intersect: { label: "Intersection", tooltip: "Intersection booléenne" },
+    xor: { label: "XOR", tooltip: "Ou exclusif booléen" },
+    coincident: {
+      label: "Coïncident",
+      tooltip: "Contrainte : deux points coïncidents",
+    },
+    distance: {
+      label: "Distance",
+      tooltip: "Contrainte : distance fixe entre points",
+    },
+    horizontal: {
+      label: "Horizontal",
+      tooltip: "Contrainte : ligne horizontale",
+    },
+    vertical: { label: "Vertical", tooltip: "Contrainte : ligne verticale" },
+    parallel: {
+      label: "Parallèle",
+      tooltip: "Contrainte : deux lignes parallèles",
+    },
+    equal: { label: "Égal", tooltip: "Contrainte : longueurs égales" },
+    angle: { label: "Angle", tooltip: "Contrainte : angle entre lignes" },
+    tangent: {
+      label: "Tangent",
+      tooltip: "Contrainte : ligne tangente au cercle",
+    },
+  },
+  subtools: {
+    "select-pointer": {
+      label: "Pointeur",
+      tooltip: "Clic pour sélectionner ; Maj ajoute",
+    },
+    "select-object": {
+      label: "Objet",
+      tooltip: "Le clic prend tout l’objet / profil fermé",
+    },
+    "select-lasso": {
+      label: "Lasso",
+      tooltip: "Tracer un polygone libre ; objets à l’intérieur sélectionnés",
+    },
+    "select-ellipse": {
+      label: "Ellipse",
+      tooltip: "Cadre elliptique de sélection",
+    },
+    "line-two-point": {
+      label: "Deux points",
+      tooltip: "Clic début, clic fin",
+    },
+    "line-center-point": {
+      label: "Centre",
+      tooltip: "Centre puis extrémité (symétrique)",
+    },
+    "line-polygon": {
+      label: "Ligne polygonale",
+      tooltip:
+        "Enchaîner en polyligne — double-clic/Entrée finit ouverte ; départ pour fermer",
+    },
+    "circle-center": { label: "Cercle", tooltip: "Centre + rayon" },
+    "circle-ellipse": {
+      label: "Ellipse",
+      tooltip: "Centre + coin (alignée)",
+    },
+    "circle-pill": {
+      label: "Pillule",
+      tooltip: "Stadium / pillule par deux coins",
+    },
+    "spline-fit": {
+      label: "Fit",
+      tooltip: "Plusieurs points de contrôle — Entrée pour finir (min 2)",
+    },
+    "spline-3pt": {
+      label: "3 points",
+      tooltip: "Trois points de contrôle — validé au 3e clic",
+    },
+  },
+  ui: {
+    file: "Fichier",
+    save: "Enregistrer JSON",
+    share: "Partager",
+    print: "Imprimer PDF (feuille ou dessin entier)",
+    undo: "Annuler",
+    redo: "Rétablir",
+    commandPalette: "Palette de commandes",
+    cloudProjects: "Projets cloud",
+    viewportMode: "Mode d’affichage",
+    viewport3d: "Vue 3D",
+    inspector: "Inspecteur",
+    hideInspector: "Masquer l’inspecteur",
+    showInspector: "Afficher l’inspecteur",
+    showLayers: "Afficher calques & features",
+    hideLayers: "Masquer calques & features",
+    layers: "Calques",
+    addLayer: "Ajouter un calque",
+    document: "Document",
+    name: "Nom",
+    unit: "Unité",
+    sheet: "Feuille",
+    view: "Vue",
+    orientation: "Orientation",
+    portrait: "Portrait",
+    landscape: "Paysage",
+    infinite: "Infini",
+    documentView: "Document",
+    titleBlock: "Cartouche (DIN 6771-1)",
+    showOnSheet: "Afficher sur la feuille",
+    topStrip: "Bandeau supérieur",
+    signatures: "Signatures",
+    identification: "Identification",
+    selectEntity: "Sélectionnez une entité à inspecter.",
+    lineStyle: "Style de ligne",
+    thickness: "Épaisseur (mm)",
+    color: "Couleur",
+    content: "Contenu",
+    heightMm: "Hauteur (mm)",
+    tool: "Outil",
+    zoom: "Zoom",
+    entities: "ent",
+    osnap: "OSNAP",
+    snap: "SNAP",
+    grid: "GRILLE",
+    ortho: "ORTHO",
+    objectSnap: "Accrochage objet (ext/mil/cen/pro/per)",
+    gridSnap: "Accrochage grille",
+    showGrid: "Afficher la grille",
+    orthoHint: "Ortho (ou maintenir Maj)",
+    features: "Features",
+    bom: "Nomenclature",
+    commandLine: "Ligne de commande",
+  },
+};
+
+export const MESSAGES: Record<Locale, CadMessages> = {
+  en,
+  de,
+  sv,
+  fi,
+  fr,
+};
+
+/** Extra `ui` strings a host registers at boot (product copy, connector, …). */
+export type ExtraUiMessages = Record<string, string>;
+export type ExtraMessagesByLocale = Partial<Record<Locale, ExtraUiMessages>>;
+
+let extraUi: ExtraMessagesByLocale = {};
+const mergedCache: Partial<Record<Locale, CadMessages>> = {};
+
+function clearMergedCache(): void {
+  for (const key of Object.keys(mergedCache) as Locale[]) {
+    delete mergedCache[key];
+  }
+}
+
+/**
+ * Merge extra `ui` keys into the message tables. Hosts call this once at
+ * startup (before UI renders). Later calls overlay previous extras.
+ */
+export function registerExtraMessages(byLocale: ExtraMessagesByLocale): void {
+  const next: ExtraMessagesByLocale = { ...extraUi };
+  for (const [locale, ui] of Object.entries(byLocale) as [
+    Locale,
+    ExtraUiMessages | undefined,
+  ][]) {
+    if (!ui) continue;
+    next[locale] = { ...next[locale], ...ui };
+  }
+  extraUi = next;
+  clearMergedCache();
+}
+
+/** Test-only: drop host extras. */
+export function resetExtraMessages(): void {
+  extraUi = {};
+  clearMergedCache();
+}
+
+export function getMessages(locale: Locale): CadMessages {
+  const base = MESSAGES[locale] ?? en;
+  const extra = extraUi[locale];
+  if (!extra || Object.keys(extra).length === 0) return base;
+  const cached = mergedCache[locale];
+  if (cached) return cached;
+  const merged: CadMessages = { ...base, ui: { ...base.ui, ...extra } };
+  mergedCache[locale] = merged;
+  return merged;
+}

@@ -1,0 +1,23 @@
+[package]
+name = "cad-kernel"
+version = "0.1.0"
+edition = "2021"
+description = "2D CAD kernel (boolean / offset) compiled to WASM"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+i_overlay = "1.9"
+console_error_panic_hook = { version = "0.1", optional = true }
+
+[features]
+default = ["console_error_panic_hook"]
+
+[profile.release]
+opt-level = "s"
+lto = true

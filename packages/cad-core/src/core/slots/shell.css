@@ -1,0 +1,100 @@
+.core-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  height: var(--brand-bar-height, 37px);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line, #d5d8d4);
+  background: var(--panel, #f0f1ef);
+  color: var(--ink, #171918);
+  font: 600 13px/1 var(--font-ui, system-ui, sans-serif);
+}
+
+.core-header__title {
+  letter-spacing: 0.02em;
+}
+
+.core-launch {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  padding-top: calc(var(--brand-bar-height, 37px) + 24px);
+  box-sizing: border-box;
+  background: var(--bg, #e3e5e2);
+  color: var(--ink, #171918);
+  font-family: var(--font-ui, system-ui, sans-serif);
+}
+
+.core-launch__card {
+  position: relative;
+  width: min(22rem, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--line, #d5d8d4);
+  background: var(--panel, #f0f1ef);
+}
+
+.core-launch__title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.core-launch__hint {
+  margin: 0 0 20px;
+  color: var(--muted, #626663);
+  font-size: 0.875rem;
+}
+
+.core-launch__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.core-launch__btn {
+  appearance: none;
+  border: 1px solid var(--line, #d5d8d4);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.core-launch__btn--primary {
+  background: var(--ink, #171918);
+  border-color: var(--ink, #171918);
+  color: #fff;
+}
+
+.core-launch__btn:hover {
+  filter: brightness(1.05);
+}
+
+.core-launch__error {
+  margin: 12px 0 0;
+  min-height: 1.25em;
+  color: var(--warn, #c45c26);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+/* Visually hidden file input (clip/position hack, scoped to this class).
+   A shared utility class for this leaked into the product stylesheet in an earlier change. */
+.core-launch__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

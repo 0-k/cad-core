@@ -1,0 +1,109 @@
+# CAD Core
+
+A browser-based CAD engine and editor: 2D drafting, history-based 3D solids
+(OpenCascade / OCCT via WebAssembly), a Rust 2D kernel compiled to WASM, and
+a React shell with extension slots so host apps can add their own features.
+
+Licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `packages/cad-core` | The core library: document model, kernel bindings, tools, import/export, 2D/3D viewports, editor shell, plugin API |
+| `apps/demo` | Minimal standalone app that uses only `cad-core` (local files, self-hosted fonts, no server) |
+| `crates/cad-kernel` | Rust 2D kernel (boolean / offset), compiled to WASM; the built output is committed in `packages/cad-core/src/kernel/pkg` |
+| `scripts/` | Boundary check that keeps the core free of host-specific branding and services |
+
+`cad-core` ships TypeScript/TSX source through its `exports` map and is meant
+to be bundled by a Vite app. There is no separate library build step.
+
+## Run the demo
+
+Requirements: Node.js 22+, pnpm 9 (`corepack enable` picks up the pinned version).
+
+```sh
+pnpm install
+pnpm dev            # demo on http://localhost:5174
+pnpm build:demo     # production build in apps/demo/dist
+```
+
+## Develop
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm check:boundary
+pnpm build:wasm     # optional: rebuild the Rust kernel (needs Rust + wasm-pack)
+```
+
+## Plugin API
+
+Host apps import the shell, register one or more extensions, and mount it:
+
+```ts
+import {
+  registerExtension,
+  setCoreConfig,
+  mountCadApp,
+  type CadExtension,
+  type StoreSliceFactory,
+} from "cad-core";
+import "cad-core/fonts";
+import "cad-core/styles.css";
+
+setCoreConfig({ appTitle: "My CAD", titleBlockCompany: "My Company" });
+
+const host: CadExtension = {
+  id: "host",
+  Header: HostHeader,            // replaces the neutral header
+  Landing: HostLanding,          // replaces the neutral start screen
+  toolbar: [{ id: "extra", placement: "actions", render: () => <ExtraButton /> }],
+  featurePanelTabs: [{ id: "parts", labelKey: "parts", render: () => <PartsPanel /> }],
+  storeSlice: ((set, get) => ({ /* extra zustand fields */ })) satisfies StoreSliceFactory,
+  persist: { normalize: (doc) => doc },
+};
+
+registerExtension(host);
+mountCadApp();
+```
+
+Extension points (`CadExtension`):
+
+- `Header`, `Landing`, `routes` — app chrome, start screen and extra routes
+- `toolbar` — buttons at `afterTools`, `actions` or `modeSwitch`
+- `featurePanelTabs` — extra tabs in the feature panel
+- `RightRail`, `StatusBarExtra`, `ViewportChrome` — right rail, status bar and 3D viewport chrome
+- `ShellEffects`, `ShellExtras` — background effects and floating panels
+- `viewport3d` — 3D overlay and picking hooks
+- `persist.normalize` / `persist.pruneRefs` — document load/save normalisers
+- `onDocumentMutate`, `onEnter3d` — lifecycle hooks
+- `storeSlice` — extra zustand fields merged into the core store at creation
+
+Call `setCoreConfig()` **before** the store is created, and register
+`storeSlice` extensions before the store module is imported. Configurable
+defaults: title-block company, locale cookie domain, locale and theme
+storage keys, app title, and the new/open actions on the start screen.
+
+Unknown fields in saved documents are preserved on load and save, so host
+apps can keep their own data in documents.
+
+Engine modules are also available as subpath imports, for example
+`cad-core/domain/types` or `cad-core/store/cadStore`.
+
+## Third-party software
+
+OCCT (via `occt-wasm`) is LGPL-2.1; the WASM is loaded as a separate file.
+IBM Plex fonts are SIL OFL-1.1. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+
+## Contributing
+
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contact: TODO(maintainer) — address to be set before public release
+
+A written offer to provide OCCT corresponding source on a physical
+medium (LGPL-2.1) is available from the copyright holders of this
+project for three years after each distribution. A maintainer contact
+address will be filled in here before any public release.
