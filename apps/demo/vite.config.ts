@@ -13,7 +13,7 @@ export default defineConfig({
   },
   assetsInclude: ["**/*.wasm"],
   optimizeDeps: {
-    exclude: ["occt-wasm", "cad-core"],
+    exclude: ["occt-wasm", "@materialssystems/cad-core"],
   },
   worker: {
     format: "es",
