@@ -13,6 +13,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.selftest.ts",
-    "src/kernel/pkg/**"
+    "src/kernel/pkg/**",
+    "src/kernel3d/pkg/**"
   ]
 }
