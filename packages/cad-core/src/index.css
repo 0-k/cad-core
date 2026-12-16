@@ -38,7 +38,7 @@ body {
   /* Header is fixed; workspace fills from under it (canvas behind toolbar). */
   padding-top: var(--brand-bar-height, 37px);
   box-sizing: border-box;
-  grid-template-rows: 1fr 32px 28px;
+  grid-template-rows: 1fr 32px 32px;
   height: 100%;
   /* Updated live from toolbar host height so side cards hug the pill. */
   --chrome-toolbar-inset: 52px;
@@ -841,11 +841,34 @@ button[data-has-sub="true"] {
 
 .layer-panel li:hover .layer-row-actions,
 .layer-panel li:focus-within .layer-row-actions,
-.layer-panel .layer-row-actions.is-active {
+.layer-panel .layer-row-actions.is-active,
+.layer-panel li:has(.layer-vis-trigger[aria-expanded="true"]) .layer-row-actions {
   width: auto;
   min-width: 40px;
   opacity: 1;
   pointer-events: auto;
+}
+
+.layer-vis-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.layer-vis-trigger:hover,
+.layer-vis-trigger.active,
+.layer-vis-trigger[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--ink);
 }
 
 .layer-panel .layer-row-details {
@@ -1186,17 +1209,49 @@ button[data-has-sub="true"] {
 .status-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 0 8px;
   font-size: 11px;
   font-family: var(--font-mono);
   background: #2a2824;
   color: #c8c3b8;
+  overflow: visible;
+  min-width: 0;
+}
+
+.status-bar-chrome-host {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.status-bar-chrome-host:empty {
+  display: none;
+  flex: 0;
+}
+
+.status-bar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.status-bar-msg {
+  min-width: 0;
+  max-width: 16rem;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c8c3b8;
 }
 
 .status-bar .coords {
-  min-width: 11rem;
+  min-width: 7.5rem;
+  flex: 0 0 auto;
 }
 
 .status-bar .snap-hot {
@@ -1216,7 +1271,7 @@ button[data-has-sub="true"] {
 .aid-toggles {
   display: flex;
   gap: 2px;
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .aid {
@@ -1241,7 +1296,7 @@ button[data-has-sub="true"] {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr;
   background: #1c1b19;
 }
 
@@ -1285,51 +1340,201 @@ button[data-has-sub="true"] {
 
 .viewport-3d-chrome {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 8px 12px;
-  background: #2a2824;
+  gap: 2px;
+  padding: 0;
+  background: transparent;
   color: #c8c3b8;
   font-size: 12px;
+  min-width: 0;
+  flex: 1;
 }
 
-.viewport-3d-chrome label {
+.viewport-3d-hint {
+  margin-left: 8px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8a857a;
+  font-size: 11px;
+}
+
+.chrome-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #d4cfc4;
+  cursor: pointer;
+}
+
+.chrome-menu-trigger:hover,
+.chrome-menu-trigger.active,
+.chrome-menu-trigger[aria-expanded="true"] {
+  background: #3a3832;
+  border-color: #4a4740;
+  color: #e8f0ff;
+}
+
+.chrome-menu-trigger.active,
+.chrome-menu-trigger[aria-expanded="true"] {
+  border-color: #7aa2e3;
+  background: #3d4a5c;
+}
+
+.chrome-menu {
+  position: fixed;
+  z-index: 90;
+  min-width: 220px;
+  max-width: min(280px, calc(100vw - 16px));
+  max-height: min(70vh, 420px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid #4a4740;
+  border-radius: 6px;
+  background: #1c1b19;
+  color: #f3f1ec;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.chrome-menu-title {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a8a398;
+  padding: 2px 6px 6px;
+}
+
+.chrome-menu-label {
+  font-size: 10px;
+  color: #8a857a;
+  padding: 4px 6px 2px;
+}
+
+.chrome-menu-sep {
+  height: 1px;
+  margin: 4px 4px;
+  background: #3a3832;
+}
+
+.chrome-menu-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #f3f1ec;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
 }
 
-.viewport-3d-chrome input,
-.viewport-3d-chrome select {
+.chrome-menu-item:hover:not(:disabled) {
+  background: #2e2c28;
+}
+
+.chrome-menu-item.active {
+  color: #e8f0ff;
+  background: #3d4a5c;
+}
+
+.chrome-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chrome-menu-item-icon {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  color: #c8c3b8;
+}
+
+.chrome-menu-item-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.chrome-menu-item-check {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  color: #8eb6ff;
+}
+
+.chrome-menu-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 6px;
+  font-size: 12px;
+  color: #c8c3b8;
+}
+
+.chrome-menu-field input,
+.chrome-menu-field select {
   width: 72px;
   border: 1px solid #4a4740;
-  background: #1c1b19;
+  background: #2a2824;
   color: #f3f1ec;
   border-radius: 3px;
   padding: 4px 6px;
   font: inherit;
 }
 
-.viewport-3d-chrome select {
-  width: auto;
-  min-width: 96px;
+.chrome-menu--panel {
+  background: #f7f5f0;
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.viewport-3d-chrome button {
-  border: 1px solid #4a4740;
-  background: #3a3832;
-  color: #f3f1ec;
-  border-radius: 3px;
-  padding: 4px 10px;
-  cursor: pointer;
-  font: inherit;
+.chrome-menu--panel .chrome-menu-title,
+.chrome-menu--panel .chrome-menu-label {
+  color: var(--muted);
 }
 
-.viewport-3d-chrome button.active {
-  border-color: #7aa2e3;
-  background: #3d4a5c;
-  color: #e8f0ff;
+.chrome-menu--panel .chrome-menu-sep {
+  background: var(--line);
+}
+
+.chrome-menu--panel .chrome-menu-item {
+  color: var(--ink);
+}
+
+.chrome-menu--panel .chrome-menu-item:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.chrome-menu--panel .chrome-menu-item.active {
+  background: var(--panel-active);
+  color: var(--ink);
+}
+
+.chrome-menu--panel .chrome-menu-item-icon {
+  color: var(--muted);
+}
+
+.chrome-menu--panel .chrome-menu-item-check {
+  color: var(--accent);
 }
 
 .palette-backdrop {
