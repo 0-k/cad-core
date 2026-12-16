@@ -9,9 +9,9 @@
     "build": "pnpm --filter @materialssystems/cad-core build && pnpm --filter cad-demo build",
     "build:demo": "pnpm --filter @materialssystems/cad-core build && pnpm --filter cad-demo build",
     "build:wasm": "wasm-pack build crates/cad-kernel --target web --out-dir packages/cad-core/src/kernel/pkg --release --no-pack",
-    "typecheck": "pnpm --filter @materialssystems/cad-core typecheck && pnpm --filter @materialssystems/cad-core build && pnpm --filter cad-demo typecheck",
-    "lint": "oxlint apps/demo packages/cad-core scripts",
-    "test": "pnpm --filter @materialssystems/cad-core test && pnpm --filter @materialssystems/cad-core test:topology && pnpm --filter @materialssystems/cad-core test:face-offset && pnpm --filter @materialssystems/cad-core test:edge-move && pnpm --filter @materialssystems/cad-core test:surface && pnpm --filter @materialssystems/cad-core test:nurbs && pnpm --filter @materialssystems/cad-core test:fill && pnpm --filter @materialssystems/cad-core test:direct-edit-robustness",
+    "typecheck": "pnpm --filter @materialssystems/cad-core typecheck && pnpm --filter @materialssystems/cad-core build && pnpm --filter @materialssystems/cad-mcp typecheck && pnpm --filter cad-demo typecheck",
+    "lint": "oxlint apps/demo packages/cad-core packages/cad-mcp scripts",
+    "test": "pnpm --filter @materialssystems/cad-core test && pnpm --filter @materialssystems/cad-mcp test && pnpm --filter @materialssystems/cad-core test:topology && pnpm --filter @materialssystems/cad-core test:face-offset && pnpm --filter @materialssystems/cad-core test:edge-move && pnpm --filter @materialssystems/cad-core test:surface && pnpm --filter @materialssystems/cad-core test:nurbs && pnpm --filter @materialssystems/cad-core test:fill && pnpm --filter @materialssystems/cad-core test:direct-edit-robustness",
     "check:boundary": "node scripts/check-core-boundary.mjs && node scripts/check-core-boundary.selftest.mjs",
     "pack:dry-run": "pnpm --filter @materialssystems/cad-kernel exec npm pack --dry-run && pnpm --filter @materialssystems/cad-core exec npm pack --dry-run"
   },

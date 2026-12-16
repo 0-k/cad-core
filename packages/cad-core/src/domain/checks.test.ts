@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import {
+  checkDimensionValues,
+  checkDuplicateEntities,
+  checkEmptyTitleBlockFields,
+  checkEntitiesOutsideSheet,
+  checkOpenOutlines,
+  runDrawingChecks,
+} from "./checks";
+import { addEntity, createDefaultDocument } from "./document";
+import { patchSheet } from "./sheet";
+
+describe("drawing checks", () => {
+  it("reports empty title-block fields and says what it looked at", () => {
+    const doc = createDefaultDocument("part");
+    const report = checkEmptyTitleBlockFields(doc);
+    expect(report.lookedAt).toMatch(/title/i);
+    expect(report.lookedAt).toMatch(/drawing number/i);
+    expect(report.findings.some((f) => f.message.includes("drawn by"))).toBe(
+      true,
+    );
+    expect(report.findings.some((f) => f.message.includes("drawing number"))).toBe(
+      true,
+    );
+    expect(report.couldNotCheck).toBeUndefined();
+  });
+
+  it("cannot check sheet overflow on an infinite sheet", () => {
+    const doc = createDefaultDocument("inf");
+    const report = checkEntitiesOutsideSheet(doc);
+    expect(report.couldNotCheck).toMatch(/infinite/i);
+    expect(report.findings).toEqual([]);
+  });
+
+  it("flags entities outside a document-mode sheet", () => {
+    let doc = createDefaultDocument("sheet");
+    doc = {
+      ...doc,
+      sheet: patchSheet(doc.sheet!, { mode: "document", size: "A4" }),
+    };
+    const layerId = doc.layers[0]!.id;
+    doc = addEntity(doc, {
+      id: "in",
+      type: "line",
+      layerId,
+      start: { x: 10, y: 10 },
+      end: { x: 20, y: 10 },
+    });
+    doc = addEntity(doc, {
+      id: "out",
+      type: "circle",
+      layerId,
+      center: { x: 400, y: 400 },
+      radius: 10,
+    });
+    const report = checkEntitiesOutsideSheet(doc);
+    expect(report.lookedAt).toMatch(/210/);
+    expect(report.findings.some((f) => f.entityIds?.includes("out"))).toBe(true);
+    expect(report.findings.some((f) => f.entityIds?.includes("in"))).toBe(false);
+  });
+
+  it("flags an open polyline that almost closes", () => {
+    let doc = createDefaultDocument("open");
+    const layerId = doc.layers[0]!.id;
+    doc = addEntity(doc, {
+      id: "almost",
+      type: "polyline",
+      layerId,
+      closed: false,
+      vertices: [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+        { x: 40, y: 40 },
+        { x: 0, y: 40 },
+        { x: 0.4, y: 0.2 },
+      ],
+    });
+    const report = checkOpenOutlines(doc);
+    expect(report.lookedAt).toMatch(/polyline/i);
+    expect(report.findings.some((f) => f.entityIds?.includes("almost"))).toBe(
+      true,
+    );
+  });
+
+  it("flags a dimension whose shown text does not match measured length", () => {
+    let doc = createDefaultDocument("dim");
+    const layerId = doc.layers[0]!.id;
+    doc = addEntity(doc, {
+      id: "d1",
+      type: "dimension",
+      layerId,
+      from: { x: 0, y: 0 },
+      to: { x: 50, y: 0 },
+      offset: 10,
+      shownText: "40",
+    });
+    const report = checkDimensionValues(doc);
+    expect(report.findings[0]?.message).toMatch(/40/);
+    expect(report.findings[0]?.message).toMatch(/50/);
+  });
+
+  it("says when dimension text cannot be checked", () => {
+    let doc = createDefaultDocument("dim");
+    const layerId = doc.layers[0]!.id;
+    doc = addEntity(doc, {
+      id: "d2",
+      type: "dimension",
+      layerId,
+      from: { x: 0, y: 0 },
+      to: { x: 50, y: 0 },
+      offset: 10,
+      shownText: "see note A",
+    });
+    const report = checkDimensionValues(doc);
+    expect(report.findings).toEqual([]);
+    expect(report.couldNotCheck).toMatch(/see note A/);
+  });
+
+  it("flags duplicate lines and overlapping collinear segments", () => {
+    let doc = createDefaultDocument("dup");
+    const layerId = doc.layers[0]!.id;
+    doc = addEntity(doc, {
+      id: "a",
+      type: "line",
+      layerId,
+      start: { x: 0, y: 0 },
+      end: { x: 10, y: 0 },
+    });
+    doc = addEntity(doc, {
+      id: "b",
+      type: "line",
+      layerId,
+      start: { x: 0, y: 0 },
+      end: { x: 10, y: 0 },
+    });
+    doc = addEntity(doc, {
+      id: "c",
+      type: "line",
+      layerId,
+      start: { x: 5, y: 0 },
+      end: { x: 15, y: 0 },
+    });
+    const report = checkDuplicateEntities(doc);
+    expect(report.findings.some((f) => f.message.includes("Duplicate"))).toBe(
+      true,
+    );
+    expect(report.findings.some((f) => f.message.includes("Overlapping"))).toBe(
+      true,
+    );
+  });
+
+  it("runDrawingChecks returns all five reports", () => {
+    const result = runDrawingChecks(createDefaultDocument("all"));
+    expect(result.reports.map((r) => r.check)).toEqual([
+      "empty-title-block-fields",
+      "entities-outside-sheet",
+      "open-outlines",
+      "dimension-value",
+      "duplicate-entities",
+    ]);
+    for (const r of result.reports) {
+      expect(r.lookedAt.length).toBeGreaterThan(0);
+    }
+  });
+});

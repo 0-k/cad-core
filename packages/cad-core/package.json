@@ -35,6 +35,10 @@
       "types": "./dist/core/fonts.d.ts",
       "import": "./dist/core/fonts.js"
     },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.js"
+    },
     "./styles.css": "./dist/index.css",
     "./*": {
       "types": "./dist/*.d.ts",
@@ -44,6 +48,7 @@
   "typesVersions": {
     "*": {
       "fonts": ["dist/core/fonts.d.ts"],
+      "headless": ["dist/headless.d.ts"],
       "*": ["dist/*"]
     }
   },

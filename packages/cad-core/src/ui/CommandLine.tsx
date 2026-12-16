@@ -35,6 +35,7 @@ export function CommandLine() {
   const setPendingArray = useCadStore((s) => s.setPendingArray);
   const setPendingRevolveAxis = useCadStore((s) => s.setPendingRevolveAxis);
   const setSelected = useCadStore((s) => s.setSelected);
+  const statusMessage = useCadStore((s) => s.statusMessage);
   const msg = useMessages();
 
   const pointCount = draft?.points.length ?? 0;
@@ -820,7 +821,12 @@ export function CommandLine() {
             mm
           </span>
         )}
-        {!draft && activeLayerId && !request && (
+        {!draft && statusMessage && (
+          <span className="command-hint" title={statusMessage}>
+            {statusMessage}
+          </span>
+        )}
+        {!draft && activeLayerId && !request && !statusMessage && (
           <span className="command-hint muted">⌘K commands</span>
         )}
       </div>

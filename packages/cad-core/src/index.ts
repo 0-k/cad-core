@@ -80,3 +80,22 @@ export type { CadDocument } from "./domain/types";
 export { createDefaultDocument } from "./domain/document";
 export { migrateDocument } from "./domain/migrate";
 export { parseDocumentJson, documentToJson } from "./io/json";
+export { documentToDxf, downloadDxf } from "./io/dxf";
+export {
+  formatDxfSkipReport,
+  importDxf,
+  type DxfImportResult,
+} from "./io/dxfImport";
+export {
+  formatOpenReport,
+  openDocumentText,
+  type OpenDocumentResult,
+} from "./io/openDocument";
+export {
+  formatCheckReport,
+  runDrawingChecks,
+  type CheckFinding,
+  type CheckReport,
+  type DrawingCheckResult,
+} from "./domain/checks";
+

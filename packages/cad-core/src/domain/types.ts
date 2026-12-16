@@ -135,6 +135,11 @@ export type DimensionEntity = EntityBase & {
    * DIN EN ISO 129-1 default used in UI: 10 mm.
    */
   offset: number;
+  /**
+   * Explicit dimension text from DXF (group 1) or a host override.
+   * When omitted, empty, or `<>`, the shown value is the measured length.
+   */
+  shownText?: string;
 };
 
 /** Drafting text (height in model mm). */
