@@ -501,7 +501,9 @@ export function Inspector() {
             )}
             {e!.type === "dimension" && (
               <pre>
-                {`${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm`}
+                {e.shownText?.trim()
+                  ? `${e.shownText} (measured ${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm)`
+                  : `${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm`}
               </pre>
             )}
             {e!.type === "polyline" && (

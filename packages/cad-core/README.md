@@ -54,6 +54,34 @@ Engine modules are also available as subpath imports, for example
 `@materialssystems/cad-core/domain/types` or
 `@materialssystems/cad-core/store/cadStore`.
 
+Headless (no React editor) document APIs, including ASCII DXF import/export
+and drawing checks, are at `@materialssystems/cad-core/headless`.
+
+## Opening drawings
+
+The editor **Open** action accepts JSON and ASCII DXF. Import maps LINE,
+CIRCLE, ARC, LWPOLYLINE, POLYLINE, SPLINE, TEXT, MTEXT, DIMENSION (linear /
+aligned) and INSERT (exploded when the block exists). Layers and line styles
+are kept. Unmapped entity types are counted in the skip report instead of
+being dropped silently.
+
+Export writes ASCII DXF with lines, circles, ellipses, arcs, polylines,
+splines, text, and dimensions.
+
+### DWG
+
+This package does not read DWG and does not link LibreDWG (GPL-3.0, which
+is incompatible with this Apache-2.0 project). Convert DWG to ASCII DXF
+with an outside converter such as the ODA File Converter, then open the
+DXF. Binary DXF is also out of scope unless a sample requires it.
+
+## Drawing checks
+
+`runDrawingChecks(doc)` reports empty title-block fields, entities outside
+the sheet, open outlines that look intended to be closed, dimensions whose
+shown value does not match measured geometry, and duplicate or overlapping
+entities. Each check says what it looked at and when it could not check.
+
 ## Demo
 
 `apps/demo` in this monorepo is a standalone Vite app that imports only

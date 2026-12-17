@@ -2175,7 +2175,7 @@ function strokeEntity(
       ctx.stroke();
     }
   } else if (e.type === "dimension") {
-    const layout = dimensionLayout(e.from, e.to, e.offset);
+    const layout = dimensionLayout(e.from, e.to, e.offset, e.shownText);
     line(ctx, layout.extA0, layout.extA1, vp, w, h);
     line(ctx, layout.extB0, layout.extB1, vp, w, h);
     line(ctx, layout.dimA, layout.dimB, vp, w, h);

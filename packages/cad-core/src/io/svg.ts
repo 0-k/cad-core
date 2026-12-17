@@ -83,7 +83,7 @@ export function documentToSvg(doc: CadDocument): string {
         );
       }
     } else if (e.type === "dimension") {
-      const layout = dimensionLayout(e.from, e.to, e.offset);
+      const layout = dimensionLayout(e.from, e.to, e.offset, e.shownText);
       for (const p of [
         layout.extA0,
         layout.extA1,

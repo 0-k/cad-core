@@ -26,8 +26,8 @@ export type CoreConfig = {
   appTitle: string;
   /** Core-only launch: start a blank document. */
   onNewProject?: () => void;
-  /** Core-only launch: load a JSON document string. */
-  onOpenProjectJson?: (text: string) => void;
+  /** Core-only launch: load a JSON or ASCII DXF document string. */
+  onOpenProjectJson?: (text: string, filename?: string) => void;
 };
 
 const DEFAULT_CONFIG: CoreConfig = {

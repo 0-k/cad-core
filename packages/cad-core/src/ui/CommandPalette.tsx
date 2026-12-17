@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { hasCloudDrawer } from "../core/extensions/registry";
 import { useExtensions } from "../core/slots/useExtensions";
 import { downloadDxf } from "../io/dxf";
-import { downloadJson, parseDocumentJson } from "../io/json";
+import { downloadJson } from "../io/json";
+import { formatOpenReport, openDocumentText } from "../io/openDocument";
 import { downloadPdf, printDocumentPdf } from "../io/pdf";
 import { downloadSvg } from "../io/svg";
 import { useCadStore } from "../store/cadStore";
@@ -98,12 +99,19 @@ export function CommandPalette() {
   const openFile = () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "application/json,.json";
+    input.accept = "application/json,.json,.dxf,application/dxf";
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      const text = await file.text();
-      replaceDoc(parseDocumentJson(text));
+      try {
+        const text = await file.text();
+        const result = openDocumentText(text, file.name);
+        replaceDoc(result.document);
+        useCadStore.getState().setStatusMessage(formatOpenReport(result));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Could not open that file.";
+        useCadStore.getState().setStatusMessage(msg);
+      }
     };
     input.click();
   };
@@ -202,7 +210,9 @@ export function CommandPalette() {
           </Command.Group>
           <Command.Group heading="File">
             <Command.Item onSelect={() => run(newDocument)}>New</Command.Item>
-            <Command.Item onSelect={() => run(openFile)}>Open JSON…</Command.Item>
+            <Command.Item onSelect={() => run(openFile)}>
+              Open JSON or DXF…
+            </Command.Item>
             <Command.Item onSelect={() => run(() => downloadJson(doc))}>
               Save JSON
             </Command.Item>

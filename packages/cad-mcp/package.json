@@ -1,0 +1,44 @@
+{
+  "name": "@materialssystems/cad-mcp",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent tools for cad-core drawings (create, edit, check, export)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/materials-systems/cad-core.git",
+    "directory": "packages/cad-mcp"
+  },
+  "bin": {
+    "cad-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit --pretty false",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@materialssystems/cad-core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.1",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
