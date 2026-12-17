@@ -1,0 +1,3 @@
+# Keep generated WASM in git for static hosting (no Rust on build).
+# Local rebuild: pnpm build:wasm3d
+!*

@@ -1,3 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/cad-kernel"]
+members = [
+    "crates/cad-kernel",
+    "crates/cad-geom-curves",
+    "crates/cad-kernel-3d",
+]

@@ -16,3 +16,7 @@ IBM Plex fonts are licensed under the SIL Open Font License 1.1.
 
 The compiled 2D kernel WASM bundles i_overlay (MIT) and
 wasm-bindgen / serde (MIT OR Apache-2.0). See THIRD_PARTY_NOTICES.
+
+The compiled 3D kernel WASM bundles wasm-bindgen, serde,
+serde-wasm-bindgen, serde_json, and optional console_error_panic_hook
+(MIT OR Apache-2.0). See THIRD_PARTY_NOTICES.

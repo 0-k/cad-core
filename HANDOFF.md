@@ -1,6 +1,93 @@
 # HANDOFF
 
-## Goal
+## Phase 0: 3D kernel foundations (this PR)
+
+Plan: cad-core 3D geometry kernel, revision 2. Phase 0 only. No solid
+operations. Christian approved execution; this is not permission to merge.
+
+### Goal
+
+Add `crates/cad-kernel-3d` and `crates/cad-geom-curves` (Apache-2.0) with
+math types, a validator skeleton, a native serialization format, a test
+harness layout, a version/capability API, WASM output in a separate folder,
+and written tolerance / provenance decisions. Do not change the 2D kernel
+or editor modelling features.
+
+### Done so far
+
+- Workspace members: `crates/cad-geom-curves`, `crates/cad-kernel-3d`.
+- Shared curve layer: lines, arcs, circles, ellipses; frames; 2D-on-plane
+  and space curves; evaluation, derivatives; chord-tolerance tessellation;
+  unit tests.
+- 3D crate module skeleton (`api`, `wasm`, `math`, `geom`, `topo`, `ops`,
+  `mesh`, `exchange`, `provenance`, `validate`). Empty operations list.
+- `kernel3d_version` / `kernel3d_capabilities` (API version 0, no ops).
+- Native JSON format `cad-kernel-3d-native` v0; empty-model round trip.
+- Validator skeleton (id / cycle checks; empty model is valid).
+- `TOLERANCES.md`, `DECISIONS.md` (including provenance / stable ids
+  across direct edits).
+- `pnpm build:wasm3d` → `packages/cad-core/src/kernel3d/pkg/`.
+- 2D kernel crate, WASM API, and `packages/cad-core/src/kernel/pkg` left
+  unchanged.
+
+### Files that matter
+
+- `crates/cad-geom-curves/`
+- `crates/cad-kernel-3d/` (`src/`, `TOLERANCES.md`, `DECISIONS.md`, `tests/`)
+- `Cargo.toml` (workspace members)
+- `package.json` (`build:wasm3d` only; package versions not bumped)
+- `packages/cad-core/src/kernel3d/pkg/`
+- `HANDOFF.md`, `THIRD_PARTY_NOTICES`, root `README.md`
+
+### Next 2 steps
+
+1. Christian reviews the skeleton, documents, and the Phase 0 defaults
+   below; change them here if he disagrees.
+2. Phase 1 (separate PR, not this one): faceted extrude/revolve, simple
+   booleans, curve-profile input tessellated to polygons, planar direct
+   edits, tessellation with face/edge ids. Do not start that in this PR.
+
+### Open questions
+
+Defaults used because Christian has not answered. He can change them:
+
+1. Crate name: **cad-kernel-3d**.
+2. 3D crate **does not** depend on `cad-kernel` in Phase 0. 2D public WASM
+   API unchanged.
+3. **No** CI workflow added.
+4. **No** truck or other kernel crates. Own code only.
+5. Shared curve layer is **crates/cad-geom-curves**.
+6. Curve layer represents plane-placed and spaceless curves. **No** 3D
+   sketch document feature in the editor.
+7. **Do not** move or change `faceOffset`, `edgeMove`, `imprint`.
+
+Also recorded in `DECISIONS.md`: curve layer reaches TypeScript later
+**through the 3D WASM**, not a second WASM package.
+
+### Added in this PR
+
+- `crates/cad-geom-curves` (Apache-2.0, no third-party deps)
+- `crates/cad-kernel-3d` (Apache-2.0)
+- WASM build `build:wasm3d` and committed `kernel3d/pkg`
+- Tolerance and decision docs; provenance id scheme
+- Version/capability API and tests
+- `serde_json` (MIT OR Apache-2.0) for native serialization; wasm-bindgen /
+  serde / serde-wasm-bindgen / console_error_panic_hook as in the 2D crate
+
+### Still missing
+
+- All solid operations (extrude, revolve, boolean, …)
+- Curve profiles, Euler operators, body tessellation
+- Robust predicates, STEP, fillets, editor backend slot
+- WASM exports for curve eval/tessellate (native tests only in Phase 0)
+- CI test workflow (explicitly not added)
+- Splines
+
+---
+
+## npm 0.1.0 release (previous)
+
+### Goal
 
 Compact the stacked 3D viewport chrome + status bar into one thin icon-menu
 row, keep every previous command reachable (including 2D status/aids), and
@@ -8,7 +95,7 @@ add a per-layer visibility dropdown on the layer eye so the sketch-plane
 **fill and outline** can be hidden in both 2D and 3D while that layer’s
 lines and objects stay.
 
-## Done so far
+### Done so far
 
 - 3D chrome (`viewport-3d-chrome`) portals into the shared status bar.
   One row of icon menus: Model, Select, Sketch, View, Display, File.
@@ -31,7 +118,7 @@ lines and objects stay.
   not conflict: it is a 3D overlay filter ANDed with `showPlane`. 2D never
   had that cycle; per-layer hide applies in 2D regardless.
 
-## Files that matter
+### Files that matter
 
 - `packages/cad-core/src/ui/ChromeMenu.tsx` — click menus + chrome host
 - `packages/cad-core/src/ui/StatusBar.tsx`, `Viewport3DChrome.tsx`,
@@ -41,7 +128,7 @@ lines and objects stay.
 - `packages/cad-core/src/viewport/CadCanvas.tsx`
 - `packages/cad-core/src/store/cadStore.ts` (`applyLayerVisibility`)
 
-## Next 2 steps
+### Next 2 steps
 
 1. Click through 2D and 3D: hide layer only on the active layer and
    confirm the blue fill + dashed outline disappear while sketch lines
@@ -49,7 +136,7 @@ lines and objects stay.
 2. Resize a narrow window and confirm the merged 3D bar stays one row
    (hint truncates) and menus still open upward from the status bar.
 
-## Open questions
+### Open questions
 
 - Should 2D also honor the global Plane cycle (off / active / all), or
   stay per-layer-only as it is today?

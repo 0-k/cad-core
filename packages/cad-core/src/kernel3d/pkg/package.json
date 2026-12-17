@@ -1,0 +1,28 @@
+{
+  "name": "cad-kernel-3d",
+  "private": true,
+  "type": "module",
+  "description": "3D CAD kernel (Phase 0) compiled to WASM — not published",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "files": [
+    "cad_kernel_3d_bg.wasm",
+    "cad_kernel_3d.js",
+    "cad_kernel_3d.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "exports": {
+    ".": {
+      "types": "./cad_kernel_3d.d.ts",
+      "import": "./cad_kernel_3d.js"
+    }
+  },
+  "main": "cad_kernel_3d.js",
+  "types": "cad_kernel_3d.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

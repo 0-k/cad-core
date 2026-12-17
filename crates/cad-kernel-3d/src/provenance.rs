@@ -1,0 +1,237 @@
+//! Face/edge/vertex naming across operations and direct edits.
+//!
+//! Ids are derived from provenance, not from geometry hashes, so they survive
+//! parameter changes. Rules are recorded in `DECISIONS.md`. This module
+//! implements the id *scheme*; operations that attach provenance land in Phase 1.
+
+use serde::{Deserialize, Serialize};
+
+/// Stable entity id. Canonical string, path-like, `/`-separated.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct EntityId(pub String);
+
+impl EntityId {
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Display for EntityId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Escape `/` so feature ids cannot break the path grammar.
+pub fn escape_id_part(s: &str) -> String {
+    s.replace('%', "%25").replace('/', "%2F")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Cap {
+    Top,
+    Bottom,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatureRole {
+    Cap { which: Cap },
+    Side { profile_edge_id: String },
+    ProfileEdge { profile_edge_id: String },
+    ProfileEdgeTop { profile_edge_id: String },
+    LateralEdge { profile_vertex_id: String },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DirectEditRole {
+    Offset {
+        source_face: String,
+    },
+    Split {
+        source_face: String,
+        split_key: String,
+    },
+    Merge {
+        sources: Vec<String>,
+    },
+    Moved,
+}
+
+/// Origin of a topology entity.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Provenance {
+    Feature {
+        feature_id: String,
+        source: Option<String>,
+        role: FeatureRole,
+    },
+    DirectEdit {
+        edit_id: String,
+        sources: Vec<String>,
+        role: DirectEditRole,
+    },
+}
+
+pub fn face_id_feature_cap(feature_id: &str, cap: Cap) -> EntityId {
+    let feat = escape_id_part(feature_id);
+    let which = match cap {
+        Cap::Top => "top",
+        Cap::Bottom => "bottom",
+    };
+    EntityId(format!("f:feat/{feat}/cap/{which}"))
+}
+
+pub fn face_id_feature_side(feature_id: &str, profile_edge_id: &str) -> EntityId {
+    EntityId(format!(
+        "f:feat/{}/side/{}",
+        escape_id_part(feature_id),
+        escape_id_part(profile_edge_id)
+    ))
+}
+
+pub fn edge_id_feature_profile(feature_id: &str, profile_edge_id: &str) -> EntityId {
+    EntityId(format!(
+        "e:feat/{}/profile/{}",
+        escape_id_part(feature_id),
+        escape_id_part(profile_edge_id)
+    ))
+}
+
+/// A face that survives a direct edit keeps its previous id.
+pub fn surviving_id(previous: EntityId) -> EntityId {
+    previous
+}
+
+pub fn face_id_edit_offset(edit_id: &str, source_face: &EntityId) -> EntityId {
+    EntityId(format!(
+        "f:edit/{}/offset/{}",
+        escape_id_part(edit_id),
+        escape_id_part(source_face.as_str())
+    ))
+}
+
+pub fn face_id_edit_split(edit_id: &str, source_face: &EntityId, split_key: &str) -> EntityId {
+    EntityId(format!(
+        "f:edit/{}/split/{}/{}",
+        escape_id_part(edit_id),
+        escape_id_part(source_face.as_str()),
+        escape_id_part(split_key)
+    ))
+}
+
+pub fn face_id_edit_merge(edit_id: &str, sources: &mut [EntityId]) -> EntityId {
+    sources.sort_by(|a, b| a.0.cmp(&b.0));
+    let joined = sources
+        .iter()
+        .map(|s| escape_id_part(s.as_str()))
+        .collect::<Vec<_>>()
+        .join("+");
+    EntityId(format!(
+        "f:edit/{}/merge/{}",
+        escape_id_part(edit_id),
+        joined
+    ))
+}
+
+impl Provenance {
+    /// Derive a stable id for a face from this provenance record.
+    pub fn face_id(&self) -> EntityId {
+        match self {
+            Provenance::Feature {
+                feature_id,
+                role: FeatureRole::Cap { which },
+                ..
+            } => face_id_feature_cap(feature_id, *which),
+            Provenance::Feature {
+                feature_id,
+                role: FeatureRole::Side { profile_edge_id },
+                ..
+            } => face_id_feature_side(feature_id, profile_edge_id),
+            Provenance::DirectEdit {
+                edit_id,
+                role: DirectEditRole::Offset { source_face },
+                ..
+            } => face_id_edit_offset(edit_id, &EntityId(source_face.clone())),
+            Provenance::DirectEdit {
+                edit_id,
+                role:
+                    DirectEditRole::Split {
+                        source_face,
+                        split_key,
+                    },
+                ..
+            } => face_id_edit_split(edit_id, &EntityId(source_face.clone()), split_key),
+            Provenance::DirectEdit {
+                edit_id,
+                role: DirectEditRole::Merge { sources },
+                ..
+            } => {
+                let mut ids: Vec<EntityId> = sources.iter().cloned().map(EntityId).collect();
+                face_id_edit_merge(edit_id, &mut ids)
+            }
+            Provenance::Feature {
+                feature_id, role, ..
+            } => EntityId(format!("f:feat/{}/{:?}", escape_id_part(feature_id), role)),
+            Provenance::DirectEdit { edit_id, .. } => {
+                EntityId(format!("f:edit/{}/moved", escape_id_part(edit_id)))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn feature_ids_are_stable_and_escaped() {
+        assert_eq!(
+            face_id_feature_cap("extrude-1", Cap::Top).as_str(),
+            "f:feat/extrude-1/cap/top"
+        );
+        assert_eq!(
+            face_id_feature_side("a/b", "e3").as_str(),
+            "f:feat/a%2Fb/side/e3"
+        );
+        assert_eq!(
+            edge_id_feature_profile("extrude-1", "e3").as_str(),
+            "e:feat/extrude-1/profile/e3"
+        );
+    }
+
+    #[test]
+    fn surviving_face_keeps_id() {
+        let id = face_id_feature_side("ex", "e1");
+        assert_eq!(surviving_id(id.clone()), id);
+    }
+
+    #[test]
+    fn split_and_merge_ids() {
+        let src = face_id_feature_side("ex", "e1");
+        assert_eq!(
+            face_id_edit_split("off-9", &src, "2").as_str(),
+            "f:edit/off-9/split/f:feat%2Fex%2Fside%2Fe1/2"
+        );
+        let mut srcs = [EntityId("f:b".into()), EntityId("f:a".into())];
+        assert_eq!(
+            face_id_edit_merge("m1", &mut srcs).as_str(),
+            "f:edit/m1/merge/f:a+f:b"
+        );
+    }
+
+    #[test]
+    fn provenance_derives_face_id() {
+        let p = Provenance::Feature {
+            feature_id: "ex".into(),
+            source: Some("sketch:e3".into()),
+            role: FeatureRole::Side {
+                profile_edge_id: "e3".into(),
+            },
+        };
+        assert_eq!(p.face_id().as_str(), "f:feat/ex/side/e3");
+    }
+}
