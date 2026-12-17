@@ -1,6 +1,56 @@
 # HANDOFF
 
-## ASCII DXF import, drawing checks, and agent package (this PR)
+## Inspector dimensions + 2D drag handles (this PR)
+
+### Goal
+
+Let a selected sketch object’s dimensions be typed in the inspector
+(Enter / blur apply, Escape cancels) and dragged in the 2D viewport via
+handles, using the existing document/history path so dependent 3D
+features rebuild.
+
+### Done so far
+
+- Inspector entity cards are editable fields (document unit; optional
+  `mm`/`cm`/`m` suffix). Invalid or non-positive sizes are rejected.
+- Select-tool handles on the selected object only: line endpoints + body,
+  rect/pill corners and edge midpoints + body, circle rim radius + centre,
+  ellipse rx/ry + centre, arc ends/radius/centre, polyline vertices,
+  spline control points, dimension ends, text origin.
+- Drag uses grid/object/ortho snap (ignores self), live length/position
+  readout, one undo step per gesture (`setDocLive` + `commitGesture` +
+  `solveConstraints`). Escape restores the pre-drag document.
+- DXF `shownText` (when present) still appears on the dimension card
+  alongside the editable measured length/offset fields.
+- Tests: `packages/cad-core/src/domain/entityEdit.test.ts`.
+- Rust kernels / WASM API unchanged.
+
+### Files that matter
+
+- `packages/cad-core/src/domain/entityEdit.ts` — parse/apply + handle math
+- `packages/cad-core/src/domain/entityEdit.test.ts`
+- `packages/cad-core/src/ui/Inspector.tsx` — `DimInput` + field list
+- `packages/cad-core/src/viewport/CadCanvas.tsx` — draw/hit/drag handles
+- `packages/cad-core/src/viewport/snap.ts` — `ignoreIds` while dragging
+
+### Next 2 steps
+
+1. Optional: driven-dimension overlay (double-click like constraints)
+   and 3D-viewport sketch-handle parity.
+2. Decide whether typing a line length should keep the start point
+   (current) or the midpoint.
+
+### Open questions
+
+- Should typing a line length keep the start point (current) or the
+  midpoint?
+- Should a locked layer block inspector edits as well as handles?
+- Multi-selection: handles draw on every selected entity; only one
+  drags at a time.
+
+---
+
+## ASCII DXF import, drawing checks, and agent package (previous)
 
 ### Goal
 

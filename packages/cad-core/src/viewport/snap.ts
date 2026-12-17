@@ -92,6 +92,8 @@ export function snapPoint(
     ortho: boolean;
     objectSnap?: boolean;
     from?: Vec2;
+    /** Skip object snaps on these entities (the one being dragged). */
+    ignoreIds?: readonly string[];
   },
 ): SnapResult {
   const objectSnap = opts.objectSnap !== false;
@@ -114,8 +116,11 @@ export function snapPoint(
     }
   };
 
+  const ignore = opts.ignoreIds ? new Set(opts.ignoreIds) : null;
+
   if (objectSnap) {
     for (const e of visibleEntities(doc)) {
+      if (ignore?.has(e.id)) continue;
       if (e.type === "line") {
         consider(e.start, "endpoint", e.id);
         consider(e.end, "endpoint", e.id);
@@ -216,6 +221,7 @@ export function snapPoint(
 
     if (opts.from) {
       for (const seg of segmentsOf(doc)) {
+        if (ignore?.has(seg.id)) continue;
         const foot = perpendicularFoot(opts.from, seg.a, seg.b);
         if (foot) consider(foot, "perpendicular", seg.id);
       }

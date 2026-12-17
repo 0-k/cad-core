@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { PanelRightClose } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -22,7 +23,15 @@ import {
   type InspectorMultiView,
   type InspectorSketchView,
 } from "../domain/inspectorSelection";
-import type { CadConstraint, LineStyle, Unit } from "../domain/types";
+import {
+  applyEntityField,
+  fieldsForEntity,
+  formatFieldValue,
+  parseFieldInput,
+  type EntityField,
+  type EntityFieldKind,
+} from "../domain/entityEdit";
+import type { CadConstraint, CadEntity, LineStyle, Unit } from "../domain/types";
 import { STROKE_WIDTH_PRESETS_MM } from "../domain/types";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
@@ -55,6 +64,119 @@ function constraintTouches(
 
 function Readout({ value }: { value: string }) {
   return <Input value={value} readOnly />;
+}
+
+/**
+ * Local-draft numeric field: Enter / blur apply, Escape reverts.
+ * Invalid or meaningless values are rejected and the last good display restored.
+ */
+function DimInput({
+  value,
+  kind,
+  unit,
+  onCommit,
+  "aria-label": ariaLabel,
+}: {
+  value: number;
+  kind: EntityFieldKind;
+  unit: Unit;
+  onCommit: (parsed: number) => boolean;
+  "aria-label"?: string;
+}) {
+  const display = formatFieldValue(value, kind, unit);
+  const [text, setText] = useState(display);
+  const [focused, setFocused] = useState(false);
+  const cancelRef = useRef(false);
+
+  const commit = () => {
+    const parsed = parseFieldInput(text, kind, unit);
+    if (parsed == null) {
+      setText(display);
+      return;
+    }
+    const same =
+      kind === "angle" || kind === "raw"
+        ? parsed === value
+        : Math.abs(parsed - value) < 1e-9;
+    if (same) {
+      setText(display);
+      return;
+    }
+    if (!onCommit(parsed)) setText(display);
+  };
+
+  return (
+    <Input
+      type="text"
+      inputMode="decimal"
+      aria-label={ariaLabel}
+      value={focused ? text : display}
+      onFocus={() => {
+        cancelRef.current = false;
+        setText(display);
+        setFocused(true);
+      }}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        if (cancelRef.current) {
+          cancelRef.current = false;
+          setText(display);
+        } else {
+          commit();
+        }
+        setFocused(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          (e.target as HTMLInputElement).blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancelRef.current = true;
+          setText(display);
+          (e.target as HTMLInputElement).blur();
+        }
+      }}
+    />
+  );
+}
+
+function EntityGeomFields({
+  entity,
+  unit,
+}: {
+  entity: CadEntity;
+  unit: Unit;
+}) {
+  const applyEntityUpdate = useCadStore((s) => s.applyEntityUpdate);
+  const fields: EntityField[] = fieldsForEntity(entity);
+
+  const commitField = (field: EntityField, parsed: number): boolean => {
+    const next = applyEntityField(entity, field.id, parsed);
+    if (!next) return false;
+    applyEntityUpdate(next);
+    return true;
+  };
+
+  return (
+    <>
+      {fields.map((field) => (
+        <PanelField
+          key={field.id}
+          label={field.label}
+          className="px-0"
+        >
+          <DimInput
+            value={field.value}
+            kind={field.kind}
+            unit={unit}
+            aria-label={field.label}
+            onCommit={(parsed) => commitField(field, parsed)}
+          />
+        </PanelField>
+      ))}
+    </>
+  );
 }
 
 function ColorRow({
@@ -474,117 +596,30 @@ export function Inspector() {
           <div key={e!.id} className="entity-card mx-3 mt-2">
             <strong>{e!.type}</strong>
             <code>{e!.id}</code>
-            {e!.type === "line" && (
+            {e!.type === "dimension" && e.shownText?.trim() ? (
               <pre>
-                {`(${e.start.x.toFixed(2)}, ${e.start.y.toFixed(2)}) → (${e.end.x.toFixed(2)}, ${e.end.y.toFixed(2)})`}
+                {`${e.shownText} (measured ${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm)`}
               </pre>
-            )}
-            {e!.type === "rect" && (
-              <pre>
-                {`${e.width.toFixed(2)} × ${e.height.toFixed(2)} @ (${e.origin.x.toFixed(2)}, ${e.origin.y.toFixed(2)})`}
-              </pre>
-            )}
-            {e!.type === "circle" && (
-              <pre>
-                {`r ${e.radius.toFixed(2)} @ (${e.center.x.toFixed(2)}, ${e.center.y.toFixed(2)})`}
-              </pre>
-            )}
-            {e!.type === "ellipse" && (
-              <pre>
-                {`rx ${e.radiusX.toFixed(2)} × ry ${e.radiusY.toFixed(2)} @ (${e.center.x.toFixed(2)}, ${e.center.y.toFixed(2)})`}
-              </pre>
-            )}
-            {e!.type === "pill" && (
-              <pre>
-                {`${e.width.toFixed(2)} × ${e.height.toFixed(2)} stadium @ (${e.origin.x.toFixed(2)}, ${e.origin.y.toFixed(2)})`}
-              </pre>
-            )}
-            {e!.type === "dimension" && (
-              <pre>
-                {e.shownText?.trim()
-                  ? `${e.shownText} (measured ${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm)`
-                  : `${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm`}
-              </pre>
-            )}
+            ) : null}
             {e!.type === "polyline" && (
-              <>
-                <pre>
-                  {`${e.vertices.length} verts · ${e.closed ? "closed" : "open"}`}
-                </pre>
-                <div className="bulge-list">
-                  <span className="muted px-0">Segment bulge (tan Δθ/4)</span>
-                  {e.vertices.map((v, i) => {
-                    const isLast = i === e.vertices.length - 1;
-                    if (isLast && !e.closed) return null;
-                    return (
-                      <PanelField
-                        key={i}
-                        label={`v${i}→v${(i + 1) % e.vertices.length}`}
-                        className="px-0"
-                      >
-                        <Input
-                          type="number"
-                          step={0.05}
-                          value={v.bulge ?? 0}
-                          onChange={(ev) => {
-                            const bulge = Number(ev.target.value) || 0;
-                            const vertices = e.vertices.map((vert, idx) =>
-                              idx === i
-                                ? {
-                                    ...vert,
-                                    bulge:
-                                      Math.abs(bulge) < 1e-12
-                                        ? undefined
-                                        : bulge,
-                                  }
-                                : vert,
-                            );
-                            applyEntityUpdate({ ...e, vertices });
-                          }}
-                        />
-                      </PanelField>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-            {e!.type === "arc" && (
               <pre>
-                {`r ${e.radius.toFixed(2)} · ${(
-                  ((e.endAngle - e.startAngle) * 180) /
-                  Math.PI
-                ).toFixed(1)}°`}
+                {`${e.vertices.length} verts · ${e.closed ? "closed" : "open"}`}
               </pre>
-            )}
-            {e!.type === "text" && (
-              <>
-                <PanelField label={msg.ui.content} className="px-0">
-                  <Input
-                    value={e.content}
-                    onChange={(ev) =>
-                      applyEntityUpdate({ ...e, content: ev.target.value })
-                    }
-                  />
-                </PanelField>
-                <PanelField label={msg.ui.heightMm} className="px-0">
-                  <Input
-                    type="number"
-                    min={0.5}
-                    step={0.5}
-                    value={e.heightMm}
-                    onChange={(ev) =>
-                      applyEntityUpdate({
-                        ...e,
-                        heightMm: Number(ev.target.value) || 5,
-                      })
-                    }
-                  />
-                </PanelField>
-              </>
             )}
             {e!.type === "spline" && (
               <pre>{`${e.controlPoints.length} control points`}</pre>
             )}
+            {e!.type === "text" && (
+              <PanelField label={msg.ui.content} className="px-0">
+                <Input
+                  value={e.content}
+                  onChange={(ev) =>
+                    applyEntityUpdate({ ...e, content: ev.target.value })
+                  }
+                />
+              </PanelField>
+            )}
+            <EntityGeomFields entity={e!} unit={doc.unit} />
           </div>
         ))}
         {(doc.constraints?.length ?? 0) > 0 && (
