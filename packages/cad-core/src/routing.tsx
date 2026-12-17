@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import App from "./App";
 import { RouteGate, setCoreConfig } from "./core";
-import { parseDocumentJson } from "./io/json";
+import { formatOpenReport, openDocumentText } from "./io/openDocument";
 import { useCadStore } from "./store/cadStore";
 
 setCoreConfig({
   onNewProject: () => {
     useCadStore.getState().newDocument();
   },
-  onOpenProjectJson: (text) => {
-    useCadStore.getState().replaceDoc(parseDocumentJson(text));
+  onOpenProjectJson: (text, filename) => {
+    const result = openDocumentText(text, filename);
+    const store = useCadStore.getState();
+    store.replaceDoc(result.document);
+    store.setStatusMessage(formatOpenReport(result));
   },
 });
 

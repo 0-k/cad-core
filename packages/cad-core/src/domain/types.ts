@@ -37,6 +37,12 @@ export type CadLayer = {
   color: string;
   visible: boolean;
   locked: boolean;
+  /**
+   * When false, hide this layer's translucent sketch-plane rectangle in 3D
+   * (and the 2D plane footprint) while keeping the layer's entities visible.
+   * Missing / true = show the plane when the global plane mode allows it.
+   */
+  showPlane?: boolean;
   strokeWidthMm: number;
   /**
    * Sketch plane orientation. Entities on this layer use UV local coords;
@@ -135,6 +141,11 @@ export type DimensionEntity = EntityBase & {
    * DIN EN ISO 129-1 default used in UI: 10 mm.
    */
   offset: number;
+  /**
+   * Explicit dimension text from DXF (group 1) or a host override.
+   * When omitted, empty, or `<>`, the shown value is the measured length.
+   */
+  shownText?: string;
 };
 
 /** Drafting text (height in model mm). */

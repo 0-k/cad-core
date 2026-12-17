@@ -596,6 +596,11 @@ export function Inspector() {
           <div key={e!.id} className="entity-card mx-3 mt-2">
             <strong>{e!.type}</strong>
             <code>{e!.id}</code>
+            {e!.type === "dimension" && e.shownText?.trim() ? (
+              <pre>
+                {`${e.shownText} (measured ${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm)`}
+              </pre>
+            ) : null}
             {e!.type === "polyline" && (
               <pre>
                 {`${e.vertices.length} verts · ${e.closed ? "closed" : "open"}`}

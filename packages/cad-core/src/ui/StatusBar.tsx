@@ -1,8 +1,15 @@
+import { Grid3x3, Magnet } from "lucide-react";
 import type { LineStyle } from "../domain/types";
 import { StatusBarSlot } from "../core";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
 import { snapKindLabel } from "../viewport/snap";
+import {
+  ChromeMenu,
+  ChromeMenuItem,
+  ChromeMenuLabel,
+  ViewportChromeHost,
+} from "./ChromeMenu";
 
 export function StatusBar() {
   const cursor = useCadStore((s) => s.cursorWorld);
@@ -15,6 +22,7 @@ export function StatusBar() {
   const showGrid = useCadStore((s) => s.showGrid);
   const selectedIds = useCadStore((s) => s.selectedIds);
   const doc = useCadStore((s) => s.doc);
+  const statusMessage = useCadStore((s) => s.statusMessage);
   const entityCount = doc.entityOrder.length;
   const toggleOrtho = useCadStore((s) => s.toggleOrtho);
   const toggleGridSnap = useCadStore((s) => s.toggleGridSnap);
@@ -28,59 +36,32 @@ export function StatusBar() {
       ? (doc.entities[selectedIds[0]!]?.lineStyle ?? "solid")
       : null;
 
+  const toolLabel = msg.tools[tool]?.label ?? tool;
+  const shortStatus = statusMessage?.trim()
+    ? statusMessage
+    : toolLabel;
+
+  const aidsOn = objectSnap || gridSnap || showGrid || ortho;
+
   return (
     <footer className="status-bar">
+      <ViewportChromeHost className="status-bar-chrome-host" />
+      <div className="status-bar-meta">
+      <span className="status-bar-msg" title={shortStatus}>
+        {shortStatus}
+      </span>
       <span className="coords">
         {cursor
           ? `${cursor.x.toFixed(2)}, ${cursor.y.toFixed(2)}`
           : "—, —"}
       </span>
-      <span>
-        {msg.ui.tool}: {msg.tools[tool]?.label ?? tool}
+      <span
+        className={snap && snap.kind !== "grid" ? "snap-hot" : undefined}
+        title={snap ? snapKindLabel(snap.kind) : undefined}
+      >
+        {snap && snap.kind !== "grid" ? snapKindLabel(snap.kind) : null}
       </span>
-      <span className={snap && snap.kind !== "grid" ? "snap-hot" : undefined}>
-        {snap ? snapKindLabel(snap.kind) : "—"}
-      </span>
-      <span>
-        {msg.ui.zoom} {(scale * 100).toFixed(0)}%
-      </span>
-      <span>
-        {entityCount} {msg.ui.entities}
-      </span>
-      <div className="aid-toggles">
-        <button
-          type="button"
-          className={objectSnap ? "aid on" : "aid"}
-          title={msg.ui.objectSnap}
-          onClick={toggleObjectSnap}
-        >
-          {msg.ui.osnap}
-        </button>
-        <button
-          type="button"
-          className={gridSnap ? "aid on" : "aid"}
-          title={msg.ui.gridSnap}
-          onClick={toggleGridSnap}
-        >
-          {msg.ui.snap}
-        </button>
-        <button
-          type="button"
-          className={showGrid ? "aid on" : "aid"}
-          title={msg.ui.showGrid}
-          onClick={toggleGrid}
-        >
-          {msg.ui.grid}
-        </button>
-        <button
-          type="button"
-          className={ortho ? "aid on" : "aid"}
-          title={msg.ui.orthoHint}
-          onClick={toggleOrtho}
-        >
-          {msg.ui.ortho}
-        </button>
-      </div>
+      <span title={msg.ui.zoom}>{(scale * 100).toFixed(0)}%</span>
       {selStyle && (
         <div className="aid-toggles line-style-toggles">
           {(
@@ -102,7 +83,48 @@ export function StatusBar() {
           ))}
         </div>
       )}
+      <ChromeMenu
+        id="aids"
+        label={msg.ui.chromeAids}
+        icon={<Magnet size={14} />}
+        active={aidsOn}
+      >
+        <ChromeMenuItem
+          icon={<Magnet size={14} />}
+          label={msg.ui.osnap}
+          active={objectSnap}
+          title={msg.ui.objectSnap}
+          keepOpen
+          onSelect={toggleObjectSnap}
+        />
+        <ChromeMenuItem
+          label={msg.ui.snap}
+          active={gridSnap}
+          title={msg.ui.gridSnap}
+          keepOpen
+          onSelect={toggleGridSnap}
+        />
+        <ChromeMenuItem
+          icon={<Grid3x3 size={14} />}
+          label={msg.ui.grid}
+          active={showGrid}
+          title={msg.ui.showGrid}
+          keepOpen
+          onSelect={toggleGrid}
+        />
+        <ChromeMenuItem
+          label={msg.ui.ortho}
+          active={ortho}
+          title={msg.ui.orthoHint}
+          keepOpen
+          onSelect={toggleOrtho}
+        />
+        <ChromeMenuLabel>
+          {entityCount} {msg.ui.entities}
+        </ChromeMenuLabel>
+      </ChromeMenu>
       <StatusBarSlot />
+      </div>
     </footer>
   );
 }

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultDocument } from "./document";
+import { visibleEntities } from "./document";
 import {
+  applyLayerVisibilityCommand,
   customFrameHashKey,
   layerCustomFrameHashKey,
   layerFrame,
   layerIsCustom,
+  layerShowsSketchPlaneRect,
+  layerVisibilityState,
   sketchCustomFrameHashKey,
 } from "./layers";
 import { migrateDocument } from "./migrate";
@@ -134,5 +138,82 @@ describe("migrateDocument custom plane", () => {
     const next = migrateDocument(raw);
     expect(next.layers[0]!.plane).toBe("custom");
     expect(next.layers[0]!.frame).toEqual(frame);
+  });
+});
+
+describe("layer visibility commands", () => {
+  function twoLayerDoc() {
+    const doc = createDefaultDocument("vis");
+    const a = doc.layers[0]!;
+    const b: CadLayer = {
+      ...a,
+      id: "L2",
+      name: "Layer 2",
+    };
+    doc.layers = [a, b];
+    doc.entities = {
+      e1: {
+        id: "e1",
+        type: "circle",
+        layerId: a.id,
+        center: { x: 0, y: 0 },
+        radius: 5,
+      },
+      e2: {
+        id: "e2",
+        type: "circle",
+        layerId: b.id,
+        center: { x: 10, y: 0 },
+        radius: 5,
+      },
+    };
+    doc.entityOrder = ["e1", "e2"];
+    return { doc, a, b };
+  }
+
+  it("hides only the plane rectangle while entities stay visible", () => {
+    const { doc, a } = twoLayerDoc();
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "hideLayerOnly");
+    const layer = doc.layers[0]!;
+    expect(layerVisibilityState(layer)).toBe("planeHidden");
+    expect(layerShowsSketchPlaneRect(layer)).toBe(false);
+    expect(layer.visible).toBe(true);
+    expect(visibleEntities(doc).map((e) => e.id)).toEqual(["e1", "e2"]);
+  });
+
+  it("hides plane and content together", () => {
+    const { doc, a } = twoLayerDoc();
+    doc.layers = applyLayerVisibilityCommand(
+      doc.layers,
+      a.id,
+      "hideLayerAndContent",
+    );
+    expect(layerShowsSketchPlaneRect(doc.layers[0]!)).toBe(false);
+    expect(visibleEntities(doc).map((e) => e.id)).toEqual(["e2"]);
+  });
+
+  it("show restores plane fill/outline and content", () => {
+    const { doc, a } = twoLayerDoc();
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "hideLayerOnly");
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "show");
+    expect(layerShowsSketchPlaneRect(doc.layers[0]!)).toBe(true);
+    expect(visibleEntities(doc)).toHaveLength(2);
+  });
+
+  it("show only this isolates content without dropping the plane flag", () => {
+    const { doc, a } = twoLayerDoc();
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "showOnlyThis");
+    expect(doc.layers[0]!.visible).toBe(true);
+    expect(doc.layers[1]!.visible).toBe(false);
+    expect(layerShowsSketchPlaneRect(doc.layers[0]!)).toBe(true);
+    expect(visibleEntities(doc).map((e) => e.id)).toEqual(["e1"]);
+  });
+
+  it("show all restores other layers' content", () => {
+    const { doc, a } = twoLayerDoc();
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "showOnlyThis");
+    doc.layers = applyLayerVisibilityCommand(doc.layers, a.id, "showAll");
+    expect(doc.layers.every((l) => l.visible)).toBe(true);
+    expect(visibleEntities(doc)).toHaveLength(2);
   });
 });

@@ -29,6 +29,7 @@ describe("CommandPalette cloud projects item", () => {
     render(<CommandPalette />);
     expect(screen.queryByText("Cloud projects…")).toBeNull();
     expect(screen.getByText("Export SVG")).toBeTruthy();
+    expect(screen.getByText("Open JSON or DXF…")).toBeTruthy();
   });
 
   it("hides Cloud projects when only a Header extension is registered", () => {

@@ -102,10 +102,30 @@ export function nextDimensionOffset(
  * Measured segment is from→to; dimension line is parallel, offset by `offset` mm
  * along the left-hand normal of (to-from).
  */
+/** Measured length between dimension definition points (mm). */
+export function dimensionMeasuredMm(from: Vec2, to: Vec2): number {
+  return Math.hypot(to.x - from.x, to.y - from.y);
+}
+
+/**
+ * Label drawn on the dimension. Explicit DXF/host text wins; `<>` or empty
+ * means the measured length.
+ */
+export function dimensionShownLabel(
+  from: Vec2,
+  to: Vec2,
+  shownText?: string,
+): string {
+  const t = shownText?.trim();
+  if (t && t !== "<>") return t;
+  return `${dimensionMeasuredMm(from, to).toFixed(2)} mm`;
+}
+
 export function dimensionLayout(
   from: Vec2,
   to: Vec2,
   offsetMm: number,
+  shownText?: string,
 ): {
   extA0: Vec2;
   extA1: Vec2;
@@ -162,7 +182,7 @@ export function dimensionLayout(
     dimA,
     dimB,
     mid,
-    label: `${len.toFixed(2)} mm`,
+    label: dimensionShownLabel(from, to, shownText),
     ux,
     uy,
     nx,

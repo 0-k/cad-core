@@ -5,6 +5,7 @@
     "**/node_modules/**",
     "**/dist/**",
     "**/kernel/pkg/**",
+    "**/kernel3d/pkg/**",
     "**/*.wasm"
   ],
   "rules": {

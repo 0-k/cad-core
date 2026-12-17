@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { documentDrawingBounds } from "../domain/bounds";
 import { visibleEntities } from "../domain/document";
@@ -13,6 +14,7 @@ import {
   layerOffsetZMm,
   layerPlaneId,
   layerPlaneRect,
+  layerShowsSketchPlaneRect,
 } from "../domain/layers";
 import {
   frameFromFace,
@@ -49,7 +51,7 @@ import {
   type RegionShape,
 } from "../domain/regionSelect";
 import { selectedSolidFeatureIds } from "../domain/sceneSelection";
-import type { FaceRef, SelectionFilter } from "../domain/topology";
+import type { FaceRef } from "../domain/topology";
 import { pickItemsInRegion } from "./regionPick";
 import {
   DEFAULT_BODY_COLOR,
@@ -113,11 +115,12 @@ import {
   paintSolidMeshes,
   SOLID_COLOR,
 } from "./solidAppearance";
-import { getViewport3dHooks, ViewportChromeSlot } from "../core";
+import { getViewport3dHooks } from "../core";
+import { useViewportChromeHost } from "../ui/ChromeMenu";
+import { Viewport3DChrome } from "./Viewport3DChrome";
 import {
   DEFAULT_VIEW_DIR,
   DEFAULT_VIEW_UP,
-  VIEW_PRESET_IDS,
   VIEW_PRESET_LABEL,
   nextIsoCorner,
   applyZUpOrbit,
@@ -426,6 +429,7 @@ function disposeObject3D(obj: THREE.Object3D | null, scene: THREE.Scene | null) 
 }
 
 export function Viewport3D() {
+  const chromeHost = useViewportChromeHost();
   const hostRef = useRef<HTMLDivElement>(null);
   const doc = useCadStore((s) => s.doc);
   const selectedIds = useCadStore((s) => s.selectedIds);
@@ -777,7 +781,7 @@ export function Viewport3D() {
       const { cx, cy, half } = layerPlaneRect(d);
       const activeId = activeLayerIdRef.current;
       for (const layer of d.layers) {
-        if (!layer.visible) continue;
+        if (!layerShowsSketchPlaneRect(layer)) continue;
         const offset = layerOffsetZMm(d, layer.id);
         const plane = layerPlaneId(d, layer.id);
         const custom = layerIsCustom(d, layer.id);
@@ -3290,381 +3294,65 @@ export function Viewport3D() {
           </button>
         </div>
       )}
-      <div className="viewport-3d-chrome">
-        {!hasSolidFeatures && (
-          <>
-            <div className="mode-switch">
-              <button
-                type="button"
-                className={mode === "extrude" ? "active" : ""}
-                onClick={() => setMode("extrude")}
-              >
-                Extrude
-              </button>
-              <button
-                type="button"
-                className={mode === "revolve" ? "active" : ""}
-                onClick={() => setMode("revolve")}
-              >
-                Revolve
-              </button>
-            </div>
-            <label>
-              Boolean
-              <select
-                value={previewCombine}
-                onChange={(e) =>
-                  setPreviewCombine(e.target.value as PreviewCombine)
-                }
-              >
-                <option value="off">Off</option>
-                <option value="union">Union</option>
-                <option value="difference">Difference</option>
-                <option value="intersect">Intersect</option>
-                <option value="xor">XOR</option>
-              </select>
-            </label>
-            {mode === "extrude" ? (
-              <label>
-                Depth (mm)
-                <input
-                  type="number"
-                  min={0.1}
-                  step={1}
-                  value={depth}
-                  onChange={(e) => setDepth(Number(e.target.value) || 1)}
-                />
-              </label>
-            ) : (
-              <label>
-                Angle (°)
-                <input
-                  type="number"
-                  min={1}
-                  max={360}
-                  step={1}
-                  value={revolveDeg}
-                  onChange={(e) =>
-                    setRevolveDeg(Number(e.target.value) || 360)
-                  }
-                />
-              </label>
-            )}
-          </>
+      {chromeHost &&
+        createPortal(
+          <Viewport3DChrome
+            hasSolidFeatures={hasSolidFeatures}
+            filletFeatureId={filletFeatureId}
+            edgePickLabel={edgePickLabel}
+            occtBuffers={occtBuffers}
+            mode={mode}
+            setMode={setMode}
+            previewCombine={previewCombine}
+            setPreviewCombine={setPreviewCombine}
+            depth={depth}
+            setDepth={setDepth}
+            revolveDeg={revolveDeg}
+            setRevolveDeg={setRevolveDeg}
+            wireframe={wireframe}
+            setWireframe={setWireframe}
+            planeMode={planeMode}
+            setPlaneMode={setPlaneMode}
+            selectionFilter={selectionFilter}
+            setSelectionFilter={setSelectionFilter}
+            regionSelectMode={regionSelectMode}
+            setRegionSelectMode={setRegionSelectMode}
+            writeRegionSelectMode={writeRegionSelectMode}
+            selectedFacePlanar={!!selectedFaceInfo?.planar}
+            sketchOnSelectedFace={sketchOnSelectedFace}
+            planePickActive={planePickActive}
+            startThreePointPick={startThreePointPick}
+            projMode={projMode}
+            setProjMode={setProjMode}
+            activeView={activeView}
+            applyViewPreset={applyViewPreset}
+            lockRotation={lockRotation}
+            setLockRotation={setLockRotation}
+            writeLockRotation={writeLockRotation}
+            fogEnabled={fogEnabled}
+            setFogEnabled={setFogEnabled}
+            writeFogEnabled={writeFogEnabled}
+            lineView={lineView}
+            setLineView={setLineView}
+            lineViewSketch={lineViewSketch}
+            setLineViewSketch={setLineViewSketch}
+            resetView={resetView}
+            setOcctBuffers={setOcctBuffers}
+            clearImportedShape={() => setLastOcctShape(null)}
+            stepInputRef={stepInputRef}
+            occtBusy={occtBusy}
+            onStepFile={onStepFile}
+            exportStep={exportStep}
+            exportStl={exportStl}
+            exportGlb={exportGlb}
+            exportSvg={exportSvg}
+            exportingSvg={exportingSvg}
+            selectedIds={selectedIds}
+            hint={hint}
+            setHint={setHint}
+          />,
+          chromeHost,
         )}
-        {hasSolidFeatures && !occtBuffers && (
-          <span className="muted">
-            {filletFeatureId
-              ? `${edgePickLabel === "chamfer" ? "Chamfer" : "Fillet"}: click edges in viewport`
-              : "Driven by Features panel"}
-          </span>
-        )}
-        <button
-          type="button"
-          className={wireframe ? "active" : ""}
-          onClick={() =>
-            setWireframe((v) => {
-              const next = !v;
-              setHint(next ? "Wireframe on (W)" : "Wireframe off (W)");
-              return next;
-            })
-          }
-          title="Toggle wireframe (W)"
-        >
-          Wireframe
-        </button>
-        <button
-          type="button"
-          className={planeMode !== "off" ? "active" : ""}
-          onClick={() =>
-            setPlaneMode((m) => {
-              const next: PlaneMode =
-                m === "off" ? "active" : m === "active" ? "all" : "off";
-              try {
-                localStorage.setItem(PLANE_MODE_KEY, next);
-              } catch {
-                /* private mode */
-              }
-              setHint(
-                next === "off"
-                  ? "Sketch planes off"
-                  : next === "active"
-                    ? "Sketch plane: active layer"
-                    : "Sketch planes: all layers",
-              );
-              return next;
-            })
-          }
-          title={
-            planeMode === "off"
-              ? "Sketch planes: off"
-              : planeMode === "active"
-                ? "Sketch planes: active layer"
-                : "Sketch planes: all layers"
-          }
-        >
-          {planeMode === "off"
-            ? "Planes"
-            : planeMode === "active"
-              ? "Plane"
-              : "Planes*"}
-        </button>
-        {(
-          [
-            ["body", "Body"],
-            ["face", "Face"],
-            ["edge", "Edge"],
-            ["sketch", "Sketch"],
-          ] as const satisfies ReadonlyArray<readonly [SelectionFilter, string]>
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={selectionFilter === id ? "active" : ""}
-            onClick={() => {
-              setSelectionFilter(id);
-              setHint(
-                id === "body"
-                  ? "Select: body"
-                  : id === "face"
-                    ? "Select: face"
-                    : id === "edge"
-                      ? "Select: edge"
-                      : "Select: sketch",
-              );
-            }}
-            title={`Selection filter: ${label}`}
-          >
-            {label}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={regionSelectMode === "rect" ? "active" : ""}
-          onClick={() => {
-            setRegionSelectMode("rect");
-            writeRegionSelectMode("rect");
-            setHint("Shift-drag: rectangle select");
-          }}
-          title="Shift+drag rectangle select (default)"
-        >
-          Rect
-        </button>
-        <button
-          type="button"
-          className={regionSelectMode === "lasso" ? "active" : ""}
-          onClick={() => {
-            setRegionSelectMode("lasso");
-            writeRegionSelectMode("lasso");
-            setHint("Shift-drag: lasso select (or Shift+Alt+drag)");
-          }}
-          title="Shift+drag lasso select (Shift+Alt+drag also lassos)"
-        >
-          Lasso
-        </button>
-        <button
-          type="button"
-          disabled={!selectedFaceInfo?.planar}
-          title={
-            selectedFaceInfo?.planar
-              ? "Sketch on the selected planar face"
-              : "Select a planar face first"
-          }
-          onClick={() => {
-            void sketchOnSelectedFace();
-          }}
-        >
-          Sketch on face
-        </button>
-        <button
-          type="button"
-          className={planePickActive ? "active" : ""}
-          title="Define a sketch plane through three points"
-          onClick={() => {
-            startThreePointPick();
-          }}
-        >
-          Plane from 3 points
-        </button>
-        <button
-          type="button"
-          className={projMode === "orthographic" ? "active" : ""}
-          onClick={() =>
-            setProjMode((m) => {
-              const next =
-                m === "orthographic" ? "perspective" : "orthographic";
-              setHint(
-                next === "orthographic"
-                  ? "Orthographic camera"
-                  : "Perspective camera",
-              );
-              return next;
-            })
-          }
-          title="Toggle orthographic / perspective"
-        >
-          {projMode === "orthographic" ? "Ortho" : "Persp"}
-        </button>
-        {VIEW_PRESET_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={activeView === id ? "active" : ""}
-            onClick={() => applyViewPreset(id)}
-            title={
-              id === "iso"
-                ? "True isometric (press again to cycle corners)"
-                : `${VIEW_PRESET_LABEL[id]} orthographic`
-            }
-          >
-            {VIEW_PRESET_LABEL[id]}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={lockRotation ? "active" : ""}
-          onClick={() =>
-            setLockRotation((v) => {
-              const next = !v;
-              writeLockRotation(next);
-              setHint(next ? "Lock rotation on" : "Lock rotation off");
-              return next;
-            })
-          }
-          title="Lock orbit; pan and zoom still work"
-        >
-          Lock rotation
-        </button>
-        <button
-          type="button"
-          className={fogEnabled && !lineView ? "active" : ""}
-          onClick={() =>
-            setFogEnabled((v) => {
-              const next = !v;
-              writeFogEnabled(next);
-              setHint(
-                lineView
-                  ? next
-                    ? "Fog on (off while line view is on)"
-                    : "Fog off"
-                  : next
-                    ? "Fog on"
-                    : "Fog off",
-              );
-              return next;
-            })
-          }
-          title="Toggle distance fog"
-        >
-          Fog
-        </button>
-        <button
-          type="button"
-          className={lineView ? "active" : ""}
-          onClick={() =>
-            setLineView((v) => {
-              const next = !v;
-              setHint(
-                next
-                  ? "Line view shows feature edges; curved-wall silhouettes appear in the SVG export."
-                  : "Line view off (L)",
-              );
-              return next;
-            })
-          }
-          title="Line view: visible edges black, bodies white (L)"
-        >
-          Lines
-        </button>
-        {lineView && (
-          <button
-            type="button"
-            className={lineViewSketch ? "active" : ""}
-            onClick={() =>
-              setLineViewSketch((v) => {
-                const next = !v;
-                setHint(
-                  next
-                    ? "Sketch overlay on in line view"
-                    : "Sketch overlay hidden in line view",
-                );
-                return next;
-              })
-            }
-            title="Show sketch overlay in line view"
-          >
-            Sketch
-          </button>
-        )}
-        <button type="button" onClick={resetView} title="Reset camera (R)">
-          Reset
-        </button>
-        {occtBuffers && (
-          <button
-            type="button"
-            onClick={() => {
-              setOcctBuffers(null);
-              setLastOcctShape(null);
-            }}
-          >
-            Clear import
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => stepInputRef.current?.click()}
-          disabled={occtBusy}
-          title="Import STEP via OCCT"
-        >
-          Import STEP
-        </button>
-        <input
-          ref={stepInputRef}
-          type="file"
-          accept=".step,.stp,application/step"
-          hidden
-          onChange={(e) => {
-            void onStepFile(e.target.files?.[0] ?? null);
-            e.target.value = "";
-          }}
-        />
-        <button
-          type="button"
-          onClick={() => void exportStep()}
-          disabled={occtBusy}
-          title="Export all OCCT bodies as named STEP solids"
-        >
-          Export STEP
-        </button>
-        <button
-          type="button"
-          onClick={() => void exportStl()}
-          disabled={
-            !occtBuffers && !hasSolidFeatures && selectedIds.length === 0
-          }
-          title="Export all bodies as STL"
-        >
-          Export STL
-        </button>
-        <button
-          type="button"
-          onClick={() => void exportGlb()}
-          disabled={occtBusy}
-          title="Export all OCCT bodies as glTF (.glb)"
-        >
-          Export glTF
-        </button>
-        <button
-          type="button"
-          onClick={() => void exportSvg()}
-          disabled={occtBusy || exportingSvg}
-          title="Export hidden-line SVG of bodies, no background (orthographic along the live view)"
-        >
-          Export SVG
-        </button>
-        <span>{hint}</span>
-        <ViewportChromeSlot />
-      </div>
     </div>
   );
 }

@@ -1,22 +1,36 @@
 import { visibleEntities } from "../domain/document";
 import { samplePill } from "../domain/ellipsePill";
-import type { CadDocument } from "../domain/types";
+import type { CadDocument, CadLayer, LineStyle } from "../domain/types";
 import { triggerDownload } from "./json";
 
-/** Minimal DXF R12 ASCII for lines/circles/rects. */
+export {
+  formatDxfSkipReport,
+  importDxf,
+  type DxfImportResult,
+  type DxfSkipCount,
+} from "./dxfImport";
+
+/** ASCII DXF (AC1015) for lines, circles, arcs, polylines, splines, text, dims. */
 export function documentToDxf(doc: CadDocument): string {
-  const lines: string[] = ["0", "SECTION", "2", "ENTITIES"];
+  const lines: string[] = [];
+  push(lines, "0", "SECTION", "2", "HEADER");
+  push(lines, "9", "$ACADVER", "1", "AC1015");
+  push(lines, "9", "$INSUNITS", "70", "4");
+  push(lines, "0", "ENDSEC");
+
+  push(lines, "0", "SECTION", "2", "TABLES");
+  writeLinetypeTable(lines);
+  writeLayerTable(lines, doc.layers);
+  push(lines, "0", "ENDSEC");
+
+  push(lines, "0", "SECTION", "2", "ENTITIES");
 
   for (const e of visibleEntities(doc)) {
     const layer = doc.layers.find((l) => l.id === e.layerId)?.name ?? "0";
-    const lt =
-      e.lineStyle === "dashed"
-        ? "DASHED"
-        : e.lineStyle === "center"
-          ? "CENTER"
-          : "CONTINUOUS";
+    const lt = dxfLineType(e.lineStyle);
     if (e.type === "line") {
-      lines.push(
+      push(
+        lines,
         "0",
         "LINE",
         "8",
@@ -24,78 +38,87 @@ export function documentToDxf(doc: CadDocument): string {
         "6",
         lt,
         "10",
-        String(e.start.x),
+        n(e.start.x),
         "20",
-        String(e.start.y),
+        n(e.start.y),
         "30",
         "0",
         "11",
-        String(e.end.x),
+        n(e.end.x),
         "21",
-        String(e.end.y),
+        n(e.end.y),
         "31",
         "0",
       );
     } else if (e.type === "circle") {
-      lines.push(
+      push(
+        lines,
         "0",
         "CIRCLE",
         "8",
         layer,
+        "6",
+        lt,
         "10",
-        String(e.center.x),
+        n(e.center.x),
         "20",
-        String(e.center.y),
+        n(e.center.y),
         "30",
         "0",
         "40",
-        String(e.radius),
+        n(e.radius),
       );
     } else if (e.type === "ellipse") {
-      lines.push(
+      push(
+        lines,
         "0",
         "ELLIPSE",
         "8",
         layer,
+        "6",
+        lt,
         "10",
-        String(e.center.x),
+        n(e.center.x),
         "20",
-        String(e.center.y),
+        n(e.center.y),
         "30",
         "0",
         "11",
-        String(e.radiusX),
+        n(e.radiusX),
         "21",
         "0",
         "31",
         "0",
         "40",
-        String(Math.abs(e.radiusY) / Math.max(Math.abs(e.radiusX), 1e-9)),
+        n(Math.abs(e.radiusY) / Math.max(Math.abs(e.radiusX), 1e-9)),
         "41",
         "0",
         "42",
-        String(Math.PI * 2),
+        n(Math.PI * 2),
       );
     } else if (e.type === "pill") {
       const pts = samplePill(e.origin, e.width, e.height, 16);
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]!;
         const b = pts[(i + 1) % pts.length]!;
-        lines.push(
+        push(
+          lines,
           "0",
           "LINE",
           "8",
           layer,
+          "6",
+          lt,
           "10",
-          String(a.x),
+          n(a.x),
           "20",
-          String(a.y),
+          n(a.y),
           "30",
           "0",
           "11",
-          String(b.x),
+          n(b.x),
           "21",
-          String(b.y),
+          n(b.y),
           "31",
           "0",
         );
@@ -110,64 +133,92 @@ export function documentToDxf(doc: CadDocument): string {
       for (let i = 0; i < 4; i++) {
         const a = pts[i]!;
         const b = pts[(i + 1) % 4]!;
-        lines.push(
+        push(
+          lines,
           "0",
           "LINE",
           "8",
           layer,
+          "6",
+          lt,
           "10",
-          String(a.x),
+          n(a.x),
           "20",
-          String(a.y),
+          n(a.y),
           "30",
           "0",
           "11",
-          String(b.x),
+          n(b.x),
           "21",
-          String(b.y),
+          n(b.y),
           "31",
           "0",
         );
       }
     } else if (e.type === "dimension") {
-      lines.push(
+      const dx = e.to.x - e.from.x;
+      const dy = e.to.y - e.from.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const dimX = e.from.x + nx * e.offset;
+      const dimY = e.from.y + ny * e.offset;
+      const shown = e.shownText?.trim() ?? "";
+      push(
+        lines,
         "0",
-        "LINE",
+        "DIMENSION",
         "8",
         layer,
+        "6",
+        lt,
         "10",
-        String(e.from.x),
+        n(dimX),
         "20",
-        String(e.from.y),
+        n(dimY),
         "30",
         "0",
-        "11",
-        String(e.to.x),
-        "21",
-        String(e.to.y),
-        "31",
+        "13",
+        n(e.from.x),
+        "23",
+        n(e.from.y),
+        "33",
         "0",
+        "14",
+        n(e.to.x),
+        "24",
+        n(e.to.y),
+        "34",
+        "0",
+        "70",
+        "1",
+        "1",
+        shown,
+        "42",
+        n(len),
       );
     } else if (e.type === "polyline" && e.vertices.length >= 2) {
       const verts = e.vertices;
-      lines.push(
+      push(
+        lines,
         "0",
         "LWPOLYLINE",
         "8",
         layer,
+        "6",
+        lt,
         "90",
         String(verts.length),
         "70",
         e.closed ? "1" : "0",
       );
       for (const v of verts) {
-        lines.push("10", String(v.x), "20", String(v.y));
+        push(lines, "10", n(v.x), "20", n(v.y));
         if (v.bulge && Math.abs(v.bulge) > 1e-12) {
-          lines.push("42", String(v.bulge));
+          push(lines, "42", n(v.bulge));
         }
       }
     } else if (e.type === "arc") {
-      // DXF ARC is always CCW from start→end in degrees [0,360)
       const normDeg = (rad: number) => {
         let d = (rad * 180) / Math.PI;
         d %= 360;
@@ -181,7 +232,8 @@ export function documentToDxf(doc: CadDocument): string {
         startDeg = endDeg;
         endDeg = t;
       }
-      lines.push(
+      push(
+        lines,
         "0",
         "ARC",
         "8",
@@ -189,22 +241,70 @@ export function documentToDxf(doc: CadDocument): string {
         "6",
         lt,
         "10",
-        String(e.center.x),
+        n(e.center.x),
         "20",
-        String(e.center.y),
+        n(e.center.y),
         "30",
         "0",
         "40",
-        String(e.radius),
+        n(e.radius),
         "50",
-        String(startDeg),
+        n(startDeg),
         "51",
-        String(endDeg),
+        n(endDeg),
       );
+    } else if (e.type === "text") {
+      push(
+        lines,
+        "0",
+        "TEXT",
+        "8",
+        layer,
+        "6",
+        lt,
+        "10",
+        n(e.origin.x),
+        "20",
+        n(e.origin.y),
+        "30",
+        "0",
+        "40",
+        n(e.heightMm),
+        "1",
+        e.content,
+        "50",
+        n(e.rotationDeg ?? 0),
+      );
+    } else if (e.type === "spline" && e.controlPoints.length >= 2) {
+      const pts = e.controlPoints;
+      const closed = e.closed ? 1 : 0;
+      push(
+        lines,
+        "0",
+        "SPLINE",
+        "8",
+        layer,
+        "6",
+        lt,
+        "70",
+        String(8 | closed),
+        "71",
+        "3",
+        "74",
+        String(pts.length),
+        "73",
+        String(pts.length),
+      );
+      for (const p of pts) {
+        push(lines, "10", n(p.x), "20", n(p.y), "30", "0");
+      }
+      for (const p of pts) {
+        push(lines, "11", n(p.x), "21", n(p.y), "31", "0");
+      }
     }
   }
 
-  lines.push("0", "ENDSEC", "0", "EOF");
+  push(lines, "0", "ENDSEC", "0", "EOF");
   return lines.join("\n");
 }
 
@@ -214,4 +314,77 @@ export function downloadDxf(doc: CadDocument): void {
     blob,
     `${doc.name.replace(/[^\w.-]+/g, "_") || "drawing"}.dxf`,
   );
+}
+
+function dxfLineType(style: LineStyle | undefined): string {
+  if (style === "dashed") return "DASHED";
+  if (style === "center") return "CENTER";
+  return "CONTINUOUS";
+}
+
+function writeLinetypeTable(lines: string[]): void {
+  push(lines, "0", "TABLE", "2", "LTYPE", "70", "3");
+  writeLinetype(lines, "CONTINUOUS", "Solid line", []);
+  writeLinetype(lines, "DASHED", "Dashed", [6, -3]);
+  writeLinetype(lines, "CENTER", "Center", [12, -3, 3, -3]);
+  push(lines, "0", "ENDTAB");
+}
+
+function writeLinetype(
+  lines: string[],
+  name: string,
+  desc: string,
+  pattern: number[],
+): void {
+  const total = pattern.reduce((a, b) => a + Math.abs(b), 0);
+  push(
+    lines,
+    "0",
+    "LTYPE",
+    "2",
+    name,
+    "70",
+    "0",
+    "3",
+    desc,
+    "72",
+    "65",
+    "73",
+    String(pattern.length),
+    "40",
+    n(total),
+  );
+  for (const dash of pattern) push(lines, "49", n(dash));
+}
+
+function writeLayerTable(lines: string[], layers: CadLayer[]): void {
+  const list = layers.length ? layers : [];
+  push(lines, "0", "TABLE", "2", "LAYER", "70", String(Math.max(list.length, 1)));
+  if (list.length === 0) {
+    push(lines, "0", "LAYER", "2", "0", "70", "0", "62", "7", "6", "CONTINUOUS");
+  }
+  for (const layer of list) {
+    push(
+      lines,
+      "0",
+      "LAYER",
+      "2",
+      layer.name || "0",
+      "70",
+      layer.visible ? "0" : "1",
+      "62",
+      layer.visible ? "7" : "-7",
+      "6",
+      "CONTINUOUS",
+    );
+  }
+  push(lines, "0", "ENDTAB");
+}
+
+function push(lines: string[], ...vals: string[]): void {
+  lines.push(...vals);
+}
+
+function n(v: number): string {
+  return String(v);
 }

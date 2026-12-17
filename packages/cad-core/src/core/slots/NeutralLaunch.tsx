@@ -20,7 +20,7 @@ export function NeutralLaunch({ onEnterApp }: { onEnterApp: () => void }) {
     if (!file) return;
     try {
       const text = await file.text();
-      onOpenProjectJson?.(text);
+      onOpenProjectJson?.(text, file.name);
       setError(null);
       onEnterApp();
     } catch {
@@ -35,7 +35,7 @@ export function NeutralLaunch({ onEnterApp }: { onEnterApp: () => void }) {
         <div className="core-launch__card">
           <h1 className="core-launch__title">{appTitle}</h1>
           <p className="core-launch__hint">
-            Start a sketch or open a saved JSON document.
+            Start a sketch or open a saved JSON or DXF document.
           </p>
           <div className="core-launch__actions">
             <button
@@ -67,7 +67,7 @@ export function NeutralLaunch({ onEnterApp }: { onEnterApp: () => void }) {
           <input
             ref={fileRef}
             type="file"
-            accept="application/json,.json"
+            accept="application/json,.json,.dxf,application/dxf"
             className="core-launch__file"
             aria-label="Open project file"
             onChange={onFileChange}
