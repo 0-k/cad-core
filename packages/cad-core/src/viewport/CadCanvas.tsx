@@ -2,10 +2,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { arcAnglesThrough, circleFrom3Points } from "../domain/arcs";
 import { samplePolylineVertices } from "../domain/bulge";
 import { aabbFromPoints, aabbIntersects, entityBounds } from "../domain/bounds";
+import { solveConstraints } from "../domain/constraints";
 import {
   cloneDocument,
+  updateEntity,
   visibleEntities,
 } from "../domain/document";
+import {
+  applyHandleDrag,
+  entityCentroid,
+  entityGeomEqual,
+  handleLiveLabel,
+  handleOrthoFrom,
+  handlesForEntity,
+  hitHandle,
+  type EditHandle,
+} from "../domain/entityEdit";
 import { isSolidFeature, listFeatures } from "../domain/features";
 import { layerPlaneRect } from "../domain/layers";
 import {
@@ -89,6 +101,15 @@ type ExtendDrag = {
   moved: boolean;
 };
 
+type HandleDrag = {
+  origin: CadDocument;
+  originEntity: CadEntity;
+  handle: EditHandle;
+  grab: Vec2;
+  last: CadEntity;
+  moved: boolean;
+};
+
 export function CadCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sizeRef = useRef({ w: 0, h: 0 });
@@ -98,6 +119,7 @@ export function CadCanvas() {
   const selectGesture = useRef<SelectGesture | null>(null);
   const trimStroke = useRef<TrimStroke | null>(null);
   const extendDrag = useRef<ExtendDrag | null>(null);
+  const handleDrag = useRef<HandleDrag | null>(null);
   const distanceDrag = useRef<{
     id: string;
     a: Vec2;
@@ -371,6 +393,32 @@ export function CadCanvas() {
         ctx.beginPath();
         ctx.arc(s.x, s.y, 5, 0, Math.PI * 2);
         ctx.stroke();
+      }
+    }
+
+    if (activeTool === "select" && selectedIds.length > 0) {
+      const locked = new Set(
+        doc.layers.filter((l) => l.locked).map((l) => l.id),
+      );
+      for (const id of selectedIds) {
+        const ent = doc.entities[id];
+        if (!ent || locked.has(ent.layerId)) continue;
+        for (const handle of handlesForEntity(ent)) {
+          drawEditHandle(ctx, handle, viewport, w, h);
+        }
+      }
+      const drag = handleDrag.current;
+      if (drag) {
+        const liveAt =
+          handlesForEntity(drag.last).find((x) => x.id === drag.handle.id)?.at ??
+          entityCentroid(drag.last);
+        const at = worldToScreen(liveAt, viewport, w, h);
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = "#0b5fff";
+        const liveLabel = handleLiveLabel(drag.last, drag.handle, doc.unit);
+        const labelW = ctx.measureText(liveLabel).width;
+        const labelX = at.x + 10 + labelW > w - 8 ? at.x - 12 - labelW : at.x + 10;
+        ctx.fillText(liveLabel, labelX, at.y - 10);
       }
     }
 
@@ -706,6 +754,7 @@ export function CadCanvas() {
     viewport,
     showGrid,
     selectedIds,
+    activeTool,
     draft,
     snap,
     gestureEnd,
@@ -835,6 +884,13 @@ export function CadCanvas() {
       if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") return;
       const state = useCadStore.getState();
       if (e.key === "Escape") {
+        if (handleDrag.current) {
+          e.preventDefault();
+          state.setDocLive(handleDrag.current.origin);
+          handleDrag.current = null;
+          state.setStatusMessage(null);
+          return;
+        }
         if (trimStroke.current) {
           e.preventDefault();
           state.setDocLive(trimStroke.current.origin);
@@ -984,6 +1040,37 @@ export function CadCanvas() {
       return;
     }
 
+    if (handleDrag.current) {
+      const drag = handleDrag.current;
+      const state = useCadStore.getState();
+      const orthoFrom =
+        handleOrthoFrom(drag.originEntity, drag.handle) ??
+        (drag.handle.kind === "body" ? drag.grab : undefined);
+      const snapped = snapPoint(raw, state.doc, state.viewport.scale, {
+        grid: gridSnap,
+        objectSnap,
+        ortho: ortho || e.shiftKey,
+        from: orthoFrom,
+        ignoreIds: [drag.handle.entityId],
+      });
+      const next = applyHandleDrag(
+        drag.originEntity,
+        drag.handle,
+        snapped.point,
+        drag.grab,
+      );
+      if (next) {
+        drag.last = next;
+        drag.moved = true;
+        state.setDocLive(updateEntity(drag.origin, next));
+        state.setStatusMessage(
+          handleLiveLabel(next, drag.handle, state.doc.unit),
+        );
+      }
+      state.setCursor(snapped.point, snapped);
+      return;
+    }
+
     if (extendDrag.current) {
       const drag = extendDrag.current;
       const state = useCadStore.getState();
@@ -1022,6 +1109,26 @@ export function CadCanvas() {
       from: state.draft?.points[0],
     });
     state.setCursor(snapped.point, snapped);
+
+    const canvasEl = canvasRef.current;
+    if (canvasEl) {
+      let cursor = "crosshair";
+      if (activeTool === "select" && state.selectedIds.length > 0) {
+        const tol = 8 / state.viewport.scale;
+        const locked = new Set(
+          state.doc.layers.filter((l) => l.locked).map((l) => l.id),
+        );
+        const handles: EditHandle[] = [];
+        for (const id of state.selectedIds) {
+          const ent = state.doc.entities[id];
+          if (!ent || locked.has(ent.layerId)) continue;
+          handles.push(...handlesForEntity(ent));
+        }
+        const hit = hitHandle(handles, raw, tol);
+        if (hit) cursor = hit.cursor;
+      }
+      canvasEl.style.cursor = cursor;
+    }
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -1084,6 +1191,42 @@ export function CadCanvas() {
 
     if (selectPassthrough) {
       const handleTol = 8 / state.viewport.scale;
+
+      if (activeTool === "select" && state.selectedIds.length > 0) {
+        const locked = new Set(
+          state.doc.layers.filter((l) => l.locked).map((l) => l.id),
+        );
+        const geomHandles: EditHandle[] = [];
+        for (const id of state.selectedIds) {
+          const ent = state.doc.entities[id];
+          if (!ent || locked.has(ent.layerId)) continue;
+          geomHandles.push(...handlesForEntity(ent));
+        }
+        const geomHit = hitHandle(geomHandles, world, handleTol);
+        if (geomHit) {
+          const ent = state.doc.entities[geomHit.entityId];
+          if (ent) {
+            const snapped = snapPoint(world, state.doc, state.viewport.scale, {
+              grid: gridSnap,
+              objectSnap,
+              ortho: ortho || e.shiftKey,
+              from: handleOrthoFrom(ent, geomHit),
+              ignoreIds: [ent.id],
+            });
+            handleDrag.current = {
+              origin: cloneDocument(state.doc),
+              originEntity: structuredClone(ent),
+              handle: geomHit,
+              grab: snapped.point,
+              last: ent,
+              moved: false,
+            };
+            (e.target as HTMLElement).setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+      }
+
       for (const c of state.doc.constraints ?? []) {
         if (c.type !== "distance") continue;
         const mid = constraintAnchor(state.doc, c);
@@ -1144,6 +1287,40 @@ export function CadCanvas() {
       const sub = activeSubTool ?? "select-pointer";
 
       if (hit) {
+        const already =
+          activeTool === "select" &&
+          !additive &&
+          state.selectedIds.includes(hit);
+        if (already) {
+          const ent = state.doc.entities[hit];
+          const layer = state.doc.layers.find((l) => l.id === ent?.layerId);
+          if (ent && !layer?.locked) {
+            const body: EditHandle = {
+              id: `${ent.id}:body`,
+              entityId: ent.id,
+              kind: "body",
+              role: "body",
+              at: entityCentroid(ent),
+              cursor: "move",
+            };
+            const snapped = snapPoint(world, state.doc, state.viewport.scale, {
+              grid: gridSnap,
+              objectSnap,
+              ortho: ortho || e.shiftKey,
+              ignoreIds: [ent.id],
+            });
+            handleDrag.current = {
+              origin: cloneDocument(state.doc),
+              originEntity: structuredClone(ent),
+              handle: body,
+              grab: snapped.point,
+              last: ent,
+              moved: false,
+            };
+            (e.target as HTMLElement).setPointerCapture(e.pointerId);
+            return;
+          }
+        }
         if (sub === "select-object") {
           const ids = objectSelectIds(hit, state.doc.entities);
           if (additive) {
@@ -1727,6 +1904,24 @@ export function CadCanvas() {
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
+    if (handleDrag.current) {
+      const drag = handleDrag.current;
+      handleDrag.current = null;
+      const state = useCadStore.getState();
+      state.setStatusMessage(null);
+      if (drag.moved && !entityGeomEqual(drag.originEntity, drag.last)) {
+        const next = solveConstraints(updateEntity(drag.origin, drag.last));
+        state.commitGesture(drag.origin, next);
+      } else {
+        state.setDocLive(drag.origin);
+      }
+      try {
+        (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {
+        /* */
+      }
+    }
+
     if (distanceDrag.current) {
       distanceDrag.current = null;
       try {
@@ -2353,6 +2548,43 @@ function arcPath(
     ccw,
   );
   ctx.stroke();
+}
+
+function drawEditHandle(
+  ctx: CanvasRenderingContext2D,
+  handle: EditHandle,
+  vp: { center: Vec2; scale: number },
+  w: number,
+  h: number,
+) {
+  const s = worldToScreen(handle.at, vp, w, h);
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = "#0b5fff";
+  ctx.fillStyle = "#ffffff";
+  const r = 4.5;
+  ctx.beginPath();
+  if (handle.kind === "body") {
+    ctx.moveTo(s.x, s.y - r);
+    ctx.lineTo(s.x + r, s.y);
+    ctx.lineTo(s.x, s.y + r);
+    ctx.lineTo(s.x - r, s.y);
+    ctx.closePath();
+  } else if (
+    handle.kind === "radius" ||
+    handle.kind === "rx" ||
+    handle.kind === "ry"
+  ) {
+    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+  } else if (handle.kind === "edge") {
+    ctx.rect(s.x - r - 1, s.y - r + 1, (r + 1) * 2, (r - 1) * 2);
+  } else {
+    ctx.rect(s.x - r, s.y - r, r * 2, r * 2);
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 /** Distinct snap marker per kind (CAD-ish). */
