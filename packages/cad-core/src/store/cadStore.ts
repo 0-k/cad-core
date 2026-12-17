@@ -72,6 +72,7 @@ import {
   removeParameter,
   upsertParameter,
 } from "../domain/parameters";
+import { applyLayerVisibilityCommand } from "../domain/layers";
 import { patchSheet } from "../domain/sheet";
 import {
   restoreSelectionFilterAfterLayerCreatePick,
@@ -475,6 +476,10 @@ export interface CadCoreState {
   ) => { ok: true } | { ok: false; error: string };
   setActiveLayer: (id: string) => void;
   updateLayer: (id: string, patch: Partial<CadLayer>) => void;
+  applyLayerVisibility: (
+    id: string,
+    command: import("../domain/layers").LayerVisibilityCommand,
+  ) => void;
   renameDoc: (name: string) => void;
   replaceDoc: (doc: CadDocument) => void;
   newDocument: () => void;
@@ -2187,6 +2192,14 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       commit({
         ...doc,
         layers: doc.layers.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      });
+    },
+
+    applyLayerVisibility: (id, command) => {
+      const { doc, commit } = get();
+      commit({
+        ...doc,
+        layers: applyLayerVisibilityCommand(doc.layers, id, command),
       });
     },
 

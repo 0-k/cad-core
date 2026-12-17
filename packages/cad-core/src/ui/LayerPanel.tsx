@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
-  Eye,
-  EyeOff,
   Lock,
   Unlock,
   PanelLeftClose,
@@ -15,6 +13,7 @@ import { SelectNative } from "../components/ui/select-native";
 import { intentFromNewLayerDialog } from "../domain/newLayerChoice";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
+import { LayerVisibilityMenu } from "./LayerVisibilityMenu";
 import { NewLayerPlaneDialog } from "./NewLayerPlaneDialog";
 
 const LAYERS_COLLAPSED_KEY = "cad.layersPanelCollapsed";
@@ -252,24 +251,14 @@ export function LayerPanel() {
                   </span>
                   <div
                     className={
-                      !layer.visible || layer.locked
+                      !layer.visible ||
+                      layer.showPlane === false ||
+                      layer.locked
                         ? "layer-row-actions is-active"
                         : "layer-row-actions"
                     }
                   >
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-5 w-5 text-[var(--muted)]"
-                      title={layer.visible ? "Hide layer" : "Show layer"}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        updateLayer(layer.id, { visible: !layer.visible });
-                      }}
-                    >
-                      {layer.visible ? <Eye size={12} /> : <EyeOff size={12} />}
-                    </Button>
+                    <LayerVisibilityMenu layer={layer} />
                     <Button
                       type="button"
                       variant="ghost"

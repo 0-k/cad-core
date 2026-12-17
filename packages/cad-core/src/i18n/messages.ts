@@ -240,6 +240,24 @@ const en: CadMessages = {
     features: "Features",
     bom: "BOM",
     commandLine: "Command line",
+    chromeModel: "Model",
+    chromeSelect: "Select",
+    chromeSketch: "Sketch",
+    chromeDisplay: "Display",
+    chromeAids: "Aids",
+    planesOff: "Sketch planes off",
+    planesActive: "Sketch plane: active layer",
+    planesAll: "Sketch planes: all layers",
+    layerVisibility: "Layer visibility",
+    layerVisShow: "Show",
+    layerVisHideLayerAndContent: "Hide layer & content",
+    layerVisHideLayerAndContentHint:
+      "Hide this layer's plane fill, outline, lines, and objects",
+    layerVisHideLayerOnly: "Hide layer only",
+    layerVisHideLayerOnlyHint:
+      "Hide this layer's plane fill and outline; keep lines and objects",
+    layerVisShowOnlyThis: "Show only this layer & content",
+    layerVisShowAll: "Show all layers",
   },
 };
 
@@ -469,6 +487,24 @@ const de: CadMessages = {
     features: "Features",
     bom: "Stückliste",
     commandLine: "Befehlszeile",
+    chromeModel: "Modell",
+    chromeSelect: "Auswahl",
+    chromeSketch: "Skizze",
+    chromeDisplay: "Anzeige",
+    chromeAids: "Hilfen",
+    planesOff: "Skizzenebenen aus",
+    planesActive: "Skizzenebene: aktive Ebene",
+    planesAll: "Skizzenebenen: alle Ebenen",
+    layerVisibility: "Ebenensichtbarkeit",
+    layerVisShow: "Einblenden",
+    layerVisHideLayerAndContent: "Ebene und Inhalt ausblenden",
+    layerVisHideLayerAndContentHint:
+      "Füllung, Umriss, Linien und Objekte dieser Ebene ausblenden",
+    layerVisHideLayerOnly: "Nur Ebene ausblenden",
+    layerVisHideLayerOnlyHint:
+      "Nur Füllung und Umriss ausblenden; Linien und Objekte bleiben",
+    layerVisShowOnlyThis: "Nur diese Ebene und Inhalt zeigen",
+    layerVisShowAll: "Alle Ebenen einblenden",
   },
 };
 
@@ -698,6 +734,24 @@ const sv: CadMessages = {
     features: "Features",
     bom: "BOM",
     commandLine: "Kommandorad",
+    chromeModel: "Modell",
+    chromeSelect: "Markera",
+    chromeSketch: "Skiss",
+    chromeDisplay: "Visning",
+    chromeAids: "Hjälpmedel",
+    planesOff: "Skissplan av",
+    planesActive: "Skissplan: aktivt lager",
+    planesAll: "Skissplan: alla lager",
+    layerVisibility: "Lagersynlighet",
+    layerVisShow: "Visa",
+    layerVisHideLayerAndContent: "Dölj lager och innehåll",
+    layerVisHideLayerAndContentHint:
+      "Dölj lagrets planfyllning, kontur, linjer och objekt",
+    layerVisHideLayerOnly: "Dölj endast lager",
+    layerVisHideLayerOnlyHint:
+      "Dölj planfyllning och kontur; linjer och objekt syns",
+    layerVisShowOnlyThis: "Visa endast detta lager och innehåll",
+    layerVisShowAll: "Visa alla lager",
   },
 };
 
@@ -927,6 +981,24 @@ const fi: CadMessages = {
     features: "Featuret",
     bom: "OSALUETTELO",
     commandLine: "Komentorivi",
+    chromeModel: "Malli",
+    chromeSelect: "Valinta",
+    chromeSketch: "Luonnos",
+    chromeDisplay: "Näyttö",
+    chromeAids: "Aputoiminnot",
+    planesOff: "Luonnostasot pois",
+    planesActive: "Luonnostaso: aktiivinen taso",
+    planesAll: "Luonnostasot: kaikki tasot",
+    layerVisibility: "Tason näkyvyys",
+    layerVisShow: "Näytä",
+    layerVisHideLayerAndContent: "Piilota taso ja sisältö",
+    layerVisHideLayerAndContentHint:
+      "Piilota tason täyttö, ääriviiva, viivat ja objektit",
+    layerVisHideLayerOnly: "Piilota vain taso",
+    layerVisHideLayerOnlyHint:
+      "Piilota täyttö ja ääriviiva; viivat ja objektit jäävät",
+    layerVisShowOnlyThis: "Näytä vain tämä taso ja sisältö",
+    layerVisShowAll: "Näytä kaikki tasot",
   },
 };
 
@@ -1156,6 +1228,24 @@ const fr: CadMessages = {
     features: "Features",
     bom: "Nomenclature",
     commandLine: "Ligne de commande",
+    chromeModel: "Modèle",
+    chromeSelect: "Sélection",
+    chromeSketch: "Esquisse",
+    chromeDisplay: "Affichage",
+    chromeAids: "Aides",
+    planesOff: "Plans d'esquisse masqués",
+    planesActive: "Plan d'esquisse : calque actif",
+    planesAll: "Plans d'esquisse : tous les calques",
+    layerVisibility: "Visibilité du calque",
+    layerVisShow: "Afficher",
+    layerVisHideLayerAndContent: "Masquer calque et contenu",
+    layerVisHideLayerAndContentHint:
+      "Masquer le remplissage, le contour, les lignes et les objets",
+    layerVisHideLayerOnly: "Masquer le calque seulement",
+    layerVisHideLayerOnlyHint:
+      "Masquer le remplissage et le contour ; conserver lignes et objets",
+    layerVisShowOnlyThis: "Afficher seulement ce calque et son contenu",
+    layerVisShowAll: "Afficher tous les calques",
   },
 };
 
