@@ -7,7 +7,7 @@ import {
   visibleEntities,
 } from "../domain/document";
 import { isSolidFeature, listFeatures } from "../domain/features";
-import { layerPlaneRect } from "../domain/layers";
+import { layerPlaneRect, layerShowsSketchPlaneRect } from "../domain/layers";
 import {
   meshPlanProjection,
   meshXyPlanProjection,
@@ -203,7 +203,7 @@ export function CadCanvas() {
     // Active layer sketch-plane square (SolidWorks-style footprint).
     {
       const layer = doc.layers.find((l) => l.id === activeLayerId);
-      if (layer?.visible !== false) {
+      if (layerShowsSketchPlaneRect(layer)) {
         const { cx, cy, half } = layerPlaneRect(doc);
         const corners = [
           { x: cx - half, y: cy - half },

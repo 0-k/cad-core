@@ -1,0 +1,179 @@
+# Design decisions (3D kernel)
+
+Short notes so later work does not undo Phase 0 choices by accident.
+Christian can change any **default** listed below; record the change here.
+
+## Phase 0 defaults (Christian has not answered; agents must use these)
+
+1. **Crate name:** `cad-kernel-3d` (this crate). Shared curves: `cad-geom-curves`.
+2. **No dependency on `cad-kernel` in Phase 0.** Planar polygon booleans stay in
+   the 2D crate. The 3D crate must not take `cad-kernel` as a Cargo dependency
+   until Christian says so (that would also need additive plain-Rust exports
+   in the 2D crate without changing its WASM API).
+3. **No CI workflow** in this phase. `.github/workflows/publish.yml` stays as
+   the only workflow (manual npm publish).
+4. **Write our own code.** Do not add `truck`, `truck-modeling`, OpenCascade
+   Rust bindings, or other kernel crates. Do not copy or link OpenCascade,
+   LGPL OCCT bindings, GPL/AGPL code, or anything from Plasticity.
+5. **Shared curve layer is its own crate** `crates/cad-geom-curves`, not a
+   module inside `cad-kernel-3d`.
+6. **Curves on a plane and curves without a plane** are both representable
+   (`Curve3::OnPlane` vs `Curve3::Line` / `Circle` / …). **Do not** add a 3D
+   sketch document feature in the editor.
+7. **Do not move or change** existing `faceOffset`, `edgeMove`, or `imprint`
+   features. Direct-edit coverage in the Rust kernel is a later phase; the
+   editor keeps using OCCT for them.
+
+## Two kernels, one curve layer
+
+- `crates/cad-kernel` remains the flat polygon engine. Public WASM API
+  unchanged: `boolean_polygons`, `offset_polygon`, `offset_polyline`.
+- `crates/cad-geom-curves` is the single definition of lines, arcs, circles,
+  ellipses (splines in Phase 6): evaluation, derivatives, frames, placement
+  on a plane, space curves, chord-tolerance tessellation.
+- `crates/cad-kernel-3d` owns surfaces, topology, solids, operations, STEP.
+  It depends on `cad-geom-curves` as an `rlib`. It does **not** depend on
+  `cad-kernel` in Phase 0.
+
+## How the curve layer reaches TypeScript
+
+**Decision:** inside the 3D WASM, not a second WASM package.
+
+- `cad-geom-curves` is an `rlib`. It must compile for `wasm32-unknown-unknown`
+  (no `wasm-bindgen` of its own).
+- `cad-kernel-3d` is the only wasm-pack artefact, output
+  `packages/cad-core/src/kernel3d/pkg/`, loaded later (lazily, like OCCT)
+  so 2D-only sessions do not download it.
+- Phase 0 WASM exports only `kernel3d_version` and `kernel3d_capabilities`.
+  Curve eval/tessellate will be added as named API calls in a later phase
+  without changing the 2D kernel.
+- The 2D side keeps sampling profiles in TypeScript as today. Switching
+  `entityToProfile` / region loops to exact curves is an editor change, not
+  this crate.
+
+## Licence
+
+- Both new crates are **Apache-2.0**.
+- New dependencies in Phase 0 (see also root `THIRD_PARTY_NOTICES`):
+
+  | Crate | Licence | Use |
+  |---|---|---|
+  | `cad-geom-curves` | Apache-2.0 (ours) | Curve layer |
+  | `wasm-bindgen` 0.2 | MIT OR Apache-2.0 | WASM exports |
+  | `serde` 1 | MIT OR Apache-2.0 | Version/native JSON |
+  | `serde-wasm-bindgen` 0.6 | MIT | JS values |
+  | `serde_json` 1.0.157 | MIT OR Apache-2.0 | Native serialization |
+  | `console_error_panic_hook` 0.1 (optional) | MIT OR Apache-2.0 | Panic messages in WASM |
+
+  No `glam`, `nalgebra`, `slotmap`, `truck`, or predicate crates yet.
+  Transitive crates from `serde_json` (checked on crates.io via the lockfile):
+  `itoa` 1.0.19 (MIT OR Apache-2.0), `memchr` 2.8.4 (Unlicense OR MIT),
+  `zmij` 1.0.23 (MIT). wasm-bindgen/serde transitives match the 2D kernel.
+  Record any new crate here and in `THIRD_PARTY_NOTICES` before adding it.
+
+## Provenance and stable face/edge ids
+
+Designed in Phase 0; **attached to topology in Phase 1** when operations
+exist. Editor features today store OCCT sub-shape hashes (`FaceRef.faceKey`,
+`EdgeRef.edgeKey`). A second backend needs its own stable ids.
+
+### Grammar
+
+Ids are canonical UTF-8 strings, not geometry hashes:
+
+```
+<kind>:<scheme>/<path>
+```
+
+- `kind`: `v` vertex, `e` edge, `f` face, `s` shell, `so` solid, `sh` sheet, `b` body
+- `scheme`: `feat` (created by a history feature) or `edit` (created/split by a direct edit)
+- Path segments are `/`-separated. Feature ids, source ids and split keys
+  are percent-escaped (`/` → `%2F`, `%` → `%25`) so they cannot break the grammar.
+
+Examples:
+
+- `f:feat/extrude-1/cap/top`
+- `f:feat/extrude-1/cap/bottom`
+- `f:feat/extrude-1/side/e3` — side face from profile edge `e3`
+- `e:feat/extrude-1/profile/e3` — bottom edge from that profile edge
+- `f:edit/off-9/offset/<escaped source face id>`
+- `f:edit/off-9/split/<escaped source face id>/2`
+- `f:edit/m1/merge/<id1>+<id2>` with source ids sorted lexicographically
+
+See `provenance.rs` for constructors.
+
+### What the record stores
+
+Each vertex, edge and face stores a `Provenance` plus the derived `stable_id`.
+
+- **Feature:** `feature_id`, optional `source` (sketch entity or parent face/edge),
+  `role` (cap, side of a profile edge, profile edge, lateral edge, …).
+- **Direct edit:** `edit_id`, `sources` (the ids the edit addressed), `role`
+  (`offset`, `split` + split key, `merge`, `moved`).
+
+Ids are derived from this record, **not** from coordinates, so changing
+extrude depth does not rename the side faces.
+
+### Survival rules (direct edits and rebuilds)
+
+1. **Survives unchanged** (same logical face/edge after the edit or rebuild):
+   keep the previous id (`surviving_id`).
+2. **Split:** each piece gets `f:edit/{edit_id}/split/{source}/{split_key}`.
+   The original id is retired. A later edit that still names the original
+   id must fail with that id in `KernelError.entities`.
+3. **New from offset / push:** `f:edit/{edit_id}/offset/{source}`.
+4. **Merge:** `f:edit/{edit_id}/merge/{sorted sources}`. The merged face does
+   not keep either source id.
+5. **Deleted:** gone. Replay of a stored edit that names it reports that the
+   entity no longer exists (no silent skip).
+6. **Rebuild after an upstream parameter change:** ids of faces/edges whose
+   provenance is unchanged stay the same. New profile edges produce new ids;
+   missing ids on a stored direct edit are errors, not remapped by geometry
+   matching.
+
+Each direct-edit operation (Phase 1+) returns the new body **and** an id map
+from old to new faces/edges so the editor can rewrite stored refs.
+
+### What this is not
+
+- Not OCCT sub-shape hashes. Do not switch editor features onto these ids
+  until a dedicated PR compares behaviour and Christian approves.
+- Not a 3D sketch document. Provenance `source` may name a sketch entity id
+  from the editor; the kernel does not own the sketch solver.
+
+## Native serialization
+
+Format name `cad-kernel-3d-native`, version `0`. JSON via `serde_json`,
+UTF-8. The document is `{ format, version, model }` where `model` is the
+indexed-arena B-rep (empty in Phase 0). Unknown `format` or other `version`
+is `InvalidInput`. STEP is Phase 4.
+
+## WASM output
+
+- Script: `pnpm build:wasm3d`
+- Folder: `packages/cad-core/src/kernel3d/pkg/` (committed, like 2D)
+- Phase 0 release WASM is about 30 KiB (`cad_kernel_3d_bg.wasm`)
+- Do **not** write into `packages/cad-core/src/kernel/pkg/`
+- Do **not** publish an npm package for the 3D WASM in this phase
+- Do **not** bump `@materialssystems/cad-core` or `@materialssystems/cad-kernel`
+  versions when adding the build script
+
+## API compatibility
+
+`API_VERSION = 0`. `kernel3d_capabilities()` is `[]`. Once a version is
+released, existing calls keep their meaning; new operations are added to
+the capability list.
+
+## Layering
+
+- No UI, DOM, React, or editor imports in either new crate.
+- `wasm.rs` is the only wasm-bindgen boundary.
+- Topology does not depend on operations.
+- Operations (when they exist) use geometry and topology through public
+  functions.
+
+## Plasticity
+
+Public docs were used only as a list of expected capabilities. No
+Plasticity code, UI, or assets are copied. Plasticity uses Parasolid;
+that does not change this plan.

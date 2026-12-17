@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { PanelLeft, PanelRight } from "lucide-react";
 import { TooltipProvider } from "./components/ui/tooltip";
+import { ChromeShellProvider } from "./ui/ChromeMenu";
 import {
   HeaderSlot,
   RightRailSlot,
@@ -31,7 +32,7 @@ export default function App() {
   const shellRef = useRef<HTMLDivElement>(null);
   const toolbarHostRef = useRef<HTMLDivElement>(null);
 
-  // Side cards: below live pill; above command line + 3D actions chrome.
+  // Side cards: below live pill; above command line + status bar.
   useEffect(() => {
     const host = toolbarHostRef.current;
     const shell = shellRef.current;
@@ -51,16 +52,9 @@ export default function App() {
         "--chrome-toolbar-inset",
         `${Math.max(46, h + TOP_GAP)}px`,
       );
-      let bottom = BOTTOM_GAP;
-      if (mode === "3d") {
-        const chrome = shell.querySelector(".viewport-3d-chrome");
-        observe(chrome);
-        const ch = chrome
-          ? Math.ceil(chrome.getBoundingClientRect().height)
-          : 44;
-        bottom = ch + BOTTOM_GAP;
-      }
-      shell.style.setProperty("--chrome-bottom-inset", `${bottom}px`);
+      // 3D chrome now lives in the status bar, so side cards only need a
+      // small gap above the command line.
+      shell.style.setProperty("--chrome-bottom-inset", `${BOTTOM_GAP}px`);
     };
     observe(host);
     apply();
@@ -77,7 +71,8 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="app-shell" ref={shellRef}>
+      <ChromeShellProvider>
+        <div className="app-shell" ref={shellRef}>
         <ShellEffectsSlot />
         <HeaderSlot />
         <div
@@ -130,7 +125,8 @@ export default function App() {
         <StatusBar />
         <CommandPalette />
         <ShellExtrasSlot />
-      </div>
+        </div>
+      </ChromeShellProvider>
     </TooltipProvider>
   );
 }

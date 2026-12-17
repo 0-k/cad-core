@@ -136,6 +136,18 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
+## Compiled 3D kernel WASM (wasm-bindgen, serde, serde_json)
+
+`crates/cad-kernel-3d` is Apache-2.0. It depends on `crates/cad-geom-curves`
+(Apache-2.0, no third-party crates). The committed WASM in
+`src/kernel3d/pkg` statically links wasm-bindgen, serde,
+serde-wasm-bindgen, serde_json, and optionally console_error_panic_hook
+(MIT OR Apache-2.0 except serde-wasm-bindgen which is MIT). serde_json
+transitives: itoa (MIT OR Apache-2.0), memchr (Unlicense OR MIT), zmij
+(MIT). Licence texts for wasm-bindgen and serde are in the 2D kernel
+section above. This WASM is not part of the published cad-core dist in
+Phase 0.
+
 ## Other bundled runtime dependencies
 
 These npm packages are used by the core and keep their upstream licences

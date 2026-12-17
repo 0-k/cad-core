@@ -12,8 +12,69 @@ import {
   normalizeSketchPlane,
   type SketchPlaneId,
 } from "./sketchPlanes";
-import type { CadDocument } from "./types";
+import type { CadDocument, CadLayer } from "./types";
 import { DEFAULT_SHEET } from "./types";
+
+/**
+ * Whether this layer's sketch-plane rectangle (fill + outline) should be
+ * drawn. Independent of entity drawing: `visible === false` hides both the
+ * plane and the layer's entities; `showPlane === false` hides only the plane.
+ */
+export function layerShowsSketchPlaneRect(
+  layer: CadLayer | undefined,
+): boolean {
+  if (!layer) return false;
+  if (layer.visible === false) return false;
+  if (layer.showPlane === false) return false;
+  return true;
+}
+
+export type LayerVisibilityCommand =
+  | "show"
+  | "hideLayerAndContent"
+  | "hideLayerOnly"
+  | "showOnlyThis"
+  | "showAll";
+
+export type LayerVisibilityState = "shown" | "hidden" | "planeHidden";
+
+export function layerVisibilityState(
+  layer: CadLayer,
+): LayerVisibilityState {
+  if (!layer.visible) return "hidden";
+  if (layer.showPlane === false) return "planeHidden";
+  return "shown";
+}
+
+/** One-commit visibility choices used by the layer-row eye dropdown. */
+export function applyLayerVisibilityCommand(
+  layers: CadLayer[],
+  layerId: string,
+  command: LayerVisibilityCommand,
+): CadLayer[] {
+  switch (command) {
+    case "show":
+      return layers.map((l) =>
+        l.id === layerId ? { ...l, visible: true, showPlane: true } : l,
+      );
+    case "hideLayerAndContent":
+      return layers.map((l) =>
+        l.id === layerId ? { ...l, visible: false } : l,
+      );
+    case "hideLayerOnly":
+      return layers.map((l) =>
+        l.id === layerId ? { ...l, visible: true, showPlane: false } : l,
+      );
+    case "showOnlyThis":
+      return layers.map((l) =>
+        l.id === layerId
+          ? { ...l, visible: true, showPlane: true }
+          : { ...l, visible: false },
+      );
+    case "showAll":
+      return layers.map((l) => ({ ...l, visible: true }));
+  }
+}
 
 /** Layer Z / normal offset from the document origin (mm). Default 0. */
 export function layerOffsetZMm(
