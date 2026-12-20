@@ -1,6 +1,61 @@
 # HANDOFF
 
-## Inspector dimensions + 2D drag handles (this PR)
+## Bob-inspired cad-mcp upgrades (this PR)
+
+### Goal
+
+Upgrade `@materialssystems/cad-mcp` with a one-screen help/spec grammar
+and bundled `SKILL.md`, a machine-readable 2D check report after every
+drawing operation, and a non-interactive CLI that shares one operation
+layer with the MCP server. Keep cad-core host-neutral (no MCP keys in
+core). Do not start 3D kernel Phase 1. Review-only PR; do not merge or
+publish.
+
+### Done so far
+
+- Shared operation layer (`operations.ts`) with two thin front-ends:
+  MCP `server.ts` and CLI `cli.ts`. `cad-mcp` with no args is still
+  MCP stdio; any op name runs the CLI.
+- `help` / `spec` print the full tool grammar, parameters, and examples
+  on one screen (≤ 60 lines). Bundled agent skill: `packages/cad-mcp/SKILL.md`.
+- Every drawing op returns JSON `checks`: 2D closed/open outlines,
+  bounding box, out-of-sheet, overlaps, dimension mismatch, plus the
+  full cad-core drawing-check `reports` from PR #4. `couldNotCheck` is
+  set when a check did not run. `threeD` is explicitly out of scope.
+- Tests: help output, check-report shape, CLI/MCP parity (same op names,
+  CLI flags parse to the same args MCP schemas accept).
+
+### Files that matter
+
+- `packages/cad-mcp/src/spec.ts` — grammar / HELP_TEXT
+- `packages/cad-mcp/src/operations.ts` — shared ops
+- `packages/cad-mcp/src/checks.ts` — per-op JSON check report
+- `packages/cad-mcp/src/cli.ts` — non-interactive CLI
+- `packages/cad-mcp/src/server.ts` — MCP front-end
+- `packages/cad-mcp/SKILL.md`
+- `packages/cad-mcp/src/*.test.ts`
+- `packages/cad-mcp/README.md`
+
+### Next 2 steps
+
+1. Review help text and check-report field names against agent callers;
+   add a `set_sheet` op if document-mode overflow checks need to be
+   reachable without editing JSON.
+2. Optional: persist MCP sessions to `--doc` as well, or add stdin
+   pipelines (`cad-mcp add_entities --json -`).
+
+### Open questions
+
+- Should the default CLI `--doc` file live in cwd
+  (`cad-mcp-drawing.json`) or require an explicit path?
+- Is title-block emptiness a named `checks` slice, or is `reports[]`
+  enough (current)?
+- Agents may want `--raw` on `export_drawing` to print DXF/SVG without
+  the JSON wrapper.
+
+---
+
+## Inspector dimensions + 2D drag handles (previous)
 
 ### Goal
 
