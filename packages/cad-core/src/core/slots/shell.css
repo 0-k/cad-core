@@ -40,7 +40,7 @@
   background: var(--panel-active, #e4e6e3);
 }
 
-.core-header__locale {
+.core-header select.core-header__locale {
   appearance: none;
   -webkit-appearance: none;
   height: 24px;
@@ -49,20 +49,16 @@
   padding: 0 14px 0 2px;
   border: 0;
   border-radius: 0;
-  background-color: transparent;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path fill='%23626663' d='M2 3.5 L5 7 L8 3.5'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 1px center;
-  background-size: 10px;
+  background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path fill='%23626663' d='M2 3.5 L5 7 L8 3.5'/></svg>") no-repeat right 1px center / 10px;
   box-shadow: none;
   color: inherit;
   font: 500 12px/1 var(--font-ui, system-ui, sans-serif);
   cursor: pointer;
 }
 
-.core-header__locale:hover,
-.core-header__locale:focus,
-.core-header__locale:focus-visible {
+.core-header select.core-header__locale:hover,
+.core-header select.core-header__locale:focus,
+.core-header select.core-header__locale:focus-visible {
   background-color: transparent;
   outline: none;
 }

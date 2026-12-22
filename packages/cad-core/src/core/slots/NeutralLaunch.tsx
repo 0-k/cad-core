@@ -2,7 +2,6 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { HelpOverlayHost } from "../../ui/help/HelpOverlay";
 import { getCoreConfig } from "../config";
 import { NeutralHeader } from "./NeutralHeader";
-import "./shell.css";
 
 const OPEN_FILE_ERROR = "Could not open that file.";
 

@@ -5,7 +5,6 @@ import { useCadStore } from "../../store/cadStore";
 import { getCoreConfig } from "../config";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ToolDisplaySwitcher } from "./ToolDisplaySwitcher";
-import "./shell.css";
 
 /** Generic app chrome when no product Header is registered. No logo. */
 export function NeutralHeader() {
