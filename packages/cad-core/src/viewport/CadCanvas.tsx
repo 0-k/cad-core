@@ -46,6 +46,7 @@ import type {
   LineStyle,
   SheetSettings,
   SketchPlaneId,
+  SnapGuide,
   SnapKind,
   Vec2,
 } from "../domain/types";
@@ -67,7 +68,7 @@ import {
   powerTrimAt,
   powerTrimStrokeSegment,
 } from "../tools/trimExtend";
-import { GRID_SIZE_MM, snapPoint } from "./snap";
+import { GRID_SIZE_MM, snapKindLabel, snapPoint } from "./snap";
 import {
   fitDrawingInViewport,
   fitSheetInViewport,
@@ -747,7 +748,19 @@ export function CadCanvas() {
     }
 
     if (snap) {
-      drawSnapGlyph(ctx, worldToScreen(snap.point, viewport, w, h), snap.kind);
+      const s = worldToScreen(snap.point, viewport, w, h);
+      if (snap.guides && snap.guides.length > 0) {
+        drawSnapGuides(ctx, snap.guides, viewport, w, h);
+      }
+      drawSnapGlyph(ctx, s, snap.kind);
+      if (snap.kind !== "grid") {
+        ctx.save();
+        ctx.fillStyle = "#c45c26";
+        ctx.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(snapKindLabel(snap.kind), s.x + 8, s.y - 7);
+        ctx.restore();
+      }
     }
   }, [
     doc,
@@ -2587,6 +2600,40 @@ function drawEditHandle(
   ctx.restore();
 }
 
+function drawSnapGuides(
+  ctx: CanvasRenderingContext2D,
+  guides: SnapGuide[],
+  vp: { center: Vec2; scale: number },
+  w: number,
+  h: number,
+) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(70, 130, 200, 0.9)";
+  ctx.fillStyle = "rgba(70, 130, 200, 0.9)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.lineCap = "butt";
+  for (const g of guides) {
+    const a = worldToScreen(g.from, vp, w, h);
+    const b = worldToScreen(g.to, vp, w, h);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (const g of guides) {
+    const src = g.sourcePoint ?? g.from;
+    const p = worldToScreen(src, vp, w, h);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Distinct snap marker per kind (CAD-ish). */
 function drawSnapGlyph(
   ctx: CanvasRenderingContext2D,
@@ -2618,6 +2665,38 @@ function drawSnapGlyph(
     ctx.moveTo(s.x, s.y - r - 2);
     ctx.lineTo(s.x, s.y + r + 2);
     ctx.stroke();
+  } else if (kind === "quadrant") {
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - r);
+    ctx.lineTo(s.x + r, s.y);
+    ctx.lineTo(s.x, s.y + r);
+    ctx.lineTo(s.x - r, s.y);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (kind === "intersection") {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(s.x - r, s.y - r);
+    ctx.lineTo(s.x + r, s.y + r);
+    ctx.moveTo(s.x + r, s.y - r);
+    ctx.lineTo(s.x - r, s.y + r);
+    ctx.stroke();
+  } else if (kind === "collinear") {
+    ctx.beginPath();
+    ctx.moveTo(s.x - r - 2, s.y);
+    ctx.lineTo(s.x + r + 2, s.y);
+    ctx.moveTo(s.x - r, s.y - 3);
+    ctx.lineTo(s.x + r, s.y - 3);
+    ctx.stroke();
+  } else if (kind === "alignment") {
+    ctx.beginPath();
+    ctx.moveTo(s.x - r - 2, s.y);
+    ctx.lineTo(s.x + r + 2, s.y);
+    ctx.moveTo(s.x, s.y - r - 2);
+    ctx.lineTo(s.x, s.y + r + 2);
+    ctx.stroke();
   } else if (kind === "perpendicular") {
     ctx.beginPath();
     ctx.moveTo(s.x - r, s.y);
@@ -2634,7 +2713,6 @@ function drawSnapGlyph(
     ctx.lineTo(s.x - r, s.y + r);
     ctx.stroke();
   } else {
-    // grid
     ctx.beginPath();
     ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
     ctx.stroke();

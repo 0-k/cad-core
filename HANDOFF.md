@@ -1,6 +1,62 @@
 # HANDOFF
 
-## Bob-inspired cad-mcp upgrades (this PR)
+## SolidWorks-style 2D snapping and inference guides (this PR)
+
+### Goal
+
+Upgrade 2D snapping in `packages/cad-core` so sketch tools feel like
+SolidWorks: complete point/geometry snaps, collinear and H/V alignment
+inference, dual-guide intersections, and thin dashed guide lines plus
+snap glyphs/labels in the 2D canvas. Keep cad-core host-neutral. Review-only
+PR; do not merge or publish.
+
+### Done so far
+
+- Extended `SnapKind` / `SnapResult` with `quadrant`, `intersection`,
+  `collinear`, `alignment`, and optional `guides?: SnapGuide[]`.
+- `snapPoint` now covers endpoint (line/rect/polyline/arc/spline/dimension),
+  midpoint (including arc), center (circle/ellipse/arc **and** rect/pill),
+  quadrant (circle/ellipse/arc-on-sweep), true intersections (seg–seg,
+  seg–circle/arc, circle/arc–circle/arc), collinear/extension inference,
+  H/V alignment (including `opts.from`), and dual-guide intersections.
+  Exact geometry snaps still beat inference / nearest / grid. `ignoreIds`
+  skips the whole object-snap set. Perpendicular snaps emit a guide from
+  `from` to the foot.
+- `CadCanvas` draws each guide as a 1px dashed line (`setLineDash([4, 4])`)
+  with a small source marker, plus compact glyphs and labels (`END`, `MID`,
+  `CEN`, `QUA`, `INT`, `COL`, `ALN`, `PER`, `NEA`, `GRID`).
+- All existing 2D tools / handle drags that already call `snapPoint` pick
+  this up with no call-site changes.
+- Tests: `packages/cad-core/src/viewport/snap.test.ts`.
+
+### Files that matter
+
+- `packages/cad-core/src/domain/types.ts` — `SnapKind`, `SnapGuide`, `SnapResult`
+- `packages/cad-core/src/viewport/snap.ts` — snap math + `snapKindLabel`
+- `packages/cad-core/src/viewport/snap.test.ts`
+- `packages/cad-core/src/viewport/CadCanvas.tsx` — dashed guides + glyphs/labels
+- `HANDOFF.md`
+
+### Next 2 steps
+
+1. Click through 2D draw + handle-drag: confirm dashed H/V/collinear guides
+   appear, dual guides meet at the inferred intersection, and END/MID/CEN/INT
+   still win when the cursor is on those points.
+2. Optional: ellipse–line intersections, spline nearest, and 3D-viewport
+   sketch-handle snap parity.
+
+### Open questions
+
+- Should on-segment line snaps show `COL` (current, with a guide) or keep
+  `NEA` and reserve `COL` for true extensions only?
+- Should alignment refs include quadrant points, or stay endpoints / mids /
+  centers (current)?
+- Is a dedicated `INT` glyph+label wanted when two inference guides cross,
+  or is `ALN` / `COL` with two guides enough (current)?
+
+---
+
+## Bob-inspired cad-mcp upgrades (previous)
 
 ### Goal
 

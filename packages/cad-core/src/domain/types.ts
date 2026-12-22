@@ -885,13 +885,33 @@ export type SnapKind =
   | "endpoint"
   | "midpoint"
   | "center"
+  | "quadrant"
+  | "intersection"
   | "nearest"
+  | "perpendicular"
+  | "collinear"
+  | "alignment";
+
+/** Thin inference guide from a source reference to the snapped point. */
+export type SnapGuideKind =
+  | "collinear"
+  | "horizontal"
+  | "vertical"
   | "perpendicular";
+
+export type SnapGuide = {
+  from: Vec2;
+  to: Vec2;
+  kind: SnapGuideKind;
+  /** Reference point the guide is inferred from (defaults to `from`). */
+  sourcePoint?: Vec2;
+};
 
 export type SnapResult = {
   point: Vec2;
   kind: SnapKind;
   entityId?: string;
+  guides?: SnapGuide[];
 };
 
 export type Viewport2D = {
