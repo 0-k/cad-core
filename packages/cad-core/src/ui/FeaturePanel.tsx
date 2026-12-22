@@ -923,171 +923,187 @@ function ExtrudeParams({
           <p className="muted">
             X and Y follow the sketch plane (Y = V axis).
           </p>
-          <label className="field">
-            <span>X count (plane U)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.countU}
-              onChange={(e) =>
+          <div className="param-pair">
+            <label className="field">
+              <span>X count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.countU}
+                title="X count (plane U)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      countU: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Y count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.countV ?? 1}
+                title="Y count (plane V)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      countV: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <label className="field">
+              <span>X space</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.spacingU}
+                disabled={!!feature.array.spacingUParamId}
+                title="X spacing (mm, plane U)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      spacingU: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Y space</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.spacingV ?? 0}
+                disabled={!!feature.array.spacingVParamId}
+                title="Y spacing (mm, plane V)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      spacingV: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <ParamBindSelect
+              label="X param"
+              paramId={feature.array.spacingUParamId}
+              onChange={(spacingUParamId) =>
                 onChange({
                   ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    countU: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
+                  array: { ...linearArrayOf(feature), spacingUParamId },
                 })
               }
             />
-          </label>
-          <label className="field">
-            <span>X spacing (mm, plane U)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.spacingU}
-              disabled={!!feature.array.spacingUParamId}
-              onChange={(e) =>
+            <ParamBindSelect
+              label="Y param"
+              paramId={feature.array.spacingVParamId}
+              onChange={(spacingVParamId) =>
                 onChange({
                   ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    spacingU: Number(e.target.value) || 0,
-                  },
+                  array: { ...linearArrayOf(feature), spacingVParamId },
                 })
               }
             />
-          </label>
-          <ParamBindSelect
-            label="X spacing param"
-            paramId={feature.array.spacingUParamId}
-            onChange={(spacingUParamId) =>
-              onChange({
-                ...feature,
-                array: { ...linearArrayOf(feature), spacingUParamId },
-              })
-            }
-          />
-          <label className="field">
-            <span>Y count (plane V)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.countV ?? 1}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    countV: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Y spacing (mm, plane V)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.spacingV ?? 0}
-              disabled={!!feature.array.spacingVParamId}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    spacingV: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
-          <ParamBindSelect
-            label="Y spacing param"
-            paramId={feature.array.spacingVParamId}
-            onChange={(spacingVParamId) =>
-              onChange({
-                ...feature,
-                array: { ...linearArrayOf(feature), spacingVParamId },
-              })
-            }
-          />
+          </div>
         </>
       )}
       {feature.array?.kind === "circular" && (
         <>
-          <label className="field">
-            <span>Count</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.count}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    count: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Angle (°)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.angleDeg}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    angleDeg: Number(e.target.value) || 360,
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Center X (mm)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.centerU}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    centerU: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Center Y (mm)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.centerV}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    centerV: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
+          <div className="param-pair">
+            <label className="field">
+              <span>Count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.count}
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      count: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Angle (°)</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.angleDeg}
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      angleDeg: Number(e.target.value) || 360,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <label className="field">
+              <span>Center X</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.centerU}
+                title="Center X (mm)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      centerU: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Center Y</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.centerV}
+                title="Center Y (mm)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      centerV: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
         </>
       )}
       <label className="field">
@@ -1176,34 +1192,36 @@ function ExtrudeParams({
         paramId={feature.offsetParamId}
         onChange={(offsetParamId) => onChange({ ...feature, offsetParamId })}
       />
-      <label className="field">
-        <span>Combine</span>
-        <select
-          value={feature.combine}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              combine: e.target.value as ExtrudeFeature["combine"],
-            })
-          }
-        >
-          <option value="none">None</option>
-          <option value="union">Union</option>
-          <option value="difference">Difference</option>
-          <option value="intersect">Intersect</option>
-          <option value="xor">XOR</option>
-        </select>
-      </label>
-      <label className="field">
-        <span>Suppress</span>
-        <input
-          type="checkbox"
-          checked={!!feature.suppressed}
-          onChange={(e) =>
-            onChange({ ...feature, suppressed: e.target.checked })
-          }
-        />
-      </label>
+      <div className="param-pair">
+        <label className="field">
+          <span>Combine</span>
+          <select
+            value={feature.combine}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                combine: e.target.value as ExtrudeFeature["combine"],
+              })
+            }
+          >
+            <option value="none">None</option>
+            <option value="union">Union</option>
+            <option value="difference">Difference</option>
+            <option value="intersect">Intersect</option>
+            <option value="xor">XOR</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Suppress</span>
+          <input
+            type="checkbox"
+            checked={!!feature.suppressed}
+            onChange={(e) =>
+              onChange({ ...feature, suppressed: e.target.checked })
+            }
+          />
+        </label>
+      </div>
     </>
   );
 }
@@ -2235,48 +2253,53 @@ function EdgeMoveParams({
 }) {
   return (
     <>
-      <label className="field">
-        <span>ΔX (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaXMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaXMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>ΔY (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaYMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaYMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>ΔZ (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaZMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaZMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
+      <div className="param-triple">
+        <label className="field">
+          <span>ΔX</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaXMm}
+            title="ΔX (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaXMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>ΔY</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaYMm}
+            title="ΔY (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaYMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>ΔZ</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaZMm}
+            title="ΔZ (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaZMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
       <label className="field">
         <span>Edge key</span>
         <input value={feature.edgeKey} readOnly title="Stable edge hash" />
@@ -2474,34 +2497,36 @@ function HoleParams({
         paramId={feature.depthParamId}
         onChange={(depthParamId) => onChange({ ...feature, depthParamId })}
       />
-      <label className="field">
-        <span>Center U</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.centerU}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              centerU: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>Center V</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.centerV}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              centerV: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
+      <div className="param-pair">
+        <label className="field">
+          <span>Center U</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.centerU}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                centerU: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Center V</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.centerV}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                centerV: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
       {feature.frame ? (
         <p className="muted m-0 text-[11px]">Custom plane</p>
       ) : (
@@ -2588,7 +2613,8 @@ function PatternParams({
             <option value="z">Z</option>
           </select>
         </label>
-        <label className="check">
+        <label className="field">
+          <span>Suppress</span>
           <input
             type="checkbox"
             checked={!!feature.suppressed}
@@ -2596,87 +2622,94 @@ function PatternParams({
               onChange({ ...feature, suppressed: e.target.checked })
             }
           />
-          Suppressed
         </label>
       </>
     );
   }
   return (
     <>
-      <label className="field">
-        <span>Count X</span>
-        <input
-          type="number"
-          min={1}
-          step={1}
-          value={feature.countX}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              countX: Math.max(1, Math.round(Number(e.target.value) || 1)),
-            })
+      <div className="param-pair">
+        <label className="field">
+          <span>Count X</span>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={feature.countX}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                countX: Math.max(1, Math.round(Number(e.target.value) || 1)),
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Count Y</span>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={feature.countY}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                countY: Math.max(1, Math.round(Number(e.target.value) || 1)),
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="param-pair">
+        <label className="field">
+          <span>Space X</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.spacingXMm}
+            disabled={!!feature.spacingXParamId}
+            title="Spacing X (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                spacingXMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Space Y</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.spacingYMm}
+            disabled={!!feature.spacingYParamId}
+            title="Spacing Y (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                spacingYMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="param-pair">
+        <ParamBindSelect
+          label="X param"
+          paramId={feature.spacingXParamId}
+          onChange={(spacingXParamId) =>
+            onChange({ ...feature, spacingXParamId })
           }
         />
-      </label>
-      <label className="field">
-        <span>Count Y</span>
-        <input
-          type="number"
-          min={1}
-          step={1}
-          value={feature.countY}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              countY: Math.max(1, Math.round(Number(e.target.value) || 1)),
-            })
+        <ParamBindSelect
+          label="Y param"
+          paramId={feature.spacingYParamId}
+          onChange={(spacingYParamId) =>
+            onChange({ ...feature, spacingYParamId })
           }
         />
-      </label>
-      <label className="field">
-        <span>Spacing X (mm)</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.spacingXMm}
-          disabled={!!feature.spacingXParamId}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              spacingXMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <ParamBindSelect
-        label="Spacing X param"
-        paramId={feature.spacingXParamId}
-        onChange={(spacingXParamId) =>
-          onChange({ ...feature, spacingXParamId })
-        }
-      />
-      <label className="field">
-        <span>Spacing Y (mm)</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.spacingYMm}
-          disabled={!!feature.spacingYParamId}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              spacingYMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <ParamBindSelect
-        label="Spacing Y param"
-        paramId={feature.spacingYParamId}
-        onChange={(spacingYParamId) =>
-          onChange({ ...feature, spacingYParamId })
-        }
-      />
+      </div>
       <label className="field">
         <span>Suppress</span>
         <input

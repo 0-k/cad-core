@@ -66,8 +66,8 @@ export function SheetControls() {
     setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <PanelCollapse title={msg.ui.sheet} className="sheet-controls border-b border-[var(--line)] mb-2">
-      <PanelField label={msg.ui.view}>
+    <PanelCollapse title={msg.ui.sheet} className="sheet-controls border-b border-[var(--line)] mb-1">
+      <PanelField label={msg.ui.view} className="px-0">
         <SelectNative
           value={sheet.mode}
           onChange={(e) =>
@@ -82,59 +82,63 @@ export function SheetControls() {
       </PanelField>
       {sheet.mode === "document" && (
         <>
-          <PanelField label={msg.ui.sheet}>
-            <SelectNative
-              value={sheet.size}
-              onChange={(e) =>
-                setSheet({ size: e.target.value as SheetSize })
-              }
-            >
-              {SIZES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </SelectNative>
-          </PanelField>
-          <PanelField label={msg.ui.orientation}>
-            <SelectNative
-              value={sheet.orientation ?? "portrait"}
-              onChange={(e) =>
-                setSheet({
-                  orientation: e.target.value as SheetOrientation,
-                })
-              }
-            >
-              <option value="portrait">{msg.ui.portrait}</option>
-              <option value="landscape">{msg.ui.landscape}</option>
-            </SelectNative>
-          </PanelField>
-          <PanelField label={msg.ui.titleBlock}>
-            <label className="flex h-8 items-center gap-2 text-sm text-[var(--ink)]">
-              <input
-                type="checkbox"
-                className="h-4 w-4 rounded border-[var(--line)] accent-[var(--accent)]"
-                checked={sheet.showTitleBlock}
+          <div className="inspector-pair">
+            <PanelField label={msg.ui.sheet} className="px-0">
+              <SelectNative
+                value={sheet.size}
                 onChange={(e) =>
-                  setSheet({ showTitleBlock: e.target.checked })
+                  setSheet({ size: e.target.value as SheetSize })
                 }
-              />
-              {msg.ui.showOnSheet}
-            </label>
-          </PanelField>
-          <PanelField label="Multiview">
-            <label className="flex h-8 items-center gap-2 text-sm text-[var(--ink)]">
-              <input
-                type="checkbox"
-                className="h-4 w-4 rounded border-[var(--line)] accent-[var(--accent)]"
-                checked={!!sheet.multiview}
+              >
+                {SIZES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </SelectNative>
+            </PanelField>
+            <PanelField label={msg.ui.orientation} className="px-0">
+              <SelectNative
+                value={sheet.orientation ?? "portrait"}
                 onChange={(e) =>
-                  setSheet({ multiview: e.target.checked || undefined })
+                  setSheet({
+                    orientation: e.target.value as SheetOrientation,
+                  })
                 }
-              />
-              Top / Front / Side
-            </label>
-          </PanelField>
+              >
+                <option value="portrait">{msg.ui.portrait}</option>
+                <option value="landscape">{msg.ui.landscape}</option>
+              </SelectNative>
+            </PanelField>
+          </div>
+          <div className="inspector-pair">
+            <PanelField label={msg.ui.titleBlock} className="px-0">
+              <label className="inspector-check">
+                <input
+                  type="checkbox"
+                  className="h-3 w-3 rounded border-[var(--line)] accent-[var(--accent)]"
+                  checked={sheet.showTitleBlock}
+                  onChange={(e) =>
+                    setSheet({ showTitleBlock: e.target.checked })
+                  }
+                />
+                {msg.ui.showOnSheet}
+              </label>
+            </PanelField>
+            <PanelField label="Multiview" className="px-0">
+              <label className="inspector-check">
+                <input
+                  type="checkbox"
+                  className="h-3 w-3 rounded border-[var(--line)] accent-[var(--accent)]"
+                  checked={!!sheet.multiview}
+                  onChange={(e) =>
+                    setSheet({ multiview: e.target.checked || undefined })
+                  }
+                />
+                Top / Front / Side
+              </label>
+            </PanelField>
+          </div>
           {sheet.showTitleBlock && (
             <div className="title-block-fields">
               {FIELD_GROUPS.map((g) => {
@@ -158,7 +162,7 @@ export function SheetControls() {
                     {isOpen && (
                       <div className="title-block-group-body">
                         {g.fields.map(([key, label]) => (
-                          <PanelField key={key} label={label}>
+                          <PanelField key={key} label={label} className="px-0">
                             <Input
                               value={sheet.titleBlock[key] ?? ""}
                               onChange={(e) =>

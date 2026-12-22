@@ -212,357 +212,60 @@ keep working. Review-only PR; do not merge or publish. Do not touch `crates/` or
 
 ## Bob-inspired cad-mcp upgrades (previous)
 
+## Dense sketch / body parameter inspector (this PR)
+
+
 ### Goal
 
-Upgrade `@materialssystems/cad-mcp` with a one-screen help/spec grammar
-and bundled `SKILL.md`, a machine-readable 2D check report after every
-drawing operation, and a non-interactive CLI that shares one operation
-layer with the MCP server. Keep cad-core host-neutral (no MCP keys in
-core). Do not start 3D kernel Phase 1. Review-only PR; do not merge or
+Make the inspector (and 3D body feature-parameter editor) much denser, like
+a SolidWorks / Fusion / Plasticity property manager: compact rows, paired
+X/Y · W/H grids, smaller labels and numeric inputs. Keep every existing
+editable field, units, validation, theme tokens, and Enter / blur / Escape
+behavior. cad-core only; host-neutral. Review-only PR; do not merge or
 publish.
 
 ### Done so far
 
-- Shared operation layer (`operations.ts`) with two thin front-ends:
-  MCP `server.ts` and CLI `cli.ts`. `cad-mcp` with no args is still
-  MCP stdio; any op name runs the CLI.
-- `help` / `spec` print the full tool grammar, parameters, and examples
-  on one screen (≤ 60 lines). Bundled agent skill: `packages/cad-mcp/SKILL.md`.
-- Every drawing op returns JSON `checks`: 2D closed/open outlines,
-  bounding box, out-of-sheet, overlaps, dimension mismatch, plus the
-  full cad-core drawing-check `reports` from PR #4. `couldNotCheck` is
-  set when a check did not run. `threeD` is explicitly out of scope.
-- Tests: help output, check-report shape, CLI/MCP parity (same op names,
-  CLI flags parse to the same args MCP schemas accept).
+- Inspector fields are single-line label+control rows (`inspector-field`)
+  instead of stacked label-above-input cards.
+- Sketch geometry fields group into two-up grids: W/H, X/Y, start/end XY,
+  radius/diameter, start/end angles, polyline/spline vertex XY. Unpaired
+  values (length, bulge, …) stay full width.
+- Body / face / sketch inspect cards: compact header, volume+area pair,
+  four-up sketch stats (Ent / Closed / Dim / Con), smaller color swatch.
+- Stroke row is Line style · Thickness · Color on one line.
+- Document name+unit, sheet size+orientation, and title-block toggles share
+  rows. Title-block fields use a 2-column grid.
+- 3D feature params (`.field`) are the same compact label+input row. Natural
+  pairs (array X/Y, hole U/V, pattern counts/spacing, edge-move ΔX/ΔY/ΔZ)
+  sit in `param-pair` / `param-triple` grids. Inputs use `--panel` / `--ink`
+  / `--line` tokens.
+- Keyboard on `DimInput` is unchanged: Enter / blur commit, Escape cancel.
+- Tests: `inspectorLayout.test.ts`, `Inspector.test.tsx` (pairing + Enter /
+  Escape + sketch stats / body pair).
 
 ### Files that matter
 
-- `packages/cad-mcp/src/spec.ts` — grammar / HELP_TEXT
-- `packages/cad-mcp/src/operations.ts` — shared ops
-- `packages/cad-mcp/src/checks.ts` — per-op JSON check report
-- `packages/cad-mcp/src/cli.ts` — non-interactive CLI
-- `packages/cad-mcp/src/server.ts` — MCP front-end
-- `packages/cad-mcp/SKILL.md`
-- `packages/cad-mcp/src/*.test.ts`
-- `packages/cad-mcp/README.md`
+- `packages/cad-core/src/ui/Inspector.tsx`
+- `packages/cad-core/src/ui/inspectorLayout.ts`
+- `packages/cad-core/src/ui/inspectorLayout.test.ts`
+- `packages/cad-core/src/ui/Inspector.test.tsx`
+- `packages/cad-core/src/ui/SheetControls.tsx`
+- `packages/cad-core/src/ui/FeaturePanel.tsx` (feature param grids)
+- `packages/cad-core/src/components/ui/panel.tsx` (`PanelField`)
+- `packages/cad-core/src/index.css`
 
 ### Next 2 steps
 
-1. Review help text and check-report field names against agent callers;
-   add a `set_sheet` op if document-mode overflow checks need to be
-   reachable without editing JSON.
-2. Optional: persist MCP sessions to `--doc` as well, or add stdin
-   pipelines (`cad-mcp add_entities --json -`).
-
-### Open questions
-
-- Should the default CLI `--doc` file live in cwd
-  (`cad-mcp-drawing.json`) or require an explicit path?
-- Is title-block emptiness a named `checks` slice, or is `reports[]`
-  enough (current)?
-- Agents may want `--raw` on `export_drawing` to print DXF/SVG without
-  the JSON wrapper.
-
----
-
-## Inspector dimensions + 2D drag handles (previous)
-
-### Goal
-
-Let a selected sketch object’s dimensions be typed in the inspector
-(Enter / blur apply, Escape cancels) and dragged in the 2D viewport via
-handles, using the existing document/history path so dependent 3D
-features rebuild.
-
-### Done so far
-
-- Inspector entity cards are editable fields (document unit; optional
-  `mm`/`cm`/`m` suffix). Invalid or non-positive sizes are rejected.
-- Select-tool handles on the selected object only: line endpoints + body,
-  rect/pill corners and edge midpoints + body, circle rim radius + centre,
-  ellipse rx/ry + centre, arc ends/radius/centre, polyline vertices,
-  spline control points, dimension ends, text origin.
-- Drag uses grid/object/ortho snap (ignores self), live length/position
-  readout, one undo step per gesture (`setDocLive` + `commitGesture` +
-  `solveConstraints`). Escape restores the pre-drag document.
-- DXF `shownText` (when present) still appears on the dimension card
-  alongside the editable measured length/offset fields.
-- Tests: `packages/cad-core/src/domain/entityEdit.test.ts`.
-- Rust kernels / WASM API unchanged.
-
-### Files that matter
-
-- `packages/cad-core/src/domain/entityEdit.ts` — parse/apply + handle math
-- `packages/cad-core/src/domain/entityEdit.test.ts`
-- `packages/cad-core/src/ui/Inspector.tsx` — `DimInput` + field list
-- `packages/cad-core/src/viewport/CadCanvas.tsx` — draw/hit/drag handles
-- `packages/cad-core/src/viewport/snap.ts` — `ignoreIds` while dragging
-
-### Next 2 steps
-
-1. Optional: driven-dimension overlay (double-click like constraints)
-   and 3D-viewport sketch-handle parity.
-2. Decide whether typing a line length should keep the start point
-   (current) or the midpoint.
+1. Click a rectangle, a circle, and an extrude body: confirm W/H · X/Y and
+   volume/area sit on one row each, and typing a width still commits on
+   Enter and reverts on Escape.
+2. Optional: driven-dimension overlay and 3D-viewport sketch-handle parity
+   (still open from the previous inspector-edit PR).
 
 ### Open questions
 
 - Should typing a line length keep the start point (current) or the
   midpoint?
-- Should a locked layer block inspector edits as well as handles?
-- Multi-selection: handles draw on every selected entity; only one
-  drags at a time.
-
----
-
-## ASCII DXF import, drawing checks, and agent package (previous)
-
-### Goal
-
-Execute the cad-core gaps plan after the AutoCAD MCP Pro comparison: ASCII DXF import (and spline/text export), a separate agent-tool package, drawing checks, then document DWG as outside conversion. Do not merge, publish npm, or deploy.
-
-### Done so far
-
-1. **DXF import + export gaps** — ASCII DXF reader maps LINE, CIRCLE, ARC, LWPOLYLINE, POLYLINE, SPLINE, TEXT, MTEXT, DIMENSION (linear/aligned), INSERT (exploded), and axis-aligned ELLIPSE. Layers and line styles are kept. Skipped types are counted. Export writes SPLINE, TEXT, and DIMENSION. Editor Open (launch + command palette) accepts JSON and DXF. Tests: cad-core round-trip and `packages/cad-core/src/io/fixtures/other-cad-sample.dxf`. Binary DXF is rejected.
-
-2. **Agent interface** — New package `@materialssystems/cad-mcp` (stdio). Tools: `create_drawing`, `add_entities`, `list_entities`, `set_title_block`, `run_checks`, `export_drawing`. No agent-protocol code in cad-core. Headless API is `@materialssystems/cad-core/headless`. Original tools; not a port of other CAD agent servers. OpenCascade WASM is browser/Vite-worker only, so 3D and STEP are not offered.
-
-3. **Drawing checks** — Empty title-block fields, entities outside the sheet, open outlines that look intended to be closed, dimension shown-vs-measured, duplicate/overlapping entities. Each report says what it looked at and when it could not check.
-
-4. **Drafting standards** — Left unbuilt (see below).
-
-5. **Sheet generators** — Left unbuilt (see below).
-
-6. **DWG** — Documented: convert to ASCII DXF with an outside converter (e.g. ODA File Converter), then import. No DWG library. LibreDWG not linked (GPL-3.0 vs Apache-2.0).
-
-### Files that matter
-
-- `packages/cad-core/src/io/dxfParse.ts`, `dxfImport.ts`, `dxf.ts`, `openDocument.ts`
-- `packages/cad-core/src/io/fixtures/other-cad-sample.dxf`
-- `packages/cad-core/src/io/dxf.test.ts`
-- `packages/cad-core/src/domain/checks.ts`, `checks.test.ts`
-- `packages/cad-core/src/headless.ts`
-- `packages/cad-core/src/ui/CommandPalette.tsx`, `core/slots/NeutralLaunch.tsx`, `routing.tsx`
-- `packages/cad-mcp/` (session, server, tests, README)
-- `packages/cad-core/README.md` (open/DWG/checks)
-
-### Next 2 steps
-
-1. Review DXF mapping on real AutoCAD/LibreCAD files (INSERT nested, DIMENSION variants).
-2. If a licensed source for ISO 7200 / 5457 / fits / GD&T tables is available, add those as optional standards; otherwise keep them unbuilt.
-
-### Open questions
-
-- **ISO tables:** No source we are allowed to copy was available in this repo. Size/fit/GD&T tables were not invented.
-- **Sheet generators:** Mechanical views, floor plans, and P&ID need real symbol libraries and projection pipelines. Not started.
-- **OCCT in Node:** cad-core loads WASM via Vite `?url` + worker. Agent package does not promise 3D/STEP.
-- **Binary DXF:** Still out of scope; not seen as required by the included sample.
-
----
-
-## Compact 3D chrome and per-layer visibility (previous)
-
-### Goal
-
-Compact the stacked 3D viewport chrome + status bar into one thin icon-menu
-row, keep every previous command reachable (including 2D status/aids), and
-add a per-layer visibility dropdown on the layer eye so the sketch-plane
-**fill and outline** can be hidden in both 2D and 3D while that layer’s
-lines and objects stay.
-
-### Done so far
-
-- 3D chrome (`viewport-3d-chrome`) portals into the shared status bar.
-  One row of icon menus: Model, Select, Sketch, View, Display, File.
-  Hover shows the menu name; click opens the dropdown. Keyboard shortcuts
-  are unchanged. `ViewportChromeSlot` still renders at the end of the
-  chrome; `StatusBarSlot` still renders on the status bar.
-- Status bar (2D and 3D): short status, coordinates, zoom; OSNAP / SNAP /
-  GRID / ORTHO live in an Aids menu. Line-style toggles still appear when
-  a 2D entity is selected.
-- Layer eye is a dropdown (not a toggle) with:
-  - **Show** — plane fill + outline + content
-  - **Hide layer & content** — `visible: false` (plane and entities)
-  - **Hide layer only** — `showPlane: false`, entities stay (`visibleEntities`)
-  - **Show only this layer & content** — isolate this layer
-  - **Show all layers** — companion of isolate; restores `visible` on every
-    layer and leaves per-layer `showPlane` as-is
-- 2D `CadCanvas` and 3D `addLayerPlanes` both skip the plane **fill and
-  outline** when `layerShowsSketchPlaneRect` is false. The global Plane
-  cycle (off / active layer / all) remains in the Sketch menu. It does
-  not conflict: it is a 3D overlay filter ANDed with `showPlane`. 2D never
-  had that cycle; per-layer hide applies in 2D regardless.
-
-### Files that matter
-
-- `packages/cad-core/src/ui/ChromeMenu.tsx` — click menus + chrome host
-- `packages/cad-core/src/ui/StatusBar.tsx`, `Viewport3DChrome.tsx`,
-  `viewports/Viewport3D.tsx`, `App.tsx`, `index.css`
-- `packages/cad-core/src/ui/LayerVisibilityMenu.tsx`, `LayerPanel.tsx`
-- `packages/cad-core/src/domain/layers.ts`, `domain/types.ts` (`showPlane`)
-- `packages/cad-core/src/viewport/CadCanvas.tsx`
-- `packages/cad-core/src/store/cadStore.ts` (`applyLayerVisibility`)
-
-### Next 2 steps
-
-1. Click through 2D and 3D: hide layer only on the active layer and
-   confirm the blue fill + dashed outline disappear while sketch lines
-   remain; hide layer & content and confirm lines go too.
-2. Resize a narrow window and confirm the merged 3D bar stays one row
-   (hint truncates) and menus still open upward from the status bar.
-
-### Open questions
-
-- Should 2D also honor the global Plane cycle (off / active / all), or
-  stay per-layer-only as it is today?
-- Isolate currently sets other layers to `visible: false` (hides their
-  content too), matching “show only this layer & content”.
-
----
-
-## Phase 0: 3D kernel foundations (previous)
-
-Plan: cad-core 3D geometry kernel, revision 2. Phase 0 only. No solid
-operations. Christian approved execution; this is not permission to merge.
-
-### Goal
-
-Add `crates/cad-kernel-3d` and `crates/cad-geom-curves` (Apache-2.0) with
-math types, a validator skeleton, a native serialization format, a test
-harness layout, a version/capability API, WASM output in a separate folder,
-and written tolerance / provenance decisions. Do not change the 2D kernel
-or editor modelling features.
-
-### Done so far
-
-- Workspace members: `crates/cad-geom-curves`, `crates/cad-kernel-3d`.
-- Shared curve layer: lines, arcs, circles, ellipses; frames; 2D-on-plane
-  and space curves; evaluation, derivatives; chord-tolerance tessellation;
-  unit tests.
-- 3D crate module skeleton (`api`, `wasm`, `math`, `geom`, `topo`, `ops`,
-  `mesh`, `exchange`, `provenance`, `validate`). Empty operations list.
-- `kernel3d_version` / `kernel3d_capabilities` (API version 0, no ops).
-- Native JSON format `cad-kernel-3d-native` v0; empty-model round trip.
-- Validator skeleton (id / cycle checks; empty model is valid).
-- `TOLERANCES.md`, `DECISIONS.md` (including provenance / stable ids
-  across direct edits).
-- `pnpm build:wasm3d` → `packages/cad-core/src/kernel3d/pkg/`.
-- 2D kernel crate, WASM API, and `packages/cad-core/src/kernel/pkg` left
-  unchanged.
-
-### Files that matter
-
-- `crates/cad-geom-curves/`
-- `crates/cad-kernel-3d/` (`src/`, `TOLERANCES.md`, `DECISIONS.md`, `tests/`)
-- `Cargo.toml` (workspace members)
-- `package.json` (`build:wasm3d` only; package versions not bumped)
-- `packages/cad-core/src/kernel3d/pkg/`
-- `HANDOFF.md`, `THIRD_PARTY_NOTICES`, root `README.md`
-
-### Next 2 steps
-
-1. Christian reviews the skeleton, documents, and the Phase 0 defaults
-   below; change them here if he disagrees.
-2. Phase 1 (separate PR, not this one): faceted extrude/revolve, simple
-   booleans, curve-profile input tessellated to polygons, planar direct
-   edits, tessellation with face/edge ids. Do not start that in this PR.
-
-### Open questions
-
-Defaults used because Christian has not answered. He can change them:
-
-1. Crate name: **cad-kernel-3d**.
-2. 3D crate **does not** depend on `cad-kernel` in Phase 0. 2D public WASM
-   API unchanged.
-3. **No** CI workflow added.
-4. **No** truck or other kernel crates. Own code only.
-5. Shared curve layer is **crates/cad-geom-curves**.
-6. Curve layer represents plane-placed and spaceless curves. **No** 3D
-   sketch document feature in the editor.
-7. **Do not** move or change `faceOffset`, `edgeMove`, `imprint`.
-
-Also recorded in `DECISIONS.md`: curve layer reaches TypeScript later
-**through the 3D WASM**, not a second WASM package.
-
-### Added in this PR
-
-- `crates/cad-geom-curves` (Apache-2.0, no third-party deps)
-- `crates/cad-kernel-3d` (Apache-2.0)
-- WASM build `build:wasm3d` and committed `kernel3d/pkg`
-- Tolerance and decision docs; provenance id scheme
-- Version/capability API and tests
-- `serde_json` (MIT OR Apache-2.0) for native serialization; wasm-bindgen /
-  serde / serde-wasm-bindgen / console_error_panic_hook as in the 2D crate
-
-### Still missing
-
-- All solid operations (extrude, revolve, boolean, …)
-- Curve profiles, Euler operators, body tessellation
-- Robust predicates, STEP, fillets, editor backend slot
-- WASM exports for curve eval/tessellate (native tests only in Phase 0)
-- CI test workflow (explicitly not added)
-- Splines
-
----
-
-## npm 0.1.0 release (previous)
-
-### Goal
-
-Make cad-core installable from npm as **0.1.0** (`@materialssystems/*`),
-set the LGPL written-offer contact to hello@materials.systems, and
-relicense our 2D kernel crate/WASM package from MIT to Apache-2.0 without
-changing runtime behaviour.
-
-### Done so far
-
-- Consumer packages: `@materialssystems/cad-core@0.1.0` (Apache-2.0) and
-  `@materialssystems/cad-kernel@0.1.0` (Apache-2.0). Demo/workspace stay
-  private.
-- Library build (`tsc` + asset copy) emits ESM JS + `.d.ts` into `dist/`.
-  `exports` / `main` / `types` / `files` point at the published layout
-  (dist, README, LICENSE, NOTICE, THIRD_PARTY_NOTICES, committed WASM).
-- Demo depends on `@materialssystems/cad-core` and typechecks/builds
-  against the built package.
-- LGPL contact is hello@materials.systems in README / NOTICE /
-  THIRD_PARTY_NOTICES. Boundary check still forbids host branding in UI
-  source; it allows the public npm scope, contact email, and GitHub URL.
-- `crates/cad-kernel` `license = "Apache-2.0"`. NOTICE/README treat the
-  whole project as Apache-2.0 except OCCT (LGPL-2.1).
-- i_overlay, wasm-bindgen, and serde MIT copyright + licence texts added
-  to THIRD_PARTY_NOTICES and shipped with the kernel package.
-- `PUBLISHING.md`, `CHANGELOG.md` (0.1.0), and a manual
-  `workflow_dispatch` publish workflow (secret `NPM_TOKEN`).
-- npm org **`materialssystems`** exists. `@materialssystems/cad-kernel@0.1.0`
-  is published. `@materialssystems/cad-core@0.1.0` was submitted with npm
-  **staged publishing** and is waiting on maintainer 2FA approval on
-  npmjs.com.
-
-### Files that matter
-
-- `packages/cad-core/package.json`, `tsconfig.build.json`,
-  `scripts/copy-dist-assets.mjs`
-- `packages/cad-core/src/kernel/pkg/package.json` (WASM npm package)
-- `crates/cad-kernel/Cargo.toml`
-- `NOTICE`, `THIRD_PARTY_NOTICES`, `README.md` (root and package copies)
-- `apps/demo/package.json`, `apps/demo/src/main.tsx`
-- `scripts/check-core-boundary.mjs`
-- `PUBLISHING.md`, `.github/workflows/publish.yml`
-
-### Next 2 steps
-
-1. Maintainer: if a cad-core 0.1.0 stage was submitted from an older
-   tree, reject it and `npm stage publish` again from this tree (Share
-   fallback + `statusMessage` belong in 0.1.0). Then approve with 2FA
-   on npmjs.com. Confirm with
-   `npm view @materialssystems/cad-core dist-tags`.
-2. Smoke-test a host app: `npm install @materialssystems/cad-core` and
-   mount the shell with Vite (`fonts`, `styles.css`, `mountCadApp`).
-
-### Open questions
-
-- Should `@materialssystems/cad-kernel` stay a separately published
-  package, or exist only as files inside cad-core after the first
-  release?
-- Hosts without Vite need another way to resolve `occt-wasm` `?url`
-  imports and the kernel worker (`new URL(..., import.meta.url)`).
+- Compact labels use short text (Box, Area, Ent) with the full name on
+  `title`; worth a locale pass?
