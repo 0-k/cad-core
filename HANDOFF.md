@@ -139,6 +139,76 @@ Do not touch `crates/` or `packages/cad-mcp`.
 
 ---
 
+## Instant2D / Instant3D inline measurements (this PR)
+
+### Goal
+
+When highlighting or selecting 2D drawing entities and 3D bodies/features in
+`packages/cad-core`, show SolidWorks Instant2D/Instant3D-style live measurement
+callouts on the viewport. Selected measurements are editable inline (document
+units, optional `mm`/`cm`/`m` suffix). Enter commits one undo step through the
+existing document/history path so dependent 3D features rebuild; Escape cancels.
+Invalid / non-positive values are rejected. Inspector fields and 2D drag handles
+keep working. Review-only PR; do not merge or publish. Do not touch `crates/` or
+`packages/cad-mcp`.
+
+### Done so far
+
+- **2D (`CadCanvas` + `inlineMeasurements.ts`)** — Hover and selection of line,
+  rect, circle, ellipse, pill, arc, polyline segments, and dimensions show
+  on-canvas callouts (length, width/height, radius/diameter, sweep). Multi-select
+  collapses to a combined bounding box. Click a selected pill to type a value.
+  Hover is a subtle accent stroke; selection stays the existing blue + handles.
+- **3D (`Viewport3D` + `featureMeasurements.ts`)** — Hover/select of a body or
+  feature shows projected callouts: extrude depth, revolve angle, fillet radius,
+  chamfer distance, hole diameter/depth, pattern spacing, and body L×W×H.
+  Parameter-bound fields are read-only. Clicking an editable pill patches the
+  feature (undo + rebuild). Multi-body selection shows the union bbox only.
+- **Shared overlay** — `MeasurementCallouts` HTML pills (theme tokens; 3D
+  viewport uses a dark treatment). Parse/apply reuse `parseFieldInput` /
+  `applyEntityField`.
+- Tests: `inlineMeasurements.test.ts`, `featureMeasurements.test.ts`,
+  `MeasurementCallouts.test.tsx` (click-to-edit survives the opening
+  mousedown; Enter commits; non-positive values are rejected and leave
+  the input open).
+- Callouts sit outside the geometry (outward from the entity centre;
+  radius beyond the rim) so they do not cover drag handles.
+- Focus no longer infinite-loops: `setCanvasSize` is identity-stable,
+  and the Focus effect keys only on `viewFocusNonce`.
+- Host-neutral: no MCP keys, no product branding.
+
+### Files that matter
+
+- `packages/cad-core/src/domain/inlineMeasurements.ts`
+- `packages/cad-core/src/domain/inlineMeasurements.test.ts`
+- `packages/cad-core/src/domain/featureMeasurements.ts`
+- `packages/cad-core/src/domain/featureMeasurements.test.ts`
+- `packages/cad-core/src/ui/MeasurementCallouts.tsx`
+- `packages/cad-core/src/ui/MeasurementCallouts.test.tsx`
+- `packages/cad-core/src/viewport/CadCanvas.tsx`
+- `packages/cad-core/src/viewports/Viewport3D.tsx`
+- `packages/cad-core/src/viewports/solidAppearance.ts` (hover glow)
+- `packages/cad-core/src/index.css`
+
+### Next 2 steps
+
+1. Click through 2D: hover a line/rect/circle, select, click a pill, type a
+   length with `cm` suffix, Enter, Undo. Confirm inspector and handles still
+   match. Multi-select two entities and confirm a single bbox pair.
+2. In 3D: extrude a profile, hover the body (bbox + depth), select, edit depth
+   inline, confirm rebuild. Fillet/hole if present. Confirm hover glow does not
+   fight the selection color.
+
+### Open questions
+
+- Typing a line length still keeps the start point (same as inspector). Midpoint
+  scaling was left as the previous open question.
+- Should 3D face/edge picks show edge length when OCCT polylines are available,
+  or stay at body/feature params + cylindrical-face radius (current)?
+- Polyline with more than 8 segments shows total length + bbox instead of every
+  segment, to avoid clutter.
+
+---
 
 ## Bob-inspired cad-mcp upgrades (previous)
 

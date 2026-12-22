@@ -744,6 +744,87 @@ button[data-has-sub="true"] {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
+.dim-callouts {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dim-callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #0b5fff) 45%, var(--line, #d5d8d4));
+  background: color-mix(in srgb, var(--panel, #f0f1ef) 92%, var(--accent, #0b5fff));
+  color: var(--accent, #0b5fff);
+  font: 11px/1.4 var(--font-mono, ui-monospace, Menlo, monospace);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dim-callout--hover {
+  opacity: 0.82;
+}
+
+.dim-callout--selected {
+  pointer-events: auto;
+  cursor: text;
+  opacity: 1;
+  font-weight: 600;
+  border-color: var(--accent, #0b5fff);
+  background: var(--panel, #f0f1ef);
+  color: var(--accent, #0b5fff);
+}
+
+.dim-callout--editing {
+  padding: 0;
+  background: var(--panel, #f0f1ef);
+}
+
+.dim-callout-input {
+  width: 4.6rem;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+.dark .dim-callout {
+  background: color-mix(in srgb, var(--panel, #2a2926) 90%, var(--accent, #4a9eff));
+  color: var(--accent, #8eb6ff);
+}
+
+.dark .dim-callout--selected,
+.dark .dim-callout--editing {
+  background: var(--panel, #2a2926);
+}
+
+.viewport-3d .dim-callouts {
+  z-index: 3;
+}
+
+.viewport-3d .dim-callout {
+  background: #2c2b28;
+  color: #8eb6ff;
+  border-color: #4a7fd4;
+}
+
+.viewport-3d .dim-callout--selected,
+.viewport-3d .dim-callout--editing {
+  background: #1f1e1c;
+  border-color: #4a9eff;
+  color: #c5dcff;
+}
+
 .panel {
   background: var(--panel);
   border-right: 1px solid var(--line);
