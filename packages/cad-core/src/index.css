@@ -74,8 +74,8 @@ body {
   align-items: stretch;
   align-content: flex-start;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 6px 14px;
+  gap: 2px 4px;
+  padding: 4px 8px;
   /* Pill — wraps to as many rows as needed (no max-height clip). */
   border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -92,16 +92,30 @@ body {
     0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
+.toolbar-sep {
+  margin: 0 2px;
+  align-self: center;
+}
+
 .tool-group-wrap {
   display: inline-flex;
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
 }
 
 .tool-group {
   display: flex;
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
+}
+
+.tool-group-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: inherit;
+  white-space: nowrap;
+  user-select: none;
 }
 
 .tool-group--collapsed {
@@ -125,15 +139,15 @@ body {
 
 .tool-group-collapse-trigger {
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 3rem;
-  max-width: 4.6rem;
-  min-height: 2.85rem;
+  gap: 4px;
+  min-width: 0;
+  max-width: none;
+  min-height: 2rem;
   margin: 0;
-  padding: 4px 3px 3px;
+  padding: 0 8px 0 8px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
@@ -149,8 +163,19 @@ body {
   border-color: #4a4740;
 }
 
-.tool-group--has-active .tool-group-collapse-trigger {
+.tool-group--pinned .tool-group-collapse-trigger {
   color: #f3f1ec;
+  background: #2e2c28;
+  border-color: #6a6560;
+}
+
+.tool-group--pinned .tool-group-collapse-trigger[aria-pressed="true"] {
+  border-color: #c45c26;
+}
+
+.tool-group-pin-icon {
+  flex-shrink: 0;
+  opacity: 0.9;
 }
 
 .tool-btn {
@@ -158,11 +183,11 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 3rem;
-  max-width: 4.6rem;
-  min-height: 2.85rem;
-  padding: 4px 3px 3px;
+  gap: 1px;
+  min-width: 2.5rem;
+  max-width: 4rem;
+  min-height: 2.5rem;
+  padding: 3px 2px 2px;
 }
 
 .tool-btn--icon {
@@ -223,7 +248,6 @@ body {
 }
 
 .toolbar[data-tool-display="icons"] .tool-btn,
-.toolbar[data-tool-display="icons"] .tool-group-collapse-trigger,
 .tool-flyout[data-tool-display="icons"] .tool-btn {
   min-width: 2rem;
   max-width: 2.25rem;
@@ -232,7 +256,6 @@ body {
 }
 
 .toolbar[data-tool-display="text"] .tool-btn,
-.toolbar[data-tool-display="text"] .tool-group-collapse-trigger,
 .tool-flyout[data-tool-display="text"] .tool-btn {
   min-width: 2.5rem;
   max-width: 5.5rem;
@@ -241,7 +264,6 @@ body {
 }
 
 .toolbar[data-tool-display="text"] .tool-btn-label,
-.toolbar[data-tool-display="text"] .tool-group-collapse-trigger .tool-btn-label,
 .tool-flyout[data-tool-display="text"] .tool-btn-label {
   font-size: 10px;
 }
@@ -250,7 +272,7 @@ body {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .toolbar-display {

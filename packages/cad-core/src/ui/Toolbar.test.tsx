@@ -51,6 +51,8 @@ describe("Toolbar Help button", () => {
   });
 });
 
+const PINNED_GROUPS_KEY = "cad.pinnedToolGroups";
+
 describe("Toolbar tool groups", () => {
   beforeEach(() => {
     const doc = createDefaultDocument("toolbar");
@@ -62,11 +64,13 @@ describe("Toolbar tool groups", () => {
       mode: "2d",
     });
     localStorage.removeItem(TOOL_BUTTON_DISPLAY_KEY);
+    localStorage.removeItem(PINNED_GROUPS_KEY);
     writeToolButtonDisplay("icons-and-text");
   });
 
   afterEach(() => {
     localStorage.removeItem(TOOL_BUTTON_DISPLAY_KEY);
+    localStorage.removeItem(PINNED_GROUPS_KEY);
     writeToolButtonDisplay("icons-and-text");
     cleanup();
   });
@@ -88,33 +92,40 @@ describe("Toolbar tool groups", () => {
     expect(screen.queryByRole("button", { name: /^Select/ })).toBeNull();
   });
 
-  it("expands a tool group on click and collapses on a second click", () => {
+  it("pins a tool group on headline click and unpins on a second click", () => {
     renderToolbar();
     const trigger = screen.getByRole("button", { name: "Navigate" });
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Select/ })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(PINNED_GROUPS_KEY) ?? "[]")).toContain(
+      "navigate",
+    );
 
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-pressed")).toBe("false");
     expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
+    expect(JSON.parse(localStorage.getItem(PINNED_GROUPS_KEY) ?? "[]")).not.toContain(
+      "navigate",
+    );
   });
 
-  it("closes an open group on outside pointerdown and Escape", () => {
+  it("keeps a pinned group open on outside pointerdown and Escape", () => {
     renderToolbar();
     const trigger = screen.getByRole("button", { name: "Navigate" });
     fireEvent.click(trigger);
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
 
     fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-
-    fireEvent.click(trigger);
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
+    expect(trigger.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("renders localized tool names under icons in the group and subtool flyout", () => {
@@ -124,9 +135,11 @@ describe("Toolbar tool groups", () => {
     const pan = screen.getByRole("button", { name: "Pan" });
     expect(labelText(select)).toBe("Select");
     expect(labelText(pan)).toBe("Pan");
-    expect(labelText(screen.getByRole("button", { name: "Navigate" }))).toBe(
-      "Navigate",
-    );
+    expect(
+      screen.getByRole("button", { name: "Navigate" }).querySelector(
+        ".tool-group-label",
+      )?.textContent,
+    ).toBe("Navigate");
 
     fireEvent.mouseEnter(select);
     expect(screen.queryByRole("menu")).toBeNull();
@@ -157,7 +170,7 @@ describe("Toolbar tool groups", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Lasso" }));
     expect(screen.queryByRole("menu")).toBeNull();
     expect(useCadStore.getState().activeSubTool).toBe("select-lasso");
-    expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
   });
 
   it("closes a subtool flyout with Escape before collapsing the group", () => {
@@ -171,7 +184,7 @@ describe("Toolbar tool groups", () => {
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
   });
 
   it("switches tool buttons between icons only, text and icons, and text only", () => {
@@ -198,6 +211,11 @@ describe("Toolbar tool groups", () => {
         ".tool-btn-label",
       ),
     ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Navigate" }).querySelector(
+        ".tool-group-label",
+      )?.textContent,
+    ).toBe("Navigate");
 
     fireEvent.click(select());
     expect(
@@ -219,7 +237,9 @@ describe("Toolbar tool groups", () => {
     expect(labelText(select())).toBe("Select");
     expect(select().querySelector(".tool-btn-glyph")).toBeNull();
     expect(
-      labelText(screen.getByRole("button", { name: "Navigate" })),
+      screen.getByRole("button", { name: "Navigate" }).querySelector(
+        ".tool-group-label",
+      )?.textContent,
     ).toBe("Navigate");
     expect(
       screen.getByRole("button", { name: "Navigate" }).querySelector(
@@ -231,6 +251,15 @@ describe("Toolbar tool groups", () => {
     const pointer = screen.getByRole("menuitem", { name: "Pointer" });
     expect(labelText(pointer)).toBe("Pointer");
     expect(pointer.querySelector(".tool-btn-glyph")).toBeNull();
+  });
+
+  it("restores pinned groups from localStorage", () => {
+    localStorage.setItem(PINNED_GROUPS_KEY, JSON.stringify(["navigate"]));
+    renderToolbar();
+    const trigger = screen.getByRole("button", { name: "Navigate" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
   });
 
   it("restores the persisted tool-button display mode", () => {
