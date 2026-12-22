@@ -1087,11 +1087,17 @@ export async function occtMirrorShape(
   }
 }
 
-/** Hollow a solid; optional face openings by getSubShapes("face") index. */
+/** Hollow a solid; optional open faces by FaceRef key and/or index. */
 export async function occtShellSolid(
   shape: ShapeHandle,
   thicknessMm: number,
-  faceIndices?: number[],
+  faceIndicesOrOpts?:
+    | number[]
+    | {
+        faceIndices?: number[];
+        openFaceKeys?: string[];
+        direction?: "inward" | "outward";
+      },
 ): Promise<{ mesh: MeshBuffers; shape: ShapeHandle; faceCount: number } | null> {
   const worker = await tryGetOcctWorker();
   if (!worker || Math.abs(thicknessMm) < 1e-9) return null;
@@ -1101,7 +1107,7 @@ export async function occtShellSolid(
       worker.kernel,
       shape,
       thicknessMm,
-      faceIndices,
+      faceIndicesOrOpts,
     );
     const mesh = await tessellateShape(worker, shelled);
     return {

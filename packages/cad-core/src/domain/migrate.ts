@@ -1,4 +1,5 @@
 import { applyDocumentNormalizers } from "../core/extensions/registry";
+import { normalizeDocumentShellFeatures } from "./features";
 import { normalizeTitleBlock } from "./titleBlock";
 import type { CadDocument } from "./types";
 import { DEFAULT_SHEET } from "./types";
@@ -38,7 +39,7 @@ export function migrateDocument(doc: CadDocument): CadDocument {
     },
     materials: doc.materials,
   };
-  return applyDocumentNormalizers(migrated);
+  return applyDocumentNormalizers(normalizeDocumentShellFeatures(migrated));
 }
 
 function hasV2Fields(doc: CadDocument): boolean {

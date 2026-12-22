@@ -242,6 +242,7 @@ export function CommandLine() {
         addPatternOnActive: state.addPatternOnActive,
         addFilletOnActive: state.addFilletOnActive,
         addChamferOnActive: state.addChamferOnActive,
+        addShellOnActive: state.addShellOnActive,
         addMirrorOnActive: state.addMirrorOnActive,
         addPipeFromSelection: state.addPipeFromSelection,
         setStatusMessage: state.setStatusMessage,

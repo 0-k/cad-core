@@ -58,13 +58,16 @@ import type {
   PatternFeature,
   PipeFeature,
   RevolveFeature,
+  ShellDirection,
   ShellFeature,
   SurfaceFeature,
   SweepFeature,
   ThickenFeature,
+  ToolId,
 } from "../domain/types";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
+import { toolDef } from "../tools/catalog";
 import type { FeatureRebuildStatus } from "../viewports/rebuildFeatures";
 import { useFeaturePanelTabs } from "../core";
 
@@ -423,7 +426,7 @@ export function FeaturePanel() {
           variant="secondary"
           size="sm"
           disabled={!activeIsSolid}
-          title="Shell active solid (2 mm)"
+          title="Shell active solid (2 mm inward). Click faces in 3D to open."
           onClick={() => addShellOnActive(2)}
         >
           <Plus size={12} /> Shell
@@ -594,6 +597,28 @@ function featuresHaveSuppression(
   return Object.values(doc.features ?? {}).some((f) => f.suppressed);
 }
 
+function featureToolId(f: CadFeature): ToolId | null {
+  if (f.kind === "mirror") return "featureMirror";
+  if (f.kind === "boolean") return f.op;
+  if (f.kind === "sketch") return null;
+  const id = f.kind as ToolId;
+  return toolDef(id) ? id : null;
+}
+
+function FeatureKindIcon({ feature }: { feature: CadFeature }) {
+  const id = featureToolId(feature);
+  const def = id ? toolDef(id) : undefined;
+  if (!def) return null;
+  const Icon = def.icon;
+  return (
+    <Icon
+      size={12}
+      className="feat-kind-icon"
+      aria-hidden
+    />
+  );
+}
+
 function FeatureStatusBadge({
   status,
 }: {
@@ -677,6 +702,7 @@ function FeatureTreeRows({
         <span className="name">
           {depth > 0 && <span className="feat-tree-branch" aria-hidden />}
           <FeatureStatusBadge status={st} />
+          <FeatureKindIcon feature={f} />
           <span className={f.suppressed ? "feat-suppressed" : undefined}>
             {featureLabel(f)}
             {depHint && <span className="feat-dep-hint"> · {depHint}</span>}
@@ -1553,19 +1579,24 @@ function ShellParams({
   feature: ShellFeature;
   onChange: (f: CadFeature) => void;
 }) {
+  const selectedFace = useCadStore((s) => s.selectedFace);
+  const openKeys = feature.openFaceKeys ?? [];
+  const openIndices = feature.faceIndices ?? [];
+
   return (
     <>
       <label className="field">
         <span>Thickness (mm)</span>
         <input
           type="number"
+          min={0.01}
           step={0.1}
           value={feature.thicknessMm}
           disabled={!!feature.thicknessParamId}
           onChange={(e) =>
             onChange({
               ...feature,
-              thicknessMm: Number(e.target.value) || 0.1,
+              thicknessMm: Math.abs(Number(e.target.value) || 0.1),
             })
           }
         />
@@ -1578,6 +1609,85 @@ function ShellParams({
         }
       />
       <label className="field">
+        <span>Direction</span>
+        <select
+          value={feature.direction === "outward" ? "outward" : "inward"}
+          onChange={(e) =>
+            onChange({
+              ...feature,
+              direction: e.target.value as ShellDirection,
+            })
+          }
+        >
+          <option value="inward">Inward</option>
+          <option value="outward">Outward</option>
+        </select>
+      </label>
+      <div className="field">
+        <span>Open faces</span>
+        <div className="edge-chips">
+          {openKeys.length === 0 && openIndices.length === 0 && (
+            <span className="muted">None (closed cavity)</span>
+          )}
+          {openKeys.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="edge-chip on"
+              title={`Remove opening ${key}`}
+              onClick={() =>
+                useCadStore.getState().toggleShellOpenFace(feature.id, key)
+              }
+            >
+              {key}
+            </button>
+          ))}
+          {openKeys.length === 0 &&
+            openIndices.map((i) => (
+              <span key={i} className="edge-chip on" title={`Face index ${i}`}>
+                #{i}
+              </span>
+            ))}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={!selectedFace}
+            title="Add the currently picked 3D face as an opening"
+            onClick={() => {
+              const face = useCadStore.getState().selectedFace;
+              if (!face) return;
+              useCadStore
+                .getState()
+                .toggleShellOpenFace(feature.id, face.faceKey, face.faceIndex);
+            }}
+          >
+            Add picked face
+          </Button>
+          {(openKeys.length > 0 || openIndices.length > 0) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                onChange({
+                  ...feature,
+                  openFaceKeys: undefined,
+                  faceIndices: undefined,
+                })
+              }
+            >
+              Clear openings
+            </Button>
+          )}
+        </div>
+      </div>
+      <p className="muted edge-pick-hint">
+        Tip: in 3D, click a face on the source solid to open or close it.
+      </p>
+      <label className="field">
         <span>Suppress</span>
         <input
           type="checkbox"
@@ -1587,6 +1697,35 @@ function ShellParams({
           }
         />
       </label>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          title="Finish editing this shell"
+          onClick={() => {
+            const store = useCadStore.getState();
+            store.setTool("select");
+            store.setSelectionFilter("body");
+          }}
+        >
+          Apply
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          title="Undo the last change and exit"
+          onClick={() => {
+            const store = useCadStore.getState();
+            store.undo();
+            store.setTool("select");
+            store.setSelectionFilter("body");
+          }}
+        >
+          Cancel
+        </Button>
+      </div>
     </>
   );
 }

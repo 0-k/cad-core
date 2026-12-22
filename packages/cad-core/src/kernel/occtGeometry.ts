@@ -3,6 +3,10 @@
  * Kept free of occt-wasm value imports so the app can still lazy-load WASM.
  */
 
+import { shellOffsetMm } from "../domain/features";
+
+export { shellOffsetMm };
+
 /** OCCT thick-solid / offset precision (legacy value used across M4 ops). */
 export const SHELL_TOL_MM = 1e-3;
 
@@ -49,38 +53,108 @@ export type ShellKernel<H> = {
   ): H | Promise<H>;
   cut(a: H, b: H): H | Promise<H>;
   isCompound?(shape: H): boolean | Promise<boolean>;
+  subShapeHashes?(
+    shape: H,
+    type: "face",
+    bound: number,
+  ): number[] | Promise<number[]>;
 };
 
+export const FACE_HASH_BOUND = 0x7fffffff;
+
+export type ShellSolidOpts = {
+  faceIndices?: number[];
+  openFaceKeys?: string[];
+  direction?: "inward" | "outward";
+};
+
+function parseShellOpts(
+  faceIndicesOrOpts?: number[] | ShellSolidOpts,
+): ShellSolidOpts {
+  if (!faceIndicesOrOpts) return {};
+  if (Array.isArray(faceIndicesOrOpts)) {
+    return { faceIndices: faceIndicesOrOpts };
+  }
+  return faceIndicesOrOpts;
+}
+
+async function resolveOpenFaces<H>(
+  kernel: ShellKernel<H>,
+  shape: H,
+  opts: ShellSolidOpts,
+): Promise<H[]> {
+  const faces = await kernel.getSubShapes(shape, "face");
+  const remove: H[] = [];
+  const seen = new Set<number>();
+  if (opts.openFaceKeys && opts.openFaceKeys.length > 0) {
+    let hashes: number[] = [];
+    if (kernel.subShapeHashes) {
+      try {
+        hashes = await kernel.subShapeHashes(shape, "face", FACE_HASH_BOUND);
+      } catch {
+        hashes = [];
+      }
+    }
+    for (const key of opts.openFaceKeys) {
+      const want = Number(key) >>> 0;
+      const idx = hashes.findIndex((h) => (h >>> 0) === want);
+      if (idx >= 0 && idx < faces.length && !seen.has(idx)) {
+        seen.add(idx);
+        remove.push(faces[idx]!);
+      }
+    }
+  }
+  if (opts.faceIndices && opts.faceIndices.length > 0) {
+    for (const i of opts.faceIndices) {
+      if (i >= 0 && i < faces.length && !seen.has(i)) {
+        seen.add(i);
+        remove.push(faces[i]!);
+      }
+    }
+  }
+  return remove;
+}
+
 /**
- * Hollow a solid.
- * Open faces: OCCT `shell` (offset remaining walls, remove listed faces).
- * Closed (no openings): offset inward + cut, so the result is the hollow
- * wall solid — not the inner core that `shell([], thickness)` returns.
+ * Hollow a solid (OCCT `BRepOffsetAPI_MakeThickSolid` / `MakeThickSolidByJoin`).
+ *
+ * Open faces: `kernel.shell` with signed offset (negative inward, positive outward).
+ * Closed (no openings): offset + cut so the result is the wall solid — not the
+ * inner core that `shell([], thickness)` returns.
  */
 export async function shellSolid<H>(
   kernel: ShellKernel<H>,
   shape: H,
   thicknessMm: number,
-  faceIndices?: number[],
+  faceIndicesOrOpts?: number[] | ShellSolidOpts,
 ): Promise<H> {
-  const faces = await kernel.getSubShapes(shape, "face");
-  const remove =
-    faceIndices && faceIndices.length > 0
-      ? faceIndices
-          .filter((i) => i >= 0 && i < faces.length)
-          .map((i) => faces[i]!)
-      : [];
+  const opts = parseShellOpts(faceIndicesOrOpts);
+  const direction = opts.direction === "outward" ? "outward" : "inward";
+  const mag = Math.abs(thicknessMm);
+  const remove = await resolveOpenFaces(kernel, shape, opts);
   if (remove.length === 0) {
+    if (direction === "outward") {
+      const outer = await kernel.offset(
+        shape,
+        mag,
+        SHELL_TOL_MM,
+        JOIN_INTERSECTION,
+      );
+      const hollow = await kernel.cut(outer, shape);
+      return unwrapSingleSolid(kernel, hollow);
+    }
     const inner = await kernel.offset(
       shape,
-      -Math.abs(thicknessMm),
+      -mag,
       SHELL_TOL_MM,
       JOIN_INTERSECTION,
     );
     const hollow = await kernel.cut(shape, inner);
     return unwrapSingleSolid(kernel, hollow);
   }
-  return kernel.shell(shape, remove, thicknessMm, SHELL_TOL_MM);
+  // occt-wasm `shell` (MakeThickSolidByJoin): positive thickness hollows
+  // inward (bbox unchanged); negative grows outward. Opposite of `offset()`.
+  return kernel.shell(shape, remove, -shellOffsetMm(mag, direction), SHELL_TOL_MM);
 }
 
 async function unwrapSingleSolid<H>(

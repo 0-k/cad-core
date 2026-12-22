@@ -411,6 +411,12 @@ export interface CadCoreState {
     edgeIndex: number,
     edgeCount: number,
   ) => void;
+  /** Toggle an open face on an active shell (viewport pick / chips). */
+  toggleShellOpenFace: (
+    shellId: string,
+    faceKey: string,
+    faceIndex?: number,
+  ) => void;
   addBooleanOnSolids: (op: "fuse" | "cut" | "common") => void;
   upsertParameter: (param: CadParameter) => void;
   addParameter: (name?: string, value?: number) => string;
@@ -642,6 +648,13 @@ export const useCadStore = create<CadCoreState>((set, get) => {
               selectionFilter: "face" as const,
               statusMessage:
                 "Face offset: pick a face, then drag or type distance (mm)",
+            }
+          : {}),
+        ...(tool === "shell"
+          ? {
+              selectionFilter: "face" as const,
+              statusMessage:
+                "Shell: enter wall thickness (mm). Then click faces to open.",
             }
           : {}),
         ...(tool === "edgeMove"
@@ -1345,6 +1358,30 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       );
     },
 
+    toggleShellOpenFace: (shellId, faceKey, faceIndex) => {
+      const { doc, commit } = get();
+      const feature = doc.features?.[shellId];
+      if (!feature || feature.kind !== "shell" || !faceKey) return;
+      const current = feature.openFaceKeys ? [...feature.openFaceKeys] : [];
+      const has = current.includes(faceKey);
+      const openFaceKeys = has
+        ? current.filter((k) => k !== faceKey)
+        : [...current, faceKey];
+      let faceIndices = feature.faceIndices ? [...feature.faceIndices] : [];
+      if (faceIndex != null && Number.isFinite(faceIndex) && faceIndex >= 0) {
+        const i = Math.floor(faceIndex);
+        if (has) faceIndices = faceIndices.filter((x) => x !== i);
+        else if (!faceIndices.includes(i)) faceIndices = [...faceIndices, i];
+      }
+      commit(
+        updateFeature(doc, {
+          ...feature,
+          openFaceKeys: openFaceKeys.length > 0 ? openFaceKeys : undefined,
+          faceIndices: faceIndices.length > 0 ? faceIndices : undefined,
+        }),
+      );
+    },
+
     addFilletOnActive: (radiusMm) => {
       const { doc, activeFeatureId, commit } = get();
       const srcId =
@@ -1504,7 +1541,8 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       set({
         activeFeatureId: shell.id,
         mode: "3d",
-        statusMessage: `Feature: Shell ${thicknessMm} mm`,
+        selectionFilter: "face",
+        statusMessage: `Feature: Shell ${thicknessMm} mm — click faces to open`,
       });
     },
 

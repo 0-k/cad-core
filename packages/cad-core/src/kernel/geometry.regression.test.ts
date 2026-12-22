@@ -39,6 +39,38 @@ describe("geometry regressions (occt-wasm)", () => {
     expect(cm3).not.toBeCloseTo(32.26, 2);
   });
 
+  it("closed outward 2 mm shell of 60×40×20 = 19.58 cm³", async () => {
+    const box = kernel.makeBox(60, 40, 20);
+    const grown = await shellSolid(kernel, box, 2, { direction: "outward" });
+    expect(volumeCm3(kernel.getVolume(grown))).toBeCloseTo(19.584, 2);
+    const bb = kernel.getBoundingBox(grown);
+    expect(bb.xmax - bb.xmin).toBeCloseTo(64, 3);
+    expect(bb.xmin).toBeCloseTo(-2, 3);
+  });
+
+  it("open-top inward 2 mm shell uses face keys", async () => {
+    const box = kernel.makeBox(60, 40, 20);
+    const faces = kernel.getSubShapes(box, "face");
+    const hashes = kernel.subShapeHashes(box, "face", 0x7fffffff);
+    let topIndex = -1;
+    for (let i = 0; i < faces.length; i++) {
+      const data = kernel.surfaceData(faces[i]!);
+      if (data.kind !== "plane") continue;
+      if (Math.abs(data.normal.z - 1) > 1e-6) continue;
+      if (Math.abs(data.location.z - 20) < 1e-3) {
+        topIndex = i;
+        break;
+      }
+    }
+    expect(topIndex).toBeGreaterThanOrEqual(0);
+    const cup = await shellSolid(kernel, box, 2, {
+      direction: "inward",
+      openFaceKeys: [String(hashes[topIndex]! >>> 0)],
+    });
+    // Open-top walls: 48 − 56×36×18/1000 = 11.712 cm³
+    expect(volumeCm3(kernel.getVolume(cup))).toBeCloseTo(11.712, 1);
+  });
+
   it("two-body STEP export contains 2 named solids", () => {
     const a = kernel.makeBox(10, 10, 10);
     const b = kernel.translate(kernel.makeBox(8, 8, 8), 20, 0, 0);
