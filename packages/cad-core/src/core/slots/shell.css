@@ -6,8 +6,10 @@
   z-index: 40;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: var(--brand-bar-height, 37px);
-  padding: 0 12px;
+  padding: 0 8px 0 12px;
   border-bottom: 1px solid var(--line, #d5d8d4);
   background: var(--panel, #f0f1ef);
   color: var(--ink, #171918);
@@ -16,6 +18,24 @@
 
 .core-header__title {
   letter-spacing: 0.02em;
+  min-width: 0;
+}
+
+.core-header__actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.core-header__help {
+  height: 28px;
+  width: 28px;
+  color: var(--muted, #626663);
+}
+
+.core-header__help:hover {
+  color: var(--ink, #171918);
+  background: var(--panel-active, #e4e6e3);
 }
 
 .core-launch {

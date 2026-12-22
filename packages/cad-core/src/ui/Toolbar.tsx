@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
+  CircleHelp,
   Command,
   Pin,
   Printer,
@@ -75,6 +76,7 @@ export function Toolbar() {
   const beginSketch = useCadStore((s) => s.beginSketch);
   const simulation = useCadStore((s) => s.simulation);
   const msg = useMessages();
+  const setHelpOpen = useCadStore((s) => s.setHelpOpen);
 
   const onSave = () => downloadJson(doc);
   const onShare = async () => {
@@ -235,6 +237,11 @@ export function Toolbar() {
           label={msg.ui.commandPalette}
           onClick={() => setPaletteOpen(true)}
           icon={<Command size={16} />}
+        />
+        <IconOnly
+          label={msg.ui.help}
+          onClick={() => setHelpOpen(true)}
+          icon={<CircleHelp size={16} />}
         />
         <ToolbarSlot placement="actions" />
       </div>

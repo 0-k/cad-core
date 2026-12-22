@@ -15,6 +15,7 @@ import { FeaturePanel } from "./ui/FeaturePanel";
 import { Inspector } from "./ui/Inspector";
 import { StatusBar } from "./ui/StatusBar";
 import { Toolbar } from "./ui/Toolbar";
+import { HelpOverlayHost } from "./ui/help/HelpOverlay";
 import { Viewport3D } from "./viewports/Viewport3D";
 import { useMessages } from "./i18n";
 import { useCadStore } from "./store/cadStore";
@@ -122,6 +123,7 @@ export default function App() {
         <CommandLine />
         <StatusBar />
         <CommandPalette />
+        <HelpOverlayHost />
         <ShellExtrasSlot />
         </div>
       </ChromeShellProvider>

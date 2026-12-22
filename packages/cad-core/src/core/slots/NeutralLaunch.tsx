@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
+import { HelpOverlayHost } from "../../ui/help/HelpOverlay";
 import { getCoreConfig } from "../config";
 import { NeutralHeader } from "./NeutralHeader";
 import "./shell.css";
@@ -31,6 +32,7 @@ export function NeutralLaunch({ onEnterApp }: { onEnterApp: () => void }) {
   return (
     <>
       <NeutralHeader />
+      <HelpOverlayHost />
       <div className="core-launch">
         <div className="core-launch__card">
           <h1 className="core-launch__title">{appTitle}</h1>
