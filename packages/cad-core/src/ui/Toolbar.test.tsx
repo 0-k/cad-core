@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useCadStore } from "../store/cadStore";
 import { TooltipProvider } from "../components/ui/tooltip";
+import { HelpOverlayHost } from "./help/HelpOverlay";
 import { Toolbar } from "./Toolbar";
 
 vi.mock("../io/pdf", () => ({
@@ -11,6 +13,7 @@ vi.mock("../io/pdf", () => ({
 
 describe("Toolbar Help button", () => {
   afterEach(() => {
+    useCadStore.setState({ helpOpen: false });
     cleanup();
   });
 
@@ -18,6 +21,7 @@ describe("Toolbar Help button", () => {
     render(
       <TooltipProvider delayDuration={0}>
         <Toolbar />
+        <HelpOverlayHost />
       </TooltipProvider>,
     );
     expect(screen.queryByRole("dialog")).toBeNull();

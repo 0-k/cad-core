@@ -201,6 +201,7 @@ export interface CadCoreState {
     mesh: import("../viewports/meshFromDocument").MeshBuffers;
   }>;
   paletteOpen: boolean;
+  helpOpen: boolean;
   cloudOpen: boolean;
   cloudProjectId: string | null;
   statusMessage: string | null;
@@ -263,6 +264,7 @@ export interface CadCoreState {
   ) => void;
   setDraft: (draft: CadCoreState["draft"]) => void;
   setPaletteOpen: (open: boolean) => void;
+  setHelpOpen: (open: boolean) => void;
   setCloudOpen: (open: boolean) => void;
   setCloudProjectId: (id: string | null) => void;
   setStatusMessage: (status: string | null) => void;
@@ -553,6 +555,7 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     bodyMassById: {},
     pendingSketchOnFace: false,
     paletteOpen: false,
+    helpOpen: false,
     cloudOpen: false,
     cloudProjectId: null,
     statusMessage: null,
@@ -834,6 +837,7 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     },
     setDraft: (draft) => set({ draft }),
     setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
+    setHelpOpen: (helpOpen) => set({ helpOpen }),
     setCloudOpen: (cloudOpen) => set({ cloudOpen }),
     setCloudProjectId: (cloudProjectId) => set({ cloudProjectId }),
     setStatusMessage: (statusMessage) => set({ statusMessage }),

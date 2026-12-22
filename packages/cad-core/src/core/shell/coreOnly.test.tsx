@@ -31,9 +31,10 @@ describe("core-only shell (no product register)", () => {
 
   it("renders a generic header with configurable title and no logo", () => {
     const { container } = render(<HeaderSlot />);
-    expect(screen.getByRole("banner").textContent).toMatch(/^\s*CAD\s*$/);
+    expect(screen.getByRole("banner").textContent).toMatch(/CAD/);
+    expect(screen.getByRole("button", { name: "Help" })).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelector("svg.brand-logo")).toBeNull();
     assertNoBrand(container);
   });
 
@@ -64,13 +65,14 @@ describe("core-only shell (no product register)", () => {
         }}
       />,
     );
-    expect(screen.getByRole("banner").textContent).toMatch(/^\s*CAD\s*$/);
+    expect(screen.getByRole("banner").textContent).toMatch(/CAD/);
     expect(screen.getByRole("heading", { name: "CAD" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "New project" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open project" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Help" })).toBeTruthy();
     expect(screen.queryByTestId("app")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelector("svg.brand-logo")).toBeNull();
     expect(container.querySelector(".core-launch__error")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
     assertNoBrand(container);

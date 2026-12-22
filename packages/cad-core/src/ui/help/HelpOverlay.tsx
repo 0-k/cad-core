@@ -12,6 +12,7 @@ import {
   writeSharedLocale,
 } from "../../i18n";
 import { cn } from "../../lib/utils";
+import { useCadStore } from "../../store/cadStore";
 import {
   filterHelpEntries,
   HELP_REF_ENTRIES,
@@ -230,4 +231,11 @@ export function HelpOverlay({
     </div>,
     document.body,
   );
+}
+
+/** Single Help overlay bound to the cad store (header and toolbar share it). */
+export function HelpOverlayHost() {
+  const open = useCadStore((s) => s.helpOpen);
+  const setHelpOpen = useCadStore((s) => s.setHelpOpen);
+  return <HelpOverlay open={open} onClose={() => setHelpOpen(false)} />;
 }

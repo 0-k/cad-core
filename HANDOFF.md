@@ -5,16 +5,19 @@
 ### Goal
 
 Add an in-app Help / Feature Tree & Icons Reference to `cad-core`, opened
-from a `?` (Help) toolbar button, with language switching. Show how the
-feature tree is organized, list tree actions with their real icons, and
-render every cad-core tool from the live icon components (no duplicated
-SVG). Keep cad-core host-neutral. Review-only PR; do not merge or publish.
+from a `?` (Help) button in the toolbar **and** the top header bar, with
+language switching. Show how the feature tree is organized, list tree
+actions with their real icons, and render every cad-core tool from the
+live icon components (no duplicated SVG). Keep cad-core host-neutral.
+Review-only PR; do not merge or publish.
 
 ### Done so far
 
-- Toolbar `?` button (CircleHelp) in the actions group opens a full-height
-  Help drawer. Close via the header button, backdrop click, or Escape
-  (capture-phase, so it does not also cancel the current tool).
+- Toolbar `?` button (CircleHelp) in the actions group, and the same
+  control on the right of the top header bar, open one shared Help
+  drawer (`helpOpen` in the cad store). Close via the header button,
+  backdrop click, or Escape (capture-phase, so it does not also cancel
+  the current tool).
 - Feature tree overview: document & parameters, layers & sketch planes,
   feature history, bodies — plus reorder / delete / rollback / suppress
   with the same Lucide icons the Features panel uses.
@@ -28,18 +31,20 @@ SVG). Keep cad-core host-neutral. Review-only PR; do not merge or publish.
   fi / fr. Missing 3D tool i18n rows (measure, chamfer, loft, …) were added
   so every catalog tool has a localized name and description.
 - Tests: catalog identity + filter, locale key completeness, overlay
-  open/filter/language, toolbar Help button.
+  open/filter/language, toolbar Help button, header Help button.
 
 ### Files that matter
 
 - `packages/cad-core/src/ui/help/helpCatalog.ts` — reference data, groups, filter
-- `packages/cad-core/src/ui/help/HelpOverlay.tsx` — drawer UI
-- `packages/cad-core/src/ui/Toolbar.tsx` — Help button
+- `packages/cad-core/src/ui/help/HelpOverlay.tsx` — drawer UI + store host
+- `packages/cad-core/src/ui/Toolbar.tsx` — toolbar Help button
+- `packages/cad-core/src/core/slots/NeutralHeader.tsx` — header Help button
+- `packages/cad-core/src/App.tsx` — shared Help overlay host
 - `packages/cad-core/src/i18n/helpMessages.ts` — Help strings per locale
 - `packages/cad-core/src/i18n/messages.ts` — merge Help UI + missing tool rows
 - `packages/cad-core/src/index.css` — Help overlay styles
 - `packages/cad-core/src/ui/help/*.test.ts(x)`, `i18n/helpMessages.test.ts`,
-  `ui/Toolbar.test.tsx`
+  `ui/Toolbar.test.tsx`, `core/slots/NeutralHeader.test.tsx`
 
 ### Next 2 steps
 
