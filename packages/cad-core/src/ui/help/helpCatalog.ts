@@ -37,6 +37,7 @@ export type HelpRefGroupId =
   | "constraint"
   | "solid"
   | "boolean3d"
+  | "view"
   | "layers"
   | "appbar";
 
@@ -103,6 +104,7 @@ export const HELP_GROUP_LABEL_KEYS: Record<HelpRefGroupId | "all", string> = {
   constraint: "helpGroupConstraint",
   solid: "helpGroupSolid",
   boolean3d: "helpGroupBoolean3d",
+  view: "helpGroupView",
   layers: "helpGroupLayers",
   appbar: "helpGroupAppBar",
 };
@@ -116,6 +118,7 @@ export const HELP_REF_GROUP_ORDER: Array<HelpRefGroupId | "all"> = [
   "constraint",
   "solid",
   "boolean3d",
+  "view",
   "layers",
   "appbar",
 ];
@@ -171,7 +174,13 @@ export const HELP_TREE_ACTIONS: HelpTreeAction[] = [
   },
 ];
 
+const VIEW_TOOL_IDS: ReadonlySet<ToolId> = new Set([
+  "sectionSlice",
+  "explodedView",
+]);
+
 function helpGroupForTool(tool: ToolDef): HelpRefGroupId {
+  if (VIEW_TOOL_IDS.has(tool.id)) return "view";
   if (tool.group === "solid") {
     return SOLID_BOOLEAN_TOOL_IDS.has(tool.id) ? "boolean3d" : "solid";
   }

@@ -200,6 +200,12 @@ export function CommandPalette() {
             <Command.Item onSelect={() => run(focusDrawing)}>
               Focus drawing
             </Command.Item>
+            <Command.Item onSelect={() => run(() => setTool("sectionSlice"))}>
+              Section slice
+            </Command.Item>
+            <Command.Item onSelect={() => run(() => setTool("explodedView"))}>
+              Exploded view
+            </Command.Item>
             <Command.Item onSelect={() => run(toggleGrid)}>Toggle grid</Command.Item>
             <Command.Item onSelect={() => run(toggleGridSnap)}>
               Toggle grid snap

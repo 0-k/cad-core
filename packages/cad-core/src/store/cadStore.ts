@@ -137,6 +137,14 @@ import {
 import { toolDef, type SubToolId } from "../tools/catalog";
 import type { FeatureRebuildStatus } from "../viewports/rebuildFeatures";
 import type { PlanSolidOverlay } from "../viewports/meshPlanProjection";
+import {
+  DEFAULT_SECTION_SLICE,
+  type SectionSliceState,
+} from "../viewports/sectionSlice";
+import {
+  DEFAULT_EXPLODED_VIEW,
+  type ExplodedViewState,
+} from "../viewports/explodedView";
 
 const MAX_HISTORY = 100;
 
@@ -229,6 +237,16 @@ export interface CadCoreState {
   pickingRevolveAxisFeatureId: string | null;
   /** Bumped by Focus tool — 2D/3D views fit all drawing content. */
   viewFocusNonce: number;
+  /**
+   * Non-destructive 3D section plane (visual clip only).
+   * Not persisted on CadDocument; not an undo step.
+   */
+  sectionSlice: SectionSliceState;
+  /**
+   * Non-destructive exploded-view offsets (visual only).
+   * Not persisted on CadDocument; not an undo step.
+   */
+  explodedView: ExplodedViewState;
 
   setTool: (tool: ToolId) => void;
   setSubTool: (sub: SubToolId) => void;
@@ -241,6 +259,9 @@ export interface CadCoreState {
   assignRevolveAxisFromLine: (lineId: string) => boolean;
   /** Fit all drawing elements in the active view(s). */
   focusDrawing: () => void;
+  patchSectionSlice: (partial: Partial<SectionSliceState>) => void;
+  resetSectionSlice: () => void;
+  patchExplodedView: (partial: Partial<ExplodedViewState>) => void;
   setUi: (partial: Partial<CadCoreState["ui"]>) => void;
   toggleLeftRail: () => void;
   toggleInspector: () => void;
@@ -585,6 +606,8 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     pendingRevolveAxis: null,
     pickingRevolveAxisFeatureId: null,
     viewFocusNonce: 0,
+    sectionSlice: { ...DEFAULT_SECTION_SLICE },
+    explodedView: { ...DEFAULT_EXPLODED_VIEW },
 
     setTool: (tool) => {
       if (
@@ -606,6 +629,32 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       }
       if (tool === "focus") {
         get().focusDrawing();
+        return;
+      }
+      if (tool === "sectionSlice") {
+        const enabled = !get().sectionSlice.enabled;
+        get().patchSectionSlice({ enabled });
+        set({
+          mode: "3d",
+          statusMessage: enabled
+            ? "Section slice on — clip plane is visual only"
+            : "Section slice off",
+        });
+        return;
+      }
+      if (tool === "explodedView") {
+        const cur = get().explodedView;
+        const enabled = !cur.enabled;
+        get().patchExplodedView({
+          enabled,
+          percent: enabled && cur.percent === 0 ? 50 : cur.percent,
+        });
+        set({
+          mode: "3d",
+          statusMessage: enabled
+            ? "Exploded view on — visual offset only"
+            : "Exploded view off",
+        });
         return;
       }
       if (tool === "measure") {
@@ -733,6 +782,11 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     },
     focusDrawing: () =>
       set((s) => ({ viewFocusNonce: s.viewFocusNonce + 1 })),
+    patchSectionSlice: (partial) =>
+      set((s) => ({ sectionSlice: { ...s.sectionSlice, ...partial } })),
+    resetSectionSlice: () => set({ sectionSlice: { ...DEFAULT_SECTION_SLICE } }),
+    patchExplodedView: (partial) =>
+      set((s) => ({ explodedView: { ...s.explodedView, ...partial } })),
     setUi: (partial) => set((s) => ({ ui: { ...s.ui, ...partial } })),
     toggleLeftRail: () =>
       set((s) => ({ ui: { ...s.ui, leftRailOpen: !s.ui.leftRailOpen } })),

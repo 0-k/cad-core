@@ -6,10 +6,12 @@ import {
   CloudFog,
   Cuboid,
   Download,
+  Expand,
   Eye,
   EyeOff,
   FileInput,
   FileOutput,
+  FlipHorizontal2,
   FolderOpen,
   Grid3x3,
   Layers,
@@ -18,6 +20,7 @@ import {
   MousePointer2,
   Pencil,
   RotateCcw,
+  Slice,
   Spline,
   Square,
   Triangle,
@@ -39,6 +42,8 @@ import {
   VIEW_PRESET_LABEL,
   type ViewPresetId,
 } from "./viewPresets";
+import type { SectionAxis, SectionSliceState } from "./sectionSlice";
+import type { ExplodedViewState } from "./explodedView";
 
 type SolidMode = "extrude" | "revolve";
 type PreviewCombine = "off" | "union" | "difference" | "intersect" | "xor";
@@ -118,6 +123,13 @@ export type Viewport3DChromeProps = {
   selectedIds: string[];
   hint: string;
   setHint: (hint: string) => void;
+  sectionSlice: SectionSliceState;
+  patchSectionSlice: (partial: Partial<SectionSliceState>) => void;
+  resetSectionSlice: () => void;
+  sectionOffsetLabel: string;
+  explodedView: ExplodedViewState;
+  patchExplodedView: (partial: Partial<ExplodedViewState>) => void;
+  explodedBodyCount: number;
 };
 
 function FilterIcon({ id }: { id: SelectionFilter }) {
@@ -184,6 +196,13 @@ export function Viewport3DChrome(props: Viewport3DChromeProps) {
     selectedIds,
     hint,
     setHint,
+    sectionSlice,
+    patchSectionSlice,
+    resetSectionSlice,
+    sectionOffsetLabel,
+    explodedView,
+    patchExplodedView,
+    explodedBodyCount,
   } = props;
 
   const persistPlaneMode = (next: PlaneMode) => {
@@ -382,7 +401,12 @@ export function Viewport3DChrome(props: Viewport3DChromeProps) {
         id="view"
         label={msg.ui.view}
         icon={<Camera size={14} />}
-        active={lockRotation || projMode === "orthographic"}
+        active={
+          lockRotation ||
+          projMode === "orthographic" ||
+          sectionSlice.enabled ||
+          explodedView.enabled
+        }
       >
         {VIEW_PRESET_IDS.map((id) => (
           <ChromeMenuItem
@@ -438,6 +462,110 @@ export function Viewport3DChrome(props: Viewport3DChromeProps) {
           title="Reset camera (R)"
           onSelect={resetView}
         />
+        <ChromeMenuSep />
+        <ChromeMenuItem
+          icon={<Slice size={14} />}
+          label={msg.tools.sectionSlice?.label ?? "Section slice"}
+          active={sectionSlice.enabled}
+          title={msg.tools.sectionSlice?.tooltip}
+          keepOpen
+          onSelect={() => {
+            const next = !sectionSlice.enabled;
+            patchSectionSlice({ enabled: next });
+            setHint(
+              next
+                ? "Section slice on (visual clip only)"
+                : "Section slice off",
+            );
+          }}
+        />
+        {sectionSlice.enabled && (
+          <>
+            <ChromeMenuLabel>{msg.ui.sectionSliceAxis}</ChromeMenuLabel>
+            {(["x", "y", "z"] as const).map((axis: SectionAxis) => (
+              <ChromeMenuItem
+                key={axis}
+                label={axis.toUpperCase()}
+                active={sectionSlice.axis === axis}
+                keepOpen
+                onSelect={() => patchSectionSlice({ axis })}
+              />
+            ))}
+            <ChromeMenuField label={`${msg.ui.sectionSliceOffset} ${sectionOffsetLabel}`}>
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                step={1}
+                value={Math.round(sectionSlice.t * 1000)}
+                onChange={(e) =>
+                  patchSectionSlice({ t: Number(e.target.value) / 1000 })
+                }
+              />
+            </ChromeMenuField>
+            <ChromeMenuItem
+              icon={<FlipHorizontal2 size={14} />}
+              label={msg.ui.sectionSliceFlip}
+              active={sectionSlice.flipped}
+              keepOpen
+              onSelect={() =>
+                patchSectionSlice({ flipped: !sectionSlice.flipped })
+              }
+            />
+            <ChromeMenuItem
+              label={msg.ui.sectionSliceReset}
+              title="Turn the section plane off and reset axis/offset"
+              onSelect={() => {
+                resetSectionSlice();
+                setHint("Section slice off");
+              }}
+            />
+          </>
+        )}
+        <ChromeMenuSep />
+        <ChromeMenuItem
+          icon={<Expand size={14} />}
+          label={msg.tools.explodedView?.label ?? "Exploded view"}
+          active={explodedView.enabled}
+          disabled={explodedBodyCount < 2}
+          title={
+            explodedBodyCount < 2
+              ? msg.ui.explodedViewNeedBodies
+              : msg.tools.explodedView?.tooltip
+          }
+          keepOpen
+          onSelect={() => {
+            const next = !explodedView.enabled;
+            patchExplodedView({
+              enabled: next,
+              percent:
+                next && explodedView.percent === 0 ? 50 : explodedView.percent,
+            });
+            setHint(
+              next
+                ? "Exploded view on (visual offset only)"
+                : "Exploded view off",
+            );
+          }}
+        />
+        {explodedBodyCount < 2 ? (
+          <ChromeMenuLabel>{msg.ui.explodedViewNeedBodies}</ChromeMenuLabel>
+        ) : explodedView.enabled ? (
+          <ChromeMenuField
+            label={`${msg.ui.explodedViewAmount} ${Math.round(explodedView.percent)}%`}
+          >
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={explodedView.percent}
+              onChange={(e) =>
+                patchExplodedView({ percent: Number(e.target.value) })
+              }
+            />
+          </ChromeMenuField>
+        ) : null}
       </ChromeMenu>
 
       <ChromeMenu

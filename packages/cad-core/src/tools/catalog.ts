@@ -16,6 +16,8 @@ import {
   MousePointer2,
   Move,
   Move3d,
+  Expand,
+  Slice,
   RotateCw,
   Spline,
   ZoomIn,
@@ -176,6 +178,24 @@ export const TOOL_CATALOG: ToolDef[] = [
     tooltip: "3D: click two points on a solid (or XY plane) to measure distance",
     icon: Ruler,
     iconRationale: "Distance measure",
+  },
+  {
+    id: "sectionSlice",
+    group: "navigate",
+    label: "Section slice",
+    tooltip:
+      "Non-destructive 3D clipping plane (axis, offset, flip). Does not change geometry.",
+    icon: Slice,
+    iconRationale: "Cutting plane / section slice",
+  },
+  {
+    id: "explodedView",
+    group: "navigate",
+    label: "Exploded view",
+    tooltip:
+      "Separate multiple 3D bodies outward from the assembly centre (visual only)",
+    icon: Expand,
+    iconRationale: "Expand / explode assembly",
   },
   {
     id: "line",

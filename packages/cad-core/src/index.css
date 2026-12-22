@@ -1934,6 +1934,14 @@ button[data-has-sub="true"] {
   font: inherit;
 }
 
+.chrome-menu-field input[type="range"] {
+  width: 108px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: #7aa2e3;
+}
+
 .chrome-menu--panel {
   background: #f7f5f0;
   color: var(--ink);

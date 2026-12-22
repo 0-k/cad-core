@@ -147,6 +147,16 @@ const en: CadMessages = {
       label: "Measure",
       tooltip: "3D: click two points on a solid (or XY plane) to measure distance",
     },
+    sectionSlice: {
+      label: "Section slice",
+      tooltip:
+        "Non-destructive 3D clipping plane (axis, offset, flip). Does not change geometry.",
+    },
+    explodedView: {
+      label: "Exploded view",
+      tooltip:
+        "Separate multiple 3D bodies outward from the assembly centre (visual only)",
+    },
     chamfer: {
       label: "Chamfer",
       tooltip: "Chamfer edges on the active solid feature",
@@ -334,6 +344,12 @@ const en: CadMessages = {
     toolButtonDisplayIcons: "Icons only",
     toolButtonDisplayIconsAndText: "Text and icons",
     toolButtonDisplayText: "Text only",
+    sectionSliceAxis: "Axis",
+    sectionSliceOffset: "Offset",
+    sectionSliceFlip: "Flip side",
+    sectionSliceReset: "Section off",
+    explodedViewAmount: "Explosion",
+    explodedViewNeedBodies: "Needs 2+ bodies",
   },
 };
 
@@ -469,6 +485,16 @@ const de: CadMessages = {
     measure: {
       label: "Messen",
       tooltip: "3D: zwei Punkte auf einem Volumen (oder XY-Ebene) klicken",
+    },
+    sectionSlice: {
+      label: "Schnittebene",
+      tooltip:
+        "Nicht-destruktive 3D-Clipping-Ebene (Achse, Versatz, umkehren). Ändert die Geometrie nicht.",
+    },
+    explodedView: {
+      label: "Explosionsansicht",
+      tooltip:
+        "Mehrere 3D-Körper vom Baugruppenmittelpunkt nach außen trennen (nur visuell)",
     },
     chamfer: {
       label: "Fase",
@@ -653,6 +679,12 @@ const de: CadMessages = {
     toolButtonDisplayIcons: "Nur Symbole",
     toolButtonDisplayIconsAndText: "Text und Symbole",
     toolButtonDisplayText: "Nur Text",
+    sectionSliceAxis: "Achse",
+    sectionSliceOffset: "Versatz",
+    sectionSliceFlip: "Seite umkehren",
+    sectionSliceReset: "Schnitt aus",
+    explodedViewAmount: "Explosion",
+    explodedViewNeedBodies: "Mindestens 2 Körper",
   },
 };
 
@@ -788,6 +820,16 @@ const sv: CadMessages = {
     measure: {
       label: "Mät",
       tooltip: "3D: klicka två punkter på en solid (eller XY-plan)",
+    },
+    sectionSlice: {
+      label: "Sektionsvy",
+      tooltip:
+        "Icke-förstörande 3D-klippplan (axel, förskjutning, vänd). Ändrar inte geometrin.",
+    },
+    explodedView: {
+      label: "Sprängvy",
+      tooltip:
+        "Separera flera 3D-kroppar utåt från sammanställningens centrum (endast visuellt)",
     },
     chamfer: {
       label: "Fas",
@@ -972,6 +1014,12 @@ const sv: CadMessages = {
     toolButtonDisplayIcons: "Endast ikoner",
     toolButtonDisplayIconsAndText: "Text och ikoner",
     toolButtonDisplayText: "Endast text",
+    sectionSliceAxis: "Axel",
+    sectionSliceOffset: "Förskjutning",
+    sectionSliceFlip: "Vänd sida",
+    sectionSliceReset: "Sektion av",
+    explodedViewAmount: "Explosion",
+    explodedViewNeedBodies: "Kräver 2+ kroppar",
   },
 };
 
@@ -1107,6 +1155,16 @@ const fi: CadMessages = {
     measure: {
       label: "Mittaa",
       tooltip: "3D: napsauta kahta pistettä kappaleessa (tai XY-tasossa)",
+    },
+    sectionSlice: {
+      label: "Leikkausnäkymä",
+      tooltip:
+        "Ei-tuhoava 3D-leikkaustaso (akseli, siirros, kääntö). Ei muuta geometriaa.",
+    },
+    explodedView: {
+      label: "Räjäytysnäkymä",
+      tooltip:
+        "Erota useita 3D-kappaleita kokoonpanon keskipisteestä ulospäin (vain visuaalinen)",
     },
     chamfer: {
       label: "Viiste",
@@ -1291,6 +1349,12 @@ const fi: CadMessages = {
     toolButtonDisplayIcons: "Vain kuvakkeet",
     toolButtonDisplayIconsAndText: "Teksti ja kuvakkeet",
     toolButtonDisplayText: "Vain teksti",
+    sectionSliceAxis: "Akseli",
+    sectionSliceOffset: "Siirros",
+    sectionSliceFlip: "Käännä puoli",
+    sectionSliceReset: "Leikkaus pois",
+    explodedViewAmount: "Räjäytys",
+    explodedViewNeedBodies: "Vaatii 2+ kappaletta",
   },
 };
 
@@ -1426,6 +1490,16 @@ const fr: CadMessages = {
     measure: {
       label: "Mesurer",
       tooltip: "3D : cliquer deux points sur un solide (ou plan XY)",
+    },
+    sectionSlice: {
+      label: "Coupe",
+      tooltip:
+        "Plan de coupe 3D non destructif (axe, décalage, inverser). Ne modifie pas la géométrie.",
+    },
+    explodedView: {
+      label: "Vue éclatée",
+      tooltip:
+        "Écarter plusieurs corps 3D depuis le centre de l’assemblage (visuel uniquement)",
     },
     chamfer: {
       label: "Chanfrein",
@@ -1610,6 +1684,12 @@ const fr: CadMessages = {
     toolButtonDisplayIcons: "Icônes uniquement",
     toolButtonDisplayIconsAndText: "Texte et icônes",
     toolButtonDisplayText: "Texte uniquement",
+    sectionSliceAxis: "Axe",
+    sectionSliceOffset: "Décalage",
+    sectionSliceFlip: "Inverser le côté",
+    sectionSliceReset: "Coupe désactivée",
+    explodedViewAmount: "Éclatement",
+    explodedViewNeedBodies: "Nécessite 2+ corps",
   },
 };
 
