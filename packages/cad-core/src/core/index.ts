@@ -33,6 +33,7 @@ export type {
   Viewport3dOverlayOpts,
 } from "./extensions/types";
 export { HeaderSlot } from "./slots/HeaderSlot";
+export { LanguageSwitcher } from "./slots/LanguageSwitcher";
 export { NeutralHeader } from "./slots/NeutralHeader";
 export { NeutralLaunch } from "./slots/NeutralLaunch";
 export { RouteGate } from "./slots/RouteGate";

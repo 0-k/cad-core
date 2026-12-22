@@ -32,6 +32,11 @@ import {
 } from "../tools/catalog";
 import type { ToolId } from "../domain/types";
 import { ToolbarSlot, runEnter3d } from "../core";
+import {
+  isToolButtonDisplay,
+  useToolButtonDisplay,
+  type ToolButtonDisplay,
+} from "./toolButtonDisplay";
 
 export function Toolbar() {
   const activeTool = useCadStore((s) => s.activeTool);
@@ -47,6 +52,7 @@ export function Toolbar() {
   const simulation = useCadStore((s) => s.simulation);
   const msg = useMessages();
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const [toolDisplay, setToolDisplay] = useToolButtonDisplay();
 
   const onSave = () => downloadJson(doc);
   const onShare = async () => {
@@ -107,7 +113,11 @@ export function Toolbar() {
   }, [openGroup, flyoutTool]);
 
   return (
-    <div className="toolbar" ref={toolbarRef}>
+    <div
+      className="toolbar"
+      ref={toolbarRef}
+      data-tool-display={toolDisplay}
+    >
       <div className="tool-group" role="group" aria-label={msg.ui.file}>
         <IconOnly label={msg.ui.save} onClick={onSave} icon={<Save size={16} />} />
         <IconOnly
@@ -131,6 +141,7 @@ export function Toolbar() {
             activeTool={activeTool}
             activeSubTool={activeSubTool}
             flyoutTool={flyoutTool}
+            display={toolDisplay}
             open={openGroup === g.id}
             inactive={
               (g.id === "solid" && mode === "2d") ||
@@ -171,7 +182,23 @@ export function Toolbar() {
         <ToolbarSlot placement="actions" />
       </div>
 
-      <div className="mode-switch" role="group" aria-label={msg.ui.viewportMode}>
+      <div className="toolbar-end">
+        <select
+          className="toolbar-display"
+          aria-label={msg.ui.toolButtonDisplay}
+          value={toolDisplay}
+          onChange={(event) => {
+            const next = event.target.value;
+            if (isToolButtonDisplay(next)) setToolDisplay(next);
+          }}
+        >
+          <option value="icons">{msg.ui.toolButtonDisplayIcons}</option>
+          <option value="icons-and-text">
+            {msg.ui.toolButtonDisplayIconsAndText}
+          </option>
+          <option value="text">{msg.ui.toolButtonDisplayText}</option>
+        </select>
+        <div className="mode-switch" role="group" aria-label={msg.ui.viewportMode}>
         <button
           type="button"
           className={mode === "2d" ? "active" : ""}
@@ -192,7 +219,8 @@ export function Toolbar() {
         >
           3D
         </button>
-        <ToolbarSlot placement="modeSwitch" />
+          <ToolbarSlot placement="modeSwitch" />
+        </div>
       </div>
     </div>
   );
@@ -204,6 +232,7 @@ function CollapsibleToolGroup({
   activeTool,
   activeSubTool,
   flyoutTool,
+  display,
   open,
   inactive,
   onWake,
@@ -218,6 +247,7 @@ function CollapsibleToolGroup({
   activeTool: ToolId;
   activeSubTool: string | null;
   flyoutTool: ToolId | null;
+  display: ToolButtonDisplay;
   open: boolean;
   /** Dimmed — e.g. 3D tools while viewport is 2D. */
   inactive: boolean;
@@ -240,6 +270,7 @@ function CollapsibleToolGroup({
       active={activeTool === t.id}
       activeSubTool={activeSubTool}
       flyoutOpen={flyoutTool === t.id}
+      display={display}
       onToggleFlyout={() => onToggleFlyout(t.id)}
       onCloseFlyout={onCloseFlyout}
       onActivate={() => onActivate(t.id)}
@@ -262,6 +293,7 @@ function CollapsibleToolGroup({
       <button
         type="button"
         className="tool-group-collapse-trigger"
+        aria-label={groupLabel}
         aria-expanded={expanded}
         aria-haspopup="true"
         title={
@@ -276,14 +308,18 @@ function CollapsibleToolGroup({
           else onToggle();
         }}
       >
-        <span className="tool-btn-glyph">
-          {expanded ? (
-            <ChevronUp size={14} aria-hidden />
-          ) : (
-            <ChevronDown size={14} aria-hidden />
-          )}
-        </span>
-        <span className="tool-btn-label">{groupLabel}</span>
+        {display !== "text" ? (
+          <span className="tool-btn-glyph">
+            {expanded ? (
+              <ChevronUp size={14} aria-hidden />
+            ) : (
+              <ChevronDown size={14} aria-hidden />
+            )}
+          </span>
+        ) : null}
+        {display !== "icons" ? (
+          <span className="tool-btn-label">{groupLabel}</span>
+        ) : null}
       </button>
       {expanded ? toolButtons : null}
     </div>
@@ -294,18 +330,31 @@ function ToolFace({
   icon,
   label,
   caret,
+  display,
 }: {
   icon: ReactNode;
   label: string;
   caret?: boolean;
+  display: ToolButtonDisplay;
 }) {
+  const showIcon = display !== "text";
+  const showLabel = display !== "icons";
   return (
     <>
-      <span className="tool-btn-glyph">
-        {icon}
-        {caret ? <span className="tool-sub-caret" aria-hidden /> : null}
-      </span>
-      <span className="tool-btn-label">{label}</span>
+      {showIcon ? (
+        <span className="tool-btn-glyph">
+          {icon}
+          {caret ? <span className="tool-sub-caret" aria-hidden /> : null}
+        </span>
+      ) : null}
+      {showLabel ? (
+        <span className="tool-btn-label">
+          {label}
+          {!showIcon && caret ? (
+            <span className="tool-sub-caret tool-sub-caret--inline" aria-hidden />
+          ) : null}
+        </span>
+      ) : null}
     </>
   );
 }
@@ -315,6 +364,7 @@ function ToolButton({
   active,
   activeSubTool,
   flyoutOpen,
+  display,
   onToggleFlyout,
   onCloseFlyout,
   onActivate,
@@ -324,6 +374,7 @@ function ToolButton({
   active: boolean;
   activeSubTool: string | null;
   flyoutOpen: boolean;
+  display: ToolButtonDisplay;
   onToggleFlyout: () => void;
   onCloseFlyout: () => void;
   onActivate: () => void;
@@ -388,6 +439,7 @@ function ToolButton({
         icon={<Icon size={16} />}
         label={label}
         caret={hasSub}
+        display={display}
       />
     </Button>
   );
@@ -408,6 +460,7 @@ function ToolButton({
         createPortal(
           <div
             className="tool-flyout"
+            data-tool-display={display}
             role="menu"
             aria-label={`${label} subtools`}
             style={{ top: pos.top, left: pos.left }}
@@ -434,6 +487,7 @@ function ToolButton({
                         <ToolFace
                           icon={<SubIcon size={14} />}
                           label={subLabel}
+                          display={display}
                         />
                       </Button>
                     </TooltipTrigger>

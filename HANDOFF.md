@@ -19,17 +19,28 @@ publish.
   parent tool, not hover, and close the same way.
 - Each group button, catalog tool, and subtool shows its i18n label
   (`msg.groups` / `msg.tools` / `msg.subtools`) under the icon in a
-  9px two-line-clamped caption.
+  9px two-line-clamped caption, gated by a persisted display mode.
+- Tool-button display setting (`cad.toolButtonDisplay`, default
+  **Text and icons**): **Icons only**, **Text and icons**, **Text only**.
+  A compact select on the toolbar applies it to group buttons, tools,
+  and subtool flyouts.
+- Header language dropdown on `NeutralHeader`, wired to
+  `writeSharedLocale` so the whole UI updates immediately and persists.
 - File/undo/command actions stay icon-only with tooltips (those `ui.*`
   strings are sentences, not tool names).
 - Pin-on-click and hover-grace timers were removed; expansion is session
   click state only.
-- Tests: `packages/cad-core/src/ui/Toolbar.test.tsx`.
+- Tests: `Toolbar.test.tsx`, `toolButtonDisplay.test.ts`,
+  `NeutralHeader.test.tsx`.
 
 ### Files that matter
 
-- `packages/cad-core/src/ui/Toolbar.tsx` — click menus + labels
+- `packages/cad-core/src/ui/Toolbar.tsx` — click menus + labels + display
 - `packages/cad-core/src/ui/Toolbar.test.tsx`
+- `packages/cad-core/src/ui/toolButtonDisplay.ts`
+- `packages/cad-core/src/core/slots/NeutralHeader.tsx`
+- `packages/cad-core/src/core/slots/LanguageSwitcher.tsx`
+- `packages/cad-core/src/i18n/messages.ts`
 - `packages/cad-core/src/index.css` — labeled tool button layout
 - `packages/cad-core/src/components/ui/button.tsx` — toolbar size
 

@@ -5,6 +5,10 @@ import { TooltipProvider } from "../components/ui/tooltip";
 import { createDefaultDocument } from "../domain/document";
 import { useCadStore } from "../store/cadStore";
 import { Toolbar } from "./Toolbar";
+import {
+  TOOL_BUTTON_DISPLAY_KEY,
+  writeToolButtonDisplay,
+} from "./toolButtonDisplay";
 
 vi.mock("../io/pdf", () => ({
   downloadPdf: async () => undefined,
@@ -33,9 +37,13 @@ describe("Toolbar tool groups", () => {
       activeSubTool: "select-pointer",
       mode: "2d",
     });
+    localStorage.removeItem(TOOL_BUTTON_DISPLAY_KEY);
+    writeToolButtonDisplay("icons-and-text");
   });
 
   afterEach(() => {
+    localStorage.removeItem(TOOL_BUTTON_DISPLAY_KEY);
+    writeToolButtonDisplay("icons-and-text");
     cleanup();
   });
 
@@ -140,5 +148,78 @@ describe("Toolbar tool groups", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("button", { name: "Pan" })).toBeNull();
+  });
+
+  it("switches tool buttons between icons only, text and icons, and text only", () => {
+    renderToolbar();
+    const display = screen.getByRole("combobox", { name: "Tool buttons" });
+    expect((display as HTMLSelectElement).value).toBe("icons-and-text");
+    fireEvent.click(screen.getByRole("button", { name: "Navigate" }));
+    const pan = () => screen.getByRole("button", { name: "Pan" });
+    const select = () => screen.getByRole("button", { name: /^Select/ });
+
+    expect(labelText(pan())).toBe("Pan");
+    expect(pan().querySelector(".tool-btn-glyph")).toBeTruthy();
+    expect(labelText(select())).toBe("Select");
+    expect(select().querySelector(".tool-btn-glyph")).toBeTruthy();
+
+    fireEvent.change(display, { target: { value: "icons" } });
+    expect(localStorage.getItem(TOOL_BUTTON_DISPLAY_KEY)).toBe("icons");
+    expect(pan().querySelector(".tool-btn-label")).toBeNull();
+    expect(pan().querySelector(".tool-btn-glyph")).toBeTruthy();
+    expect(select().querySelector(".tool-btn-label")).toBeNull();
+    expect(select().querySelector(".tool-btn-glyph")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Navigate" }).querySelector(
+        ".tool-btn-label",
+      ),
+    ).toBeNull();
+
+    fireEvent.click(select());
+    expect(
+      screen.getByRole("menuitem", { name: "Pointer" }).querySelector(
+        ".tool-btn-label",
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "Pointer" }).querySelector(
+        ".tool-btn-glyph",
+      ),
+    ).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    fireEvent.change(display, { target: { value: "text" } });
+    expect(localStorage.getItem(TOOL_BUTTON_DISPLAY_KEY)).toBe("text");
+    expect(labelText(pan())).toBe("Pan");
+    expect(pan().querySelector(".tool-btn-glyph")).toBeNull();
+    expect(labelText(select())).toBe("Select");
+    expect(select().querySelector(".tool-btn-glyph")).toBeNull();
+    expect(
+      labelText(screen.getByRole("button", { name: "Navigate" })),
+    ).toBe("Navigate");
+    expect(
+      screen.getByRole("button", { name: "Navigate" }).querySelector(
+        ".tool-btn-glyph",
+      ),
+    ).toBeNull();
+
+    fireEvent.click(select());
+    const pointer = screen.getByRole("menuitem", { name: "Pointer" });
+    expect(labelText(pointer)).toBe("Pointer");
+    expect(pointer.querySelector(".tool-btn-glyph")).toBeNull();
+  });
+
+  it("restores the persisted tool-button display mode", () => {
+    writeToolButtonDisplay("text");
+    renderToolbar();
+    expect(
+      (screen.getByRole("combobox", { name: "Tool buttons" }) as HTMLSelectElement)
+        .value,
+    ).toBe("text");
+    fireEvent.click(screen.getByRole("button", { name: "Navigate" }));
+    expect(labelText(screen.getByRole("button", { name: "Pan" }))).toBe("Pan");
+    expect(
+      screen.getByRole("button", { name: "Pan" }).querySelector(".tool-btn-glyph"),
+    ).toBeNull();
   });
 });

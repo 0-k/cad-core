@@ -6,6 +6,7 @@
   z-index: 40;
   display: flex;
   align-items: center;
+  gap: 12px;
   height: var(--brand-bar-height, 37px);
   padding: 0 12px;
   border-bottom: 1px solid var(--line, #d5d8d4);
@@ -16,6 +17,20 @@
 
 .core-header__title {
   letter-spacing: 0.02em;
+  min-width: 0;
+}
+
+.core-header__locale {
+  margin-left: auto;
+  height: 24px;
+  max-width: 9.5rem;
+  padding: 0 6px;
+  border: 1px solid var(--line, #d5d8d4);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: 500 12px/1 var(--font-ui, system-ui, sans-serif);
+  cursor: pointer;
 }
 
 .core-launch {
