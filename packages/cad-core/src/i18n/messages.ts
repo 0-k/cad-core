@@ -1,3 +1,4 @@
+import { HELP_UI } from "./helpMessages";
 import type { Locale } from "./locale";
 
 export type CadMessages = {
@@ -136,6 +137,73 @@ const en: CadMessages = {
     tangent: {
       label: "Tangent",
       tooltip: "Constraint: line tangent to circle",
+    },
+    measure: {
+      label: "Measure",
+      tooltip: "3D: click two points on a solid (or XY plane) to measure distance",
+    },
+    chamfer: {
+      label: "Chamfer",
+      tooltip: "Chamfer edges on the active solid feature",
+    },
+    pattern: {
+      label: "Pattern",
+      tooltip: "Rectangular linear pattern of the active solid feature",
+    },
+    loft: {
+      label: "Loft",
+      tooltip: "Loft through 2+ sketch features (select sketches in Features)",
+    },
+    sweep: {
+      label: "Sweep",
+      tooltip: "Sweep active profile sketch along selected path entities",
+    },
+    pipe: {
+      label: "Pipe",
+      tooltip: "Circular pipe along selected path entities",
+    },
+    featureMirror: {
+      label: "Mirror",
+      tooltip: "Mirror the active solid across Top/Front/Side",
+    },
+    shell: {
+      label: "Shell",
+      tooltip: "Hollow the active solid (OCCT shell)",
+    },
+    thicken: {
+      label: "Thicken",
+      tooltip: "Offset / thicken the active solid",
+    },
+    draft: {
+      label: "Draft",
+      tooltip: "Draft faces of the active solid",
+    },
+    hole: {
+      label: "Hole",
+      tooltip: "Cut a cylindrical hole in the active solid",
+    },
+    faceOffset: {
+      label: "Face offset",
+      tooltip:
+        "Offset a face along its normal (planar or freeform; pick face → distance mm)",
+    },
+    edgeMove: {
+      label: "Edge move",
+      tooltip: "Move a solid edge by dx dy dz (mm); adjacent faces update",
+    },
+    imprint: {
+      label: "Imprint",
+      tooltip:
+        "Imprint a sketch onto a planar face and pad/pocket (pick face → sketch → distance)",
+    },
+    surface: {
+      label: "Surface",
+      tooltip:
+        "Create a ruled/loft surface from sketches; optional thickness. CV edit = edit source sketches.",
+    },
+    fuseAll: {
+      label: "Fuse all",
+      tooltip: "Fuse all independent solid bodies into one",
     },
   },
   subtools: {
@@ -385,6 +453,70 @@ const de: CadMessages = {
       label: "Tangente",
       tooltip: "Bedingung: Linie tangential zum Kreis",
     },
+    measure: {
+      label: "Messen",
+      tooltip: "3D: zwei Punkte auf einem Volumen (oder XY-Ebene) klicken",
+    },
+    chamfer: {
+      label: "Fase",
+      tooltip: "Kanten am aktiven Volumen anfasen",
+    },
+    pattern: {
+      label: "Muster",
+      tooltip: "Rechteckiges lineares Muster des aktiven Volumens",
+    },
+    loft: {
+      label: "Loft",
+      tooltip: "Loft durch 2+ Skizzen (Skizzen in Features wählen)",
+    },
+    sweep: {
+      label: "Sweep",
+      tooltip: "Aktives Profil entlang gewählter Pfad-Elemente führen",
+    },
+    pipe: {
+      label: "Rohr",
+      tooltip: "Kreisrohr entlang gewählter Pfad-Elemente",
+    },
+    featureMirror: {
+      label: "Feature-Spiegeln",
+      tooltip: "Aktives Volumen an Oben/Vorne/Seite spiegeln",
+    },
+    shell: {
+      label: "Schale",
+      tooltip: "Aktives Volumen aushöhlen (OCCT-Schale)",
+    },
+    thicken: {
+      label: "Verdicken",
+      tooltip: "Aktives Volumen versetzen / verdicken",
+    },
+    draft: {
+      label: "Formschräge",
+      tooltip: "Flächen des aktiven Volumens anstellen",
+    },
+    hole: {
+      label: "Bohrung",
+      tooltip: "Zylindrische Bohrung ins aktive Volumen",
+    },
+    faceOffset: {
+      label: "Flächenversatz",
+      tooltip: "Fläche entlang der Normalen versetzen (plan oder Freiform)",
+    },
+    edgeMove: {
+      label: "Kante verschieben",
+      tooltip: "Volumenkante um dx dy dz (mm) verschieben",
+    },
+    imprint: {
+      label: "Prägen",
+      tooltip: "Skizze auf planare Fläche prägen und auftragen/taschen",
+    },
+    surface: {
+      label: "Fläche",
+      tooltip: "Regel-/Loftfläche aus Skizzen; optionale Dicke",
+    },
+    fuseAll: {
+      label: "Alle vereinigen",
+      tooltip: "Alle unabhängigen Volumenkörper zu einem vereinen",
+    },
   },
   subtools: {
     "select-pointer": {
@@ -631,6 +763,70 @@ const sv: CadMessages = {
     tangent: {
       label: "Tangent",
       tooltip: "Villkor: linje tangent till cirkel",
+    },
+    measure: {
+      label: "Mät",
+      tooltip: "3D: klicka två punkter på en solid (eller XY-plan)",
+    },
+    chamfer: {
+      label: "Fas",
+      tooltip: "Fasa kanter på den aktiva soliden",
+    },
+    pattern: {
+      label: "Mönster",
+      tooltip: "Rektangulärt linjärt mönster av den aktiva soliden",
+    },
+    loft: {
+      label: "Loft",
+      tooltip: "Lofta genom 2+ skisser (välj skisser i Features)",
+    },
+    sweep: {
+      label: "Svep",
+      tooltip: "Svep aktiv profilskiss längs valda banentiteter",
+    },
+    pipe: {
+      label: "Rör",
+      tooltip: "Cirkulärt rör längs valda banentiteter",
+    },
+    featureMirror: {
+      label: "Funktionsspegling",
+      tooltip: "Spegla den aktiva soliden över Topp/Fram/Sida",
+    },
+    shell: {
+      label: "Skal",
+      tooltip: "Holka ur den aktiva soliden (OCCT-skal)",
+    },
+    thicken: {
+      label: "Förtjocka",
+      tooltip: "Förskjut / förtjocka den aktiva soliden",
+    },
+    draft: {
+      label: "Släppning",
+      tooltip: "Släppning på den aktiva solidens ytor",
+    },
+    hole: {
+      label: "Hål",
+      tooltip: "Skär ett cylindriskt hål i den aktiva soliden",
+    },
+    faceOffset: {
+      label: "Ytförskjutning",
+      tooltip: "Förskjut en yta längs normalen",
+    },
+    edgeMove: {
+      label: "Flytta kant",
+      tooltip: "Flytta en solidkant med dx dy dz (mm)",
+    },
+    imprint: {
+      label: "Prägla",
+      tooltip: "Prägla en skiss på en plan yta och pad/pocket",
+    },
+    surface: {
+      label: "Yta",
+      tooltip: "Skapa ruled/loft-yta från skisser; valfri tjocklek",
+    },
+    fuseAll: {
+      label: "Sammanfoga alla",
+      tooltip: "Sammanfoga alla oberoende solider till en",
     },
   },
   subtools: {
@@ -879,6 +1075,70 @@ const fi: CadMessages = {
       label: "Tangentti",
       tooltip: "Ehto: viiva ympyrän tangentti",
     },
+    measure: {
+      label: "Mittaa",
+      tooltip: "3D: napsauta kahta pistettä kappaleessa (tai XY-tasossa)",
+    },
+    chamfer: {
+      label: "Viiste",
+      tooltip: "Viistä aktiivisen kappaleen särmät",
+    },
+    pattern: {
+      label: "Kuvio",
+      tooltip: "Suorakulmainen lineaarinen kuvio aktiivisesta kappaleesta",
+    },
+    loft: {
+      label: "Loft",
+      tooltip: "Loftaa 2+ luonnoksen kautta (valitse luonnokset Features-paneelista)",
+    },
+    sweep: {
+      label: "Pyyhkäisy",
+      tooltip: "Pyyhkäise aktiivinen profiili valittuja polkuja pitkin",
+    },
+    pipe: {
+      label: "Putki",
+      tooltip: "Ympyräputki valittuja polkuja pitkin",
+    },
+    featureMirror: {
+      label: "Piirrepeilaus",
+      tooltip: "Peilaa aktiivinen kappale Ylä/Etu/Sivu-tasoon",
+    },
+    shell: {
+      label: "Kuori",
+      tooltip: "Onteloi aktiivinen kappale (OCCT-kuori)",
+    },
+    thicken: {
+      label: "Paksunna",
+      tooltip: "Siirrä / paksunna aktiivista kappaletta",
+    },
+    draft: {
+      label: "Vetokulma",
+      tooltip: "Lisää vetokulma aktiivisen kappaleen pinnoille",
+    },
+    hole: {
+      label: "Reikä",
+      tooltip: "Leikkaa lieriöreikä aktiiviseen kappaleeseen",
+    },
+    faceOffset: {
+      label: "Pinnan siirto",
+      tooltip: "Siirrä pintaa normaalin suuntaan",
+    },
+    edgeMove: {
+      label: "Särmän siirto",
+      tooltip: "Siirrä kappaleen särmää dx dy dz (mm)",
+    },
+    imprint: {
+      label: "Paina",
+      tooltip: "Paina luonnos tasopinnalle ja pad/pocket",
+    },
+    surface: {
+      label: "Pinta",
+      tooltip: "Luo ruled/loft-pinta luonnoksista; valinnainen paksuus",
+    },
+    fuseAll: {
+      label: "Yhdistä kaikki",
+      tooltip: "Yhdistä kaikki erilliset kappaleet yhdeksi",
+    },
   },
   subtools: {
     "select-pointer": {
@@ -1126,6 +1386,70 @@ const fr: CadMessages = {
       label: "Tangent",
       tooltip: "Contrainte : ligne tangente au cercle",
     },
+    measure: {
+      label: "Mesurer",
+      tooltip: "3D : cliquer deux points sur un solide (ou plan XY)",
+    },
+    chamfer: {
+      label: "Chanfrein",
+      tooltip: "Chanfreiner les arêtes du solide actif",
+    },
+    pattern: {
+      label: "Motif",
+      tooltip: "Motif linéaire rectangulaire du solide actif",
+    },
+    loft: {
+      label: "Lissage",
+      tooltip: "Lisser à travers 2+ esquisses (sélectionner dans Features)",
+    },
+    sweep: {
+      label: "Balayage",
+      tooltip: "Balayer l'esquisse de profil le long du chemin",
+    },
+    pipe: {
+      label: "Tube",
+      tooltip: "Tube circulaire le long des entités de chemin",
+    },
+    featureMirror: {
+      label: "Miroir de fonction",
+      tooltip: "Miroir du solide actif sur Haut/Face/Côté",
+    },
+    shell: {
+      label: "Coque",
+      tooltip: "Évider le solide actif (coque OCCT)",
+    },
+    thicken: {
+      label: "Épaissir",
+      tooltip: "Décaler / épaissir le solide actif",
+    },
+    draft: {
+      label: "Dépouille",
+      tooltip: "Dépouille des faces du solide actif",
+    },
+    hole: {
+      label: "Trou",
+      tooltip: "Percer un trou cylindrique dans le solide actif",
+    },
+    faceOffset: {
+      label: "Décalage de face",
+      tooltip: "Décaler une face selon sa normale",
+    },
+    edgeMove: {
+      label: "Déplacer arête",
+      tooltip: "Déplacer une arête de dx dy dz (mm)",
+    },
+    imprint: {
+      label: "Empreinte",
+      tooltip: "Imprimer une esquisse sur une face plane puis pad/poche",
+    },
+    surface: {
+      label: "Surface",
+      tooltip: "Surface réglée/lissée depuis des esquisses ; épaisseur optionnelle",
+    },
+    fuseAll: {
+      label: "Fusionner tout",
+      tooltip: "Fusionner tous les solides indépendants en un",
+    },
   },
   subtools: {
     "select-pointer": {
@@ -1296,10 +1620,13 @@ export function resetExtraMessages(): void {
 export function getMessages(locale: Locale): CadMessages {
   const base = MESSAGES[locale] ?? en;
   const extra = extraUi[locale];
-  if (!extra || Object.keys(extra).length === 0) return base;
+  const help = HELP_UI[locale] ?? HELP_UI.en;
   const cached = mergedCache[locale];
   if (cached) return cached;
-  const merged: CadMessages = { ...base, ui: { ...base.ui, ...extra } };
+  const merged: CadMessages = {
+    ...base,
+    ui: { ...base.ui, ...help, ...extra },
+  };
   mergedCache[locale] = merged;
   return merged;
 }

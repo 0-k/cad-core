@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
+  CircleHelp,
   Command,
   Pin,
   Printer,
@@ -32,6 +33,7 @@ import {
 } from "../tools/catalog";
 import type { ToolId } from "../domain/types";
 import { ToolbarSlot, runEnter3d } from "../core";
+import { HelpOverlay } from "./help/HelpOverlay";
 
 const FLYOUT_CLOSE_MS = 160;
 /** Keep hover-expanded groups open after pointer leaves (reach tools / survive layout shift). */
@@ -74,6 +76,7 @@ export function Toolbar() {
   const setMode = useCadStore((s) => s.setMode);
   const simulation = useCadStore((s) => s.simulation);
   const msg = useMessages();
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const onSave = () => downloadJson(doc);
   const onShare = async () => {
@@ -235,6 +238,11 @@ export function Toolbar() {
           onClick={() => setPaletteOpen(true)}
           icon={<Command size={16} />}
         />
+        <IconOnly
+          label={msg.ui.help}
+          onClick={() => setHelpOpen(true)}
+          icon={<CircleHelp size={16} />}
+        />
         <ToolbarSlot placement="actions" />
       </div>
 
@@ -261,6 +269,7 @@ export function Toolbar() {
         </button>
         <ToolbarSlot placement="modeSwitch" />
       </div>
+      <HelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }
