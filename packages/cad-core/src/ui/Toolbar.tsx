@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
+  ChevronUp,
   Command,
-  Pin,
   Printer,
   Redo2,
   Save,
@@ -33,34 +33,6 @@ import {
 import type { ToolId } from "../domain/types";
 import { ToolbarSlot, runEnter3d } from "../core";
 
-const FLYOUT_CLOSE_MS = 160;
-/** Keep hover-expanded groups open after pointer leaves (reach tools / survive layout shift). */
-const GROUP_CLOSE_MS = 2500;
-const PINNED_GROUPS_KEY = "cad.pinnedToolGroups";
-
-function loadPinnedGroups(): Set<ToolGroupId> {
-  try {
-    const raw = localStorage.getItem(PINNED_GROUPS_KEY);
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw) as unknown;
-    if (!Array.isArray(arr)) return new Set();
-    const known = new Set(TOOL_GROUPS.map((g) => g.id));
-    return new Set(
-      arr.filter((id): id is ToolGroupId => typeof id === "string" && known.has(id as ToolGroupId)),
-    );
-  } catch {
-    return new Set();
-  }
-}
-
-function savePinnedGroups(ids: Set<ToolGroupId>) {
-  try {
-    localStorage.setItem(PINNED_GROUPS_KEY, JSON.stringify([...ids]));
-  } catch {
-    /* ignore quota / private mode */
-  }
-}
-
 export function Toolbar() {
   const activeTool = useCadStore((s) => s.activeTool);
   const activeSubTool = useCadStore((s) => s.activeSubTool);
@@ -74,6 +46,7 @@ export function Toolbar() {
   const setMode = useCadStore((s) => s.setMode);
   const simulation = useCadStore((s) => s.simulation);
   const msg = useMessages();
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   const onSave = () => downloadJson(doc);
   const onShare = async () => {
@@ -87,91 +60,54 @@ export function Toolbar() {
     });
   };
 
+  /** Click-opened group. Never set from hover. */
+  const [openGroup, setOpenGroup] = useState<ToolGroupId | null>(null);
+  /** Click-opened subtool flyout. Never set from hover. */
   const [flyoutTool, setFlyoutTool] = useState<ToolId | null>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** Hover-expanded group (auto-collapses on leave). */
-  const [hoverGroup, setHoverGroup] = useState<ToolGroupId | null>(null);
-  /** Click-pinned groups stay expanded across tool changes (persisted). */
-  const [pinnedGroups, setPinnedGroups] = useState<Set<ToolGroupId>>(
-    loadPinnedGroups,
-  );
-  const groupCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const openFlyout = (id: ToolId) => {
-    if (closeTimer.current) {
-      clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
-    setFlyoutTool(id);
+  const closeMenus = () => {
+    setOpenGroup(null);
+    setFlyoutTool(null);
   };
 
-  const scheduleCloseFlyout = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => {
-      setFlyoutTool(null);
-      closeTimer.current = null;
-    }, FLYOUT_CLOSE_MS);
+  const toggleGroup = (id: ToolGroupId) => {
+    setFlyoutTool(null);
+    setOpenGroup((cur) => (cur === id ? null : id));
   };
 
-  const clearGroupCloseTimer = () => {
-    if (groupCloseTimer.current) {
-      clearTimeout(groupCloseTimer.current);
-      groupCloseTimer.current = null;
-    }
-  };
-
-  const keepGroupOpen = (id: ToolGroupId) => {
-    clearGroupCloseTimer();
-    setHoverGroup(id);
-  };
-
-  const pinGroup = (id: ToolGroupId) => {
-    clearGroupCloseTimer();
-    setPinnedGroups((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
-      savePinnedGroups(next);
-      return next;
-    });
-    setHoverGroup(id);
-  };
-
-  const unpinGroup = (id: ToolGroupId) => {
-    clearGroupCloseTimer();
-    setPinnedGroups((prev) => {
-      if (!prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.delete(id);
-      savePinnedGroups(next);
-      return next;
-    });
-    setHoverGroup((cur) => (cur === id ? null : cur));
-  };
-
-  const togglePinGroup = (id: ToolGroupId) => {
-    if (pinnedGroups.has(id)) unpinGroup(id);
-    else pinGroup(id);
-  };
-
-  const scheduleCloseGroup = (id: ToolGroupId) => {
-    if (pinnedGroups.has(id)) return;
-    clearGroupCloseTimer();
-    groupCloseTimer.current = setTimeout(() => {
-      setHoverGroup((cur) => (cur === id ? null : cur));
-      groupCloseTimer.current = null;
-    }, GROUP_CLOSE_MS);
+  const toggleFlyout = (id: ToolId) => {
+    setFlyoutTool((cur) => (cur === id ? null : id));
   };
 
   useEffect(() => {
-    return () => {
-      if (closeTimer.current) clearTimeout(closeTimer.current);
-      if (groupCloseTimer.current) clearTimeout(groupCloseTimer.current);
+    const menuOpen = openGroup != null || flyoutTool != null;
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      if (flyoutTool != null) {
+        setFlyoutTool(null);
+        return;
+      }
+      setOpenGroup(null);
     };
-  }, []);
+    const onPointerDown = (e: PointerEvent) => {
+      const t = e.target;
+      if (t instanceof Node && toolbarRef.current?.contains(t)) return;
+      if (t instanceof Element && t.closest(".tool-flyout")) return;
+      setOpenGroup(null);
+      setFlyoutTool(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [openGroup, flyoutTool]);
 
   return (
-    <div className="toolbar">
+    <div className="toolbar" ref={toolbarRef}>
       <div className="tool-group" role="group" aria-label={msg.ui.file}>
         <IconOnly label={msg.ui.save} onClick={onSave} icon={<Save size={16} />} />
         <IconOnly
@@ -195,8 +131,7 @@ export function Toolbar() {
             activeTool={activeTool}
             activeSubTool={activeSubTool}
             flyoutTool={flyoutTool}
-            menuOpen={hoverGroup === g.id || pinnedGroups.has(g.id)}
-            pinned={pinnedGroups.has(g.id)}
+            open={openGroup === g.id}
             inactive={
               (g.id === "solid" && mode === "2d") ||
               (g.id === "draw" && mode === "3d")
@@ -204,21 +139,19 @@ export function Toolbar() {
             onWake={() => {
               if (g.id === "solid") setMode("3d");
               if (g.id === "draw") setMode("2d");
-              pinGroup(g.id);
+              setFlyoutTool(null);
+              setOpenGroup(g.id);
             }}
-            onKeepMenu={() => keepGroupOpen(g.id)}
-            onTogglePin={() => togglePinGroup(g.id)}
-            onCloseMenu={() => scheduleCloseGroup(g.id)}
-            onOpenFlyout={openFlyout}
-            onCloseFlyout={scheduleCloseFlyout}
-            onKeepFlyout={openFlyout}
+            onToggle={() => toggleGroup(g.id)}
+            onToggleFlyout={toggleFlyout}
+            onCloseFlyout={() => setFlyoutTool(null)}
             onActivate={(id) => {
               setTool(id);
             }}
             onPickSubtool={(toolId, subId) => {
               setTool(toolId);
               setSubTool(subId);
-              setFlyoutTool(null);
+              closeMenus();
             }}
           />
         </div>
@@ -271,16 +204,12 @@ function CollapsibleToolGroup({
   activeTool,
   activeSubTool,
   flyoutTool,
-  menuOpen,
-  pinned,
+  open,
   inactive,
   onWake,
-  onKeepMenu,
-  onTogglePin,
-  onCloseMenu,
-  onOpenFlyout,
+  onToggle,
+  onToggleFlyout,
   onCloseFlyout,
-  onKeepFlyout,
   onActivate,
   onPickSubtool,
 }: {
@@ -289,29 +218,20 @@ function CollapsibleToolGroup({
   activeTool: ToolId;
   activeSubTool: string | null;
   flyoutTool: ToolId | null;
-  menuOpen: boolean;
-  pinned: boolean;
-  /** Dimmed / non-hoverable — e.g. 3D tools while viewport is 2D. */
+  open: boolean;
+  /** Dimmed — e.g. 3D tools while viewport is 2D. */
   inactive: boolean;
   /** Click while inactive (switch viewport mode + open group). */
   onWake: () => void;
-  onKeepMenu: () => void;
-  onTogglePin: () => void;
-  onCloseMenu: () => void;
-  onOpenFlyout: (id: ToolId) => void;
+  onToggle: () => void;
+  onToggleFlyout: (id: ToolId) => void;
   onCloseFlyout: () => void;
-  onKeepFlyout: (id: ToolId) => void;
   onActivate: (id: ToolId) => void;
   onPickSubtool: (toolId: ToolId, subId: SubToolId) => void;
 }) {
   const tools = toolsInGroup(group.id);
   const hasActive = !inactive && tools.some((t) => t.id === activeTool);
-  const flyoutInGroup =
-    !inactive &&
-    flyoutTool != null &&
-    tools.some((t) => t.id === flyoutTool);
-  /** Active tool, click-pin, hover, or subtool flyout keeps the group expanded. */
-  const expanded = !inactive && (hasActive || menuOpen || flyoutInGroup || pinned);
+  const expanded = !inactive && open;
 
   const toolButtons = tools.map((t) => (
     <ToolButton
@@ -320,19 +240,8 @@ function CollapsibleToolGroup({
       active={activeTool === t.id}
       activeSubTool={activeSubTool}
       flyoutOpen={flyoutTool === t.id}
-      onOpenFlyout={() => {
-        onKeepMenu();
-        onOpenFlyout(t.id);
-      }}
-      onCloseFlyout={() => {
-        onCloseFlyout();
-        // Leaving a tool/flyout: grace period before collapsing the group.
-        if (!hasActive && !pinned) onCloseMenu();
-      }}
-      onKeepFlyout={() => {
-        onKeepMenu();
-        onKeepFlyout(t.id);
-      }}
+      onToggleFlyout={() => onToggleFlyout(t.id)}
+      onCloseFlyout={onCloseFlyout}
       onActivate={() => onActivate(t.id)}
       onPickSubtool={(subId) => onPickSubtool(t.id, subId)}
     />
@@ -344,66 +253,60 @@ function CollapsibleToolGroup({
         "tool-group",
         !expanded && "tool-group--collapsed",
         inactive && "tool-group--inactive",
-        pinned && "tool-group--pinned",
+        hasActive && "tool-group--has-active",
       )}
       role="group"
       aria-label={groupLabel}
       aria-disabled={inactive || undefined}
-      onMouseEnter={() => {
-        if (!inactive) onKeepMenu();
-      }}
-      onMouseLeave={() => {
-        // Delay collapse so the pointer can travel to a portaled subtool flyout.
-        // Pinned groups stay open until the label is clicked again.
-        if (!inactive && !hasActive && !pinned) onCloseMenu();
-      }}
     >
-      {expanded ? (
-        <>
-          <button
-            type="button"
-            className="tool-group-collapse-trigger"
-            aria-expanded
-            aria-pressed={pinned}
-            title={
-              pinned
-                ? "Unpin — allow group to collapse"
-                : "Pin — keep group expanded"
-            }
-            onClick={() => onTogglePin()}
-          >
-            <span className="tool-group-label">{groupLabel}</span>
-            {pinned ? (
-              <Pin size={11} aria-hidden className="tool-group-pin-icon" />
-            ) : (
-              <ChevronDown size={12} aria-hidden />
-            )}
-          </button>
-          {toolButtons}
-        </>
-      ) : (
-        <button
-          type="button"
-          className="tool-group-collapse-trigger"
-          aria-expanded={false}
-          aria-pressed={false}
-          title={
-            inactive
-              ? group.id === "solid"
-                ? "Switch to 3D to use solid tools"
-                : "Switch to 2D to sketch"
-              : "Expand and pin group"
-          }
-          onClick={() => {
-            if (inactive) onWake();
-            else onTogglePin();
-          }}
-        >
-          <span className="tool-group-label">{groupLabel}</span>
-          <ChevronDown size={12} aria-hidden />
-        </button>
-      )}
+      <button
+        type="button"
+        className="tool-group-collapse-trigger"
+        aria-expanded={expanded}
+        aria-haspopup="true"
+        title={
+          inactive
+            ? group.id === "solid"
+              ? "Switch to 3D to use solid tools"
+              : "Switch to 2D to sketch"
+            : groupLabel
+        }
+        onClick={() => {
+          if (inactive) onWake();
+          else onToggle();
+        }}
+      >
+        <span className="tool-btn-glyph">
+          {expanded ? (
+            <ChevronUp size={14} aria-hidden />
+          ) : (
+            <ChevronDown size={14} aria-hidden />
+          )}
+        </span>
+        <span className="tool-btn-label">{groupLabel}</span>
+      </button>
+      {expanded ? toolButtons : null}
     </div>
+  );
+}
+
+function ToolFace({
+  icon,
+  label,
+  caret,
+}: {
+  icon: ReactNode;
+  label: string;
+  caret?: boolean;
+}) {
+  return (
+    <>
+      <span className="tool-btn-glyph">
+        {icon}
+        {caret ? <span className="tool-sub-caret" aria-hidden /> : null}
+      </span>
+      <span className="tool-btn-label">{label}</span>
+    </>
   );
 }
 
@@ -412,9 +315,8 @@ function ToolButton({
   active,
   activeSubTool,
   flyoutOpen,
-  onOpenFlyout,
+  onToggleFlyout,
   onCloseFlyout,
-  onKeepFlyout,
   onActivate,
   onPickSubtool,
 }: {
@@ -422,9 +324,8 @@ function ToolButton({
   active: boolean;
   activeSubTool: string | null;
   flyoutOpen: boolean;
-  onOpenFlyout: () => void;
+  onToggleFlyout: () => void;
   onCloseFlyout: () => void;
-  onKeepFlyout: () => void;
   onActivate: () => void;
   onPickSubtool: (id: SubToolId) => void;
 }) {
@@ -452,11 +353,24 @@ function ToolButton({
     setPos({ top: r.bottom + 4, left: r.left + r.width / 2 });
   };
 
+  useLayoutEffect(() => {
+    if (!flyoutOpen) return;
+    placeFlyout();
+    const onWin = () => placeFlyout();
+    window.addEventListener("resize", onWin);
+    window.addEventListener("scroll", onWin, true);
+    return () => {
+      window.removeEventListener("resize", onWin);
+      window.removeEventListener("scroll", onWin, true);
+    };
+  }, [flyoutOpen]);
+
   const button = (
     <Button
       type="button"
       variant="toolbar"
       size="toolbar"
+      className="tool-btn"
       data-active={active}
       data-has-sub={hasSub || undefined}
       aria-label={
@@ -464,37 +378,29 @@ function ToolButton({
       }
       aria-haspopup={hasSub ? "menu" : undefined}
       aria-expanded={hasSub ? flyoutOpen : undefined}
-      onClick={onActivate}
+      onClick={() => {
+        onActivate();
+        if (hasSub) onToggleFlyout();
+        else onCloseFlyout();
+      }}
     >
-      <Icon size={16} />
-      {hasSub && <span className="tool-sub-caret" aria-hidden />}
+      <ToolFace
+        icon={<Icon size={16} />}
+        label={label}
+        caret={hasSub}
+      />
     </Button>
   );
 
   return (
-    <div
-      ref={anchorRef}
-      className="tool-flyout-anchor"
-      onMouseEnter={() => {
-        if (!hasSub) return;
-        placeFlyout();
-        onOpenFlyout();
-      }}
-      onMouseLeave={() => {
-        if (hasSub) onCloseFlyout();
-      }}
-    >
-      {hasSub ? (
-        button
-      ) : (
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent>
-            <strong>{label}</strong>
-            <div className="opacity-80">{tooltip}</div>
-          </TooltipContent>
-        </Tooltip>
-      )}
+    <div ref={anchorRef} className="tool-flyout-anchor">
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent>
+          <strong>{label}</strong>
+          <div className="opacity-80">{tooltip}</div>
+        </TooltipContent>
+      </Tooltip>
 
       {hasSub &&
         flyoutOpen &&
@@ -505,8 +411,6 @@ function ToolButton({
             role="menu"
             aria-label={`${label} subtools`}
             style={{ top: pos.top, left: pos.left }}
-            onMouseEnter={onKeepFlyout}
-            onMouseLeave={onCloseFlyout}
           >
             <div className="tool-flyout-title">{label}</div>
             <div className="tool-flyout-row">
@@ -521,12 +425,16 @@ function ToolButton({
                         type="button"
                         variant="toolbar"
                         size="toolbar"
+                        className="tool-btn"
                         role="menuitem"
                         data-active={active && activeSubTool === s.id}
                         aria-label={subLabel}
                         onClick={() => onPickSubtool(s.id)}
                       >
-                        <SubIcon size={14} />
+                        <ToolFace
+                          icon={<SubIcon size={14} />}
+                          label={subLabel}
+                        />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
@@ -560,6 +468,7 @@ function IconOnly({
           type="button"
           variant="toolbar"
           size="toolbar"
+          className="tool-btn tool-btn--icon"
           onClick={onClick}
           aria-label={label}
         >

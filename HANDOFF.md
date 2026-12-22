@@ -1,6 +1,56 @@
 # HANDOFF
 
-## Bob-inspired cad-mcp upgrades (this PR)
+## Click-only tool groups + labels under icons (this PR)
+
+### Goal
+
+Change the cad-core tool menu so groups and subtool flyouts never open
+on hover. Expand and collapse only on click. Show the localized tool
+name under each icon on group buttons, tool buttons, and subtool
+buttons. Keep cad-core host-neutral. Review-only PR; do not merge or
+publish.
+
+### Done so far
+
+- Tool groups toggle on click of the group button. Hover / `onMouseEnter`
+  does not expand them. Click outside, `Escape`, or picking a subtool
+  closes the open group (Escape closes a subtool flyout first).
+- Subtool flyouts (Select, Line, Circle, Spline, …) open on click of the
+  parent tool, not hover, and close the same way.
+- Each group button, catalog tool, and subtool shows its i18n label
+  (`msg.groups` / `msg.tools` / `msg.subtools`) under the icon in a
+  9px two-line-clamped caption.
+- File/undo/command actions stay icon-only with tooltips (those `ui.*`
+  strings are sentences, not tool names).
+- Pin-on-click and hover-grace timers were removed; expansion is session
+  click state only.
+- Tests: `packages/cad-core/src/ui/Toolbar.test.tsx`.
+
+### Files that matter
+
+- `packages/cad-core/src/ui/Toolbar.tsx` — click menus + labels
+- `packages/cad-core/src/ui/Toolbar.test.tsx`
+- `packages/cad-core/src/index.css` — labeled tool button layout
+- `packages/cad-core/src/components/ui/button.tsx` — toolbar size
+
+### Next 2 steps
+
+1. Click through 2D: open Navigate, confirm hover does nothing, pick
+   Select → Lasso, confirm the flyout and group close.
+2. Open 2D / Modify groups with longer labels (Dimension, Coincident,
+   German locale) and confirm captions stay two lines without clipping
+   the icon.
+
+### Open questions
+
+- File/undo buttons are still icon-only; should they get truncated
+  captions from `msg.ui` as well?
+- Should the group that contains the active tool stay expanded until
+  another tool is picked, or remain click-only as implemented?
+
+---
+
+## Bob-inspired cad-mcp upgrades (previous)
 
 ### Goal
 
