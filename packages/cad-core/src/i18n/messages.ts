@@ -171,10 +171,6 @@ const en: CadMessages = {
       label: "Mirror",
       tooltip: "Mirror the active solid across Top/Front/Side",
     },
-    shell: {
-      label: "Shell",
-      tooltip: "Hollow the active solid (OCCT shell)",
-    },
     thicken: {
       label: "Thicken",
       tooltip: "Offset / thicken the active solid",
@@ -498,10 +494,6 @@ const de: CadMessages = {
       label: "Feature-Spiegeln",
       tooltip: "Aktives Volumen an Oben/Vorne/Seite spiegeln",
     },
-    shell: {
-      label: "Schale",
-      tooltip: "Aktives Volumen aushöhlen (OCCT-Schale)",
-    },
     thicken: {
       label: "Verdicken",
       tooltip: "Aktives Volumen versetzen / verdicken",
@@ -820,10 +812,6 @@ const sv: CadMessages = {
     featureMirror: {
       label: "Funktionsspegling",
       tooltip: "Spegla den aktiva soliden över Topp/Fram/Sida",
-    },
-    shell: {
-      label: "Skal",
-      tooltip: "Holka ur den aktiva soliden (OCCT-skal)",
     },
     thicken: {
       label: "Förtjocka",
@@ -1144,10 +1132,6 @@ const fi: CadMessages = {
       label: "Piirrepeilaus",
       tooltip: "Peilaa aktiivinen kappale Ylä/Etu/Sivu-tasoon",
     },
-    shell: {
-      label: "Kuori",
-      tooltip: "Onteloi aktiivinen kappale (OCCT-kuori)",
-    },
     thicken: {
       label: "Paksunna",
       tooltip: "Siirrä / paksunna aktiivista kappaletta",
@@ -1466,10 +1450,6 @@ const fr: CadMessages = {
     featureMirror: {
       label: "Miroir de fonction",
       tooltip: "Miroir du solide actif sur Haut/Face/Côté",
-    },
-    shell: {
-      label: "Coque",
-      tooltip: "Évider le solide actif (coque OCCT)",
     },
     thicken: {
       label: "Épaissir",
