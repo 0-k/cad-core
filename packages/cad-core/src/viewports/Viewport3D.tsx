@@ -50,7 +50,11 @@ import {
   regionDragShouldDrawOverlay,
   type RegionShape,
 } from "../domain/regionSelect";
-import { selectedSolidFeatureIds } from "../domain/sceneSelection";
+import {
+  bodyClickSelectsFace,
+  selectedSolidFeatureIds,
+  shouldHoverFace,
+} from "../domain/sceneSelection";
 import type { FaceRef } from "../domain/topology";
 import { pickItemsInRegion } from "./regionPick";
 import {
@@ -535,6 +539,10 @@ export function Viewport3D() {
   const planePickMarkersRef = useRef<Map<number, THREE.Mesh>>(new Map());
   const selectionFilterRef = useRef(selectionFilter);
   selectionFilterRef.current = selectionFilter;
+  const sceneSelectionRef = useRef(sceneSelection);
+  sceneSelectionRef.current = sceneSelection;
+  const selectedFaceRef = useRef(selectedFace);
+  selectedFaceRef.current = selectedFace;
   const simulationPlacingGateRef = useRef(false);
   simulationPlacingGateRef.current = simulation.placingGate;
   const simulationPickingPullRef = useRef(false);
@@ -600,6 +608,8 @@ export function Viewport3D() {
   const solidMeshesRef = useRef<THREE.Mesh[]>([]);
   const sketchLinesRef = useRef<THREE.Line[]>([]);
   const faceHighlightRef = useRef<THREE.Object3D | null>(null);
+  const faceHoverRef = useRef<THREE.Object3D | null>(null);
+  const hoveredFaceKeyRef = useRef<string | null>(null);
   const cvNetGroupRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const frameRadiusRef = useRef(60);
@@ -2042,14 +2052,22 @@ export function Viewport3D() {
         }
 
         const filter = selectionFilterRef.current;
+        const solidFid = solidHit
+          ? (solidHit.object.userData.featureId as string)
+          : "";
+        const pickAsFace =
+          !!solidHit &&
+          (filter === "face" ||
+            layerCreatePickRef.current === "face" ||
+            bodyClickSelectsFace(filter, store.sceneSelection, solidFid));
+        if (pickAsFace && filter === "body") {
+          store.setSelectionFilter("face");
+        }
 
         // Sketch filter: only profile lines; ignore solids.
         if (filter === "sketch") {
           // fall through to sketch pick below
-        } else if (
-          solidHit &&
-          (filter === "face" || layerCreatePickRef.current === "face")
-        ) {
+        } else if (solidHit && pickAsFace) {
           const fid = solidHit.object.userData.featureId as string;
           const groups = solidHit.object.userData.faceGroups as
             | Int32Array
@@ -2124,6 +2142,7 @@ export function Viewport3D() {
                   hitNormal: hitN,
                   continuityHint,
                   radiusMm: info?.radius,
+                  frame: info?.frame ?? undefined,
                 },
               );
             }
@@ -2286,6 +2305,86 @@ export function Viewport3D() {
         paintSelection(solidMeshesRef.current, wireframeRef.current);
       }
     };
+    const clearFaceHover = () => {
+      disposeObject3D(faceHoverRef.current, scene);
+      faceHoverRef.current = null;
+      hoveredFaceKeyRef.current = null;
+    };
+    const updateFaceHover = (clientX: number, clientY: number) => {
+      const filter = selectionFilterRef.current;
+      const items = sceneSelectionRef.current;
+      const allowFacePick = layerCreatePickRef.current === "face";
+      if (
+        filter !== "face" &&
+        filter !== "body" &&
+        !allowFacePick
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+        -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+      );
+      const raycaster = new THREE.Raycaster();
+      syncCamera();
+      raycaster.setFromCamera(ndc, camera);
+      const solidHits = raycaster.intersectObjects(
+        solidMeshesRef.current,
+        false,
+      );
+      const solidHit = solidHits.find(
+        (h) => typeof h.object.userData.featureId === "string",
+      );
+      if (!solidHit) {
+        clearFaceHover();
+        return;
+      }
+      const fid = solidHit.object.userData.featureId as string;
+      if (
+        !allowFacePick &&
+        !shouldHoverFace(filter, items, fid)
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const groups = solidHit.object.userData.faceGroups as
+        | Int32Array
+        | undefined;
+      const faceRef = faceRefFromHit(
+        fid,
+        groups,
+        solidHit.faceIndex ?? undefined,
+      );
+      if (!faceRef) {
+        clearFaceHover();
+        return;
+      }
+      const selected = selectedFaceRef.current;
+      if (
+        selected &&
+        selected.featureId === faceRef.featureId &&
+        selected.faceKey === faceRef.faceKey
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const key = `${faceRef.featureId}:${faceRef.faceKey}`;
+      if (hoveredFaceKeyRef.current === key) return;
+      clearFaceHover();
+      const overlay = buildFaceHighlightMesh(
+        solidHit.object as THREE.Mesh,
+        groups,
+        faceRef.faceKey,
+        false,
+        "hover",
+      );
+      if (!overlay) return;
+      scene.add(overlay);
+      faceHoverRef.current = overlay;
+      hoveredFaceKeyRef.current = key;
+    };
     const onMove = (e: PointerEvent) => {
       if (!dragging) {
         const store = useCadStore.getState();
@@ -2300,6 +2399,7 @@ export function Viewport3D() {
             setHoverFeatureId(null);
             paintSelection(solidMeshesRef.current, wireframeRef.current);
           }
+          clearFaceHover();
           return;
         }
         const rect = renderer.domElement.getBoundingClientRect();
@@ -2323,6 +2423,7 @@ export function Viewport3D() {
           setHoverFeatureId(next);
           paintSelection(solidMeshesRef.current, wireframeRef.current);
         }
+        updateFaceHover(e.clientX, e.clientY);
         return;
       }
       const dx = e.clientX - lx;
@@ -2535,6 +2636,7 @@ export function Viewport3D() {
     };
     const onContextMenu = (e: Event) => e.preventDefault();
     const onLeave = () => {
+      if (!dragging) clearFaceHover();
       if (!hoverFeatureIdRef.current) return;
       hoverFeatureIdRef.current = null;
       paintHoverRef.current = null;
@@ -2566,6 +2668,9 @@ export function Viewport3D() {
       host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("wheel", onWheel);
       host.removeEventListener("contextmenu", onContextMenu);
+      disposeObject3D(faceHoverRef.current, scene);
+      faceHoverRef.current = null;
+      hoveredFaceKeyRef.current = null;
       scheduleRebuildRef.current = null;
       sketchLinesRef.current = [];
       disposeLineObjects(scene, lineViewLinesRef.current);
@@ -2861,6 +2966,9 @@ export function Viewport3D() {
   // Face highlight overlay for every selected face.
   useEffect(() => {
     const scene = sceneRef.current;
+    disposeObject3D(faceHoverRef.current, scene);
+    faceHoverRef.current = null;
+    hoveredFaceKeyRef.current = null;
     disposeObject3D(faceHighlightRef.current, scene);
     faceHighlightRef.current = null;
     if (!scene) return;

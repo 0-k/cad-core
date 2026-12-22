@@ -72,6 +72,7 @@ export function Toolbar() {
   const doc = useCadStore((s) => s.doc);
   const mode = useCadStore((s) => s.mode);
   const setMode = useCadStore((s) => s.setMode);
+  const beginSketch = useCadStore((s) => s.beginSketch);
   const simulation = useCadStore((s) => s.simulation);
   const msg = useMessages();
 
@@ -203,7 +204,7 @@ export function Toolbar() {
             }
             onWake={() => {
               if (g.id === "solid") setMode("3d");
-              if (g.id === "draw") setMode("2d");
+              if (g.id === "draw") beginSketch();
               pinGroup(g.id);
             }}
             onKeepMenu={() => keepGroupOpen(g.id)}
@@ -243,7 +244,7 @@ export function Toolbar() {
           type="button"
           className={mode === "2d" ? "active" : ""}
           aria-pressed={mode === "2d"}
-          onClick={() => setMode("2d")}
+          onClick={() => beginSketch()}
         >
           2D
         </button>

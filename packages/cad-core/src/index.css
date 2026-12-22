@@ -331,6 +331,25 @@ button[data-has-sub="true"] {
   min-height: 120px;
 }
 
+.left-rail .layer-action-panel {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+
+.left-rail .layer-action-panel.layer-panel--collapsed,
+.left-rail .layer-action-panel.feature-panel--collapsed {
+  flex: 0 0 auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.layer-action-children {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0 0 2px 4px;
+}
+
 .left-rail .layer-panel.layer-panel--collapsed {
   max-height: none;
   min-height: 0;
@@ -436,8 +455,11 @@ button[data-has-sub="true"] {
 }
 
 .feature-panel {
-  border-top: 1px solid var(--line);
   flex: 1;
+}
+
+.layer-action-panel.feature-panel {
+  border-top: 0;
 }
 
 .feature-tab-switch {

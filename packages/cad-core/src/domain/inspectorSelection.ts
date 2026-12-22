@@ -47,6 +47,8 @@ export type SelectedFaceInfo = {
   hitNormal?: { x: number; y: number; z: number };
   continuityHint?: "G0" | "G1" | "G2" | "planar";
   radiusMm?: number;
+  /** Planar face frame when OCCT resolved origin + u/v/n. */
+  frame?: import("./planeFrame").PlaneFrame;
 };
 
 export type InspectorFaceType = "planar" | "cylindrical" | "other";
