@@ -105,7 +105,7 @@ export function HelpOverlay({
               >
                 {LOCALES.map((item) => (
                   <option key={item.code} value={item.code}>
-                    {item.label}
+                    {item.short}
                   </option>
                 ))}
               </SelectNative>

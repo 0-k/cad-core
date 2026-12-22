@@ -45,16 +45,16 @@ describe("NeutralHeader language dropdown", () => {
     cleanup();
   });
 
-  it("lists locales and persists a language change immediately", () => {
+  it("lists locale codes and persists a language change immediately", () => {
     render(<NeutralHeader />);
     const select = screen.getByRole("combobox", { name: "Language" });
     expect((select as HTMLSelectElement).value).toBe("en");
     expect(
-      screen.getByRole("option", { name: "English" }),
-    ).toBeTruthy();
+      [...select.querySelectorAll("option")].map((el) => el.textContent),
+    ).toEqual(["en", "se", "de", "fr", "fi"]);
     expect(
-      screen.getByRole("option", { name: "Deutsch" }),
-    ).toBeTruthy();
+      (screen.getByRole("option", { name: "se" }) as HTMLOptionElement).value,
+    ).toBe("sv");
 
     fireEvent.change(select, { target: { value: "de" } });
     expect(document.documentElement.lang).toBe("de");
@@ -63,5 +63,7 @@ describe("NeutralHeader language dropdown", () => {
     expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe(
       "de",
     );
+    expect(screen.getByRole("option", { name: "de" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Deutsch" })).toBeNull();
   });
 });

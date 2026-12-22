@@ -10,12 +10,13 @@ export function localeEventName(): string {
   return localeStorageKey();
 }
 
+/** Display codes in the header dropdown (Swedish shows `se`, value stays `sv`). */
 export const LOCALES = [
-  { code: "en", label: "English" },
-  { code: "de", label: "Deutsch" },
-  { code: "sv", label: "Svenska" },
-  { code: "fi", label: "Suomi" },
-  { code: "fr", label: "Français" },
+  { code: "en", short: "en", label: "English" },
+  { code: "sv", short: "se", label: "Svenska" },
+  { code: "de", short: "de", label: "Deutsch" },
+  { code: "fr", short: "fr", label: "Français" },
+  { code: "fi", short: "fi", label: "Suomi" },
 ] as const;
 
 export type Locale = (typeof LOCALES)[number]["code"];
