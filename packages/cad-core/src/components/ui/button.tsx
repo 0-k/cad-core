@@ -15,7 +15,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-black/5 text-[var(--ink)]",
         toolbar:
-          "h-8 w-8 rounded-md border border-transparent bg-transparent text-inherit hover:bg-[#2e2c28] hover:border-[#4a4740] data-[active=true]:bg-[#2e2c28] data-[active=true]:border-[#4a4740] data-[active=true]:text-[#8eb6ff]",
+          "h-auto min-h-8 min-w-8 w-auto rounded-md border border-transparent bg-transparent text-inherit hover:bg-[#2e2c28] hover:border-[#4a4740] data-[active=true]:bg-[#2e2c28] data-[active=true]:border-[#4a4740] data-[active=true]:text-[#8eb6ff] whitespace-normal",
         outline:
           "border border-[var(--line)] bg-transparent hover:bg-black/5",
       },
@@ -23,7 +23,7 @@ const buttonVariants = cva(
         default: "h-9 px-3 py-2",
         sm: "h-8 rounded-md px-2.5 text-xs",
         icon: "h-8 w-8",
-        toolbar: "h-8 w-8 p-0",
+        toolbar: "h-auto w-auto p-0",
       },
     },
     defaultVariants: {

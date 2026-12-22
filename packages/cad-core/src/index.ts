@@ -13,6 +13,7 @@ export {
   getViewport3dHooks,
   hasCloudDrawer,
   HeaderSlot,
+  LanguageSwitcher,
   mergeDocLifecycle,
   mergeStoreSlices,
   NeutralHeader,

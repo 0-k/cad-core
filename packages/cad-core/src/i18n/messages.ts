@@ -333,6 +333,11 @@ const en: CadMessages = {
       "Hide this layer's plane fill and outline; keep lines and objects",
     layerVisShowOnlyThis: "Show only this layer & content",
     layerVisShowAll: "Show all layers",
+    language: "Language",
+    toolButtonDisplay: "Tool buttons",
+    toolButtonDisplayIcons: "Icons only",
+    toolButtonDisplayIconsAndText: "Text and icons",
+    toolButtonDisplayText: "Text only",
   },
 };
 
@@ -651,6 +656,11 @@ const de: CadMessages = {
       "Nur Füllung und Umriss ausblenden; Linien und Objekte bleiben",
     layerVisShowOnlyThis: "Nur diese Ebene und Inhalt zeigen",
     layerVisShowAll: "Alle Ebenen einblenden",
+    language: "Sprache",
+    toolButtonDisplay: "Werkzeugschaltflächen",
+    toolButtonDisplayIcons: "Nur Symbole",
+    toolButtonDisplayIconsAndText: "Text und Symbole",
+    toolButtonDisplayText: "Nur Text",
   },
 };
 
@@ -969,6 +979,11 @@ const sv: CadMessages = {
       "Dölj planfyllning och kontur; linjer och objekt syns",
     layerVisShowOnlyThis: "Visa endast detta lager och innehåll",
     layerVisShowAll: "Visa alla lager",
+    language: "Språk",
+    toolButtonDisplay: "Verktygsknappar",
+    toolButtonDisplayIcons: "Endast ikoner",
+    toolButtonDisplayIconsAndText: "Text och ikoner",
+    toolButtonDisplayText: "Endast text",
   },
 };
 
@@ -1287,6 +1302,11 @@ const fi: CadMessages = {
       "Piilota täyttö ja ääriviiva; viivat ja objektit jäävät",
     layerVisShowOnlyThis: "Näytä vain tämä taso ja sisältö",
     layerVisShowAll: "Näytä kaikki tasot",
+    language: "Kieli",
+    toolButtonDisplay: "Työkalupainikkeet",
+    toolButtonDisplayIcons: "Vain kuvakkeet",
+    toolButtonDisplayIconsAndText: "Teksti ja kuvakkeet",
+    toolButtonDisplayText: "Vain teksti",
   },
 };
 
@@ -1605,6 +1625,11 @@ const fr: CadMessages = {
       "Masquer le remplissage et le contour ; conserver lignes et objets",
     layerVisShowOnlyThis: "Afficher seulement ce calque et son contenu",
     layerVisShowAll: "Afficher tous les calques",
+    language: "Langue",
+    toolButtonDisplay: "Boutons d’outils",
+    toolButtonDisplayIcons: "Icônes uniquement",
+    toolButtonDisplayIconsAndText: "Texte et icônes",
+    toolButtonDisplayText: "Texte uniquement",
   },
 };
 

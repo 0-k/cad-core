@@ -31,8 +31,12 @@ describe("core-only shell (no product register)", () => {
 
   it("renders a generic header with configurable title and no logo", () => {
     const { container } = render(<HeaderSlot />);
-    expect(screen.getByRole("banner").textContent).toMatch(/CAD/);
+    expect(
+      screen.getByRole("banner").querySelector(".core-header__title")
+        ?.textContent,
+    ).toBe("CAD");
     expect(screen.getByRole("button", { name: "Help" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Language" })).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("svg.brand-logo")).toBeNull();
     assertNoBrand(container);
@@ -65,7 +69,10 @@ describe("core-only shell (no product register)", () => {
         }}
       />,
     );
-    expect(screen.getByRole("banner").textContent).toMatch(/CAD/);
+    expect(
+      screen.getByRole("banner").querySelector(".core-header__title")
+        ?.textContent,
+    ).toBe("CAD");
     expect(screen.getByRole("heading", { name: "CAD" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "New project" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open project" })).toBeTruthy();

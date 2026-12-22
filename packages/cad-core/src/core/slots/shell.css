@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   height: var(--brand-bar-height, 37px);
   padding: 0 8px 0 12px;
   border-bottom: 1px solid var(--line, #d5d8d4);
@@ -24,7 +24,9 @@
 .core-header__actions {
   display: flex;
   align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .core-header__help {
@@ -36,6 +38,18 @@
 .core-header__help:hover {
   color: var(--ink, #171918);
   background: var(--panel-active, #e4e6e3);
+}
+
+.core-header__locale {
+  height: 24px;
+  max-width: 9.5rem;
+  padding: 0 6px;
+  border: 1px solid var(--line, #d5d8d4);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: 500 12px/1 var(--font-ui, system-ui, sans-serif);
+  cursor: pointer;
 }
 
 .core-launch {
