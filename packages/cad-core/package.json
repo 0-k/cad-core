@@ -58,6 +58,7 @@
     "test": "vitest run --passWithNoTests",
     "test:topology": "tsx src/domain/topology.selftest.ts",
     "test:face-offset": "tsx src/kernel/occtFaceOffset.selftest.ts",
+    "test:shell": "tsx src/kernel/occtShell.selftest.ts",
     "test:edge-move": "tsx src/kernel/occtEdgeMove.selftest.ts",
     "test:surface": "tsx src/kernel/occtSurface.selftest.ts",
     "test:nurbs": "tsx src/kernel/occtNurbs.selftest.ts",

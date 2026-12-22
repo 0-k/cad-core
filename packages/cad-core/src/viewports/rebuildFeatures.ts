@@ -208,11 +208,17 @@ export function hashFeatureSolid(doc: CadDocument, f: CadFeature): string | null
   }
   if (f.kind === "shell") {
     const t = resolveMm(doc, f.thicknessMm, f.thicknessParamId);
+    const keys = (f.openFaceKeys ?? []).filter(Boolean).join(",");
     const faces =
       f.faceIndices && f.faceIndices.length > 0
         ? f.faceIndices.join(",")
         : "closed";
-    return `sh:${f.id}:${f.sourceFeatureId}:${t}:${faces}:${f.suppressed ? 1 : 0}:${params}`;
+    const dir = f.direction === "outward" ? "out" : "in";
+    // Legacy hash: inward + no face keys (saved BREP caches still hit).
+    if (dir === "in" && !keys) {
+      return `sh:${f.id}:${f.sourceFeatureId}:${t}:${faces}:${f.suppressed ? 1 : 0}:${params}`;
+    }
+    return `sh:${f.id}:${f.sourceFeatureId}:${t}:${dir}:${keys}:${faces}:${f.suppressed ? 1 : 0}:${params}`;
   }
   if (f.kind === "thicken") {
     const d = resolveMm(doc, f.distanceMm, f.distanceParamId);
@@ -842,8 +848,12 @@ function labelFor(
     return `${f.name ?? "Pipe"} Ø${f.radiusMm * 2}${tag}`;
   if (f.kind === "mirror")
     return `${f.name ?? "Mirror"} ${f.plane}${tag}`;
-  if (f.kind === "shell")
-    return `${f.name ?? "Shell"} ${f.thicknessMm} mm${tag}`;
+  if (f.kind === "shell") {
+    const dir = f.direction === "outward" ? " out" : "";
+    const n = f.openFaceKeys?.length || f.faceIndices?.length || 0;
+    const open = n > 0 ? ` ${n} open` : "";
+    return `${f.name ?? "Shell"} ${f.thicknessMm} mm${dir}${open}${tag}`;
+  }
   if (f.kind === "thicken")
     return `${f.name ?? "Thicken"} ${f.distanceMm} mm${tag}`;
   if (f.kind === "draft")
@@ -1391,8 +1401,17 @@ async function solidFromFeatureDetailed(
     const src = shapes.get(f.sourceFeatureId);
     if (!src) return { solid: null, error: "Missing source solid for shell" };
     const t = resolveMm(doc, f.thicknessMm, f.thicknessParamId);
-    const result = await occtShellSolid(src, t, f.faceIndices);
-    if (!result) return { solid: null, error: "OCCT shell failed" };
+    const result = await occtShellSolid(src, t, {
+      faceIndices: f.faceIndices,
+      openFaceKeys: f.openFaceKeys,
+      direction: f.direction === "outward" ? "outward" : "inward",
+    });
+    if (!result) {
+      return {
+        solid: null,
+        error: "OCCT shell failed (thickness, direction, or open faces)",
+      };
+    }
     shapes.set(f.id, result.shape);
     return {
       solid: {

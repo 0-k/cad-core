@@ -102,6 +102,8 @@ import {
 } from "./meshFromDocument";
 import { meshXyPlanProjection } from "./meshPlanProjection";
 import { rebuildFeatureSolids, terminalFeatureSolids } from "./rebuildFeatures";
+
+const EMPTY_SHELL_KEYS: string[] = [];
 import { triggerDownload } from "../io/json";
 import {
   disposeLineObjects,
@@ -602,6 +604,14 @@ export function Viewport3D() {
   const filletFeatureId = edgePickActive ? activeFeature.id : null;
   const edgePickLabel =
     activeFeature?.kind === "chamfer" ? "chamfer" : "fillet";
+  const shellPickActive = activeFeature?.kind === "shell";
+  const shellPickSourceId = shellPickActive
+    ? activeFeature.sourceFeatureId
+    : null;
+  const shellOpenFaceKeys = shellPickActive
+    ? (activeFeature.openFaceKeys ?? EMPTY_SHELL_KEYS)
+    : EMPTY_SHELL_KEYS;
+  const shellFeatureId = shellPickActive ? activeFeature.id : null;
   const stepInputRef = useRef<HTMLInputElement>(null);
 
   /** Exclude brepCache so writing cache after rebuild does not remount WebGL. */
@@ -691,11 +701,14 @@ export function Viewport3D() {
     const meshes: THREE.Mesh[] = [];
     const edgeLines: THREE.Line[] = [];
     const sketchLines: THREE.Line[] = [];
+    const shellFaceOverlays: THREE.Mesh[] = [];
     let sheetMesh: THREE.Mesh | null = null;
     const layerPlaneObjs: THREE.Object3D[] = [];
     layerPlaneObjsRef.current = layerPlaneObjs;
     let pickEdges: OcctEdgePolyline[] | null = null;
     let pickFilletId: string | null = null;
+    let pickShellId: string | null = null;
+    let pickShellSourceId: string | null = null;
     let sketchDrag:
       | { startY: number; mode: "extrude" | "revolve"; previewId: string }
       | null = null;
@@ -759,6 +772,14 @@ export function Viewport3D() {
         (line.material as THREE.Material).dispose();
       }
       edgeLines.length = 0;
+      for (const overlay of shellFaceOverlays) {
+        scene.remove(overlay);
+        overlay.geometry.dispose();
+        (overlay.material as THREE.Material).dispose();
+      }
+      shellFaceOverlays.length = 0;
+      pickShellId = null;
+      pickShellSourceId = null;
       for (const line of sketchLines) {
         scene.remove(line);
         line.geometry.dispose();
@@ -1104,6 +1125,45 @@ export function Viewport3D() {
           tris += s.mesh.indices.length / 3;
           if (s.engine !== "mesh") occtN += 1;
         }
+        if (shellFeatureId && shellPickSourceId) {
+          const srcSolid = solids.find(
+            (s) => s.featureId === shellPickSourceId,
+          );
+          if (srcSolid) {
+            let pickMesh = meshes.find(
+              (m) => m.userData.featureId === shellPickSourceId,
+            );
+            if (!pickMesh) {
+              pickMesh = addMesh(
+                scene,
+                srcSolid.mesh,
+                0x93c5fd,
+                srcSolid.featureId,
+              );
+              const mat = pickMesh.material as THREE.MeshPhysicalMaterial;
+              mat.transparent = true;
+              mat.opacity = 0.001;
+              mat.depthWrite = false;
+              pickMesh.renderOrder = 18;
+              pickMesh.userData.isShellPickOverlay = true;
+              meshes.push(pickMesh);
+            }
+            pickShellId = shellFeatureId;
+            pickShellSourceId = shellPickSourceId;
+            for (const key of shellOpenFaceKeys) {
+              const hl = buildFaceHighlightMesh(
+                pickMesh,
+                pickMesh.userData.faceGroups as Int32Array | undefined,
+                key,
+                false,
+              );
+              if (!hl) continue;
+              hl.userData.isShellOpenFace = true;
+              scene.add(hl);
+              shellFaceOverlays.push(hl);
+            }
+          }
+        }
         registerMeshes();
         paintSelection(meshes, wireframeRef.current);
         if (edges && edges.length > 0 && filletFeatureId) {
@@ -1118,6 +1178,10 @@ export function Viewport3D() {
           paintEdgeSelection(filletEdgeIndices);
           setHint(
             `${visible.length} feature(s) · ${tris} tris · click edges to ${edgePickLabel} (${edges.length})`,
+          );
+        } else if (pickShellId) {
+          setHint(
+            `Shell: click faces to open (${shellOpenFaceKeys.length} open)`,
           );
         } else {
           const failN = Object.values(statuses).filter(
@@ -1839,6 +1903,36 @@ export function Viewport3D() {
         const raycaster = new THREE.Raycaster();
         syncCamera();
         raycaster.setFromCamera(ndc, camera);
+        if (pickShellId && pickShellSourceId) {
+          const overlayMeshes = solidMeshesRef.current.filter(
+            (m) =>
+              m.userData.isShellPickOverlay === true ||
+              m.userData.featureId === pickShellSourceId,
+          );
+          const overlayHits = raycaster.intersectObjects(overlayMeshes, false);
+          const overlayHit = overlayHits.find(
+            (h) => typeof h.object.userData.featureId === "string",
+          );
+          if (overlayHit) {
+            const groups = overlayHit.object.userData.faceGroups as
+              | Int32Array
+              | undefined;
+            const faceRef = faceRefFromHit(
+              pickShellSourceId,
+              groups,
+              overlayHit.faceIndex ?? undefined,
+            );
+            if (faceRef) {
+              store.toggleShellOpenFace(
+                pickShellId,
+                faceRef.faceKey,
+                faceRef.faceIndex,
+              );
+              setHint(`Face ${faceRef.faceKey} toggled for shell`);
+              return;
+            }
+          }
+        }
         const solidHits = raycaster.intersectObjects(
           solidMeshesRef.current,
           false,
@@ -2400,6 +2494,9 @@ export function Viewport3D() {
     filletFeatureId,
     filletEdgeIndices,
     edgePickLabel,
+    shellPickSourceId,
+    shellFeatureId,
+    shellOpenFaceKeys,
   ]);
 
   // Update sketch selection colors in place (no camera move).

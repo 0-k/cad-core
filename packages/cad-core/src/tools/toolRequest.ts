@@ -403,7 +403,7 @@ export function toolGuide(
         {
           id: "thickness",
           label: "Thickness",
-          body: "Enter shell thickness (mm). Uses the active solid.",
+          body: "Enter wall thickness (mm) on the active solid. Then click faces in 3D to open (0 = closed cavity). Inward/outward is in Features.",
           input: { kind: "number", placeholder: "e.g. 2" },
         },
       ],

@@ -526,6 +526,39 @@ export function SolidFilletIcon({ size = 16, ...props }: LucideProps) {
   );
 }
 
+/** Shell — isometric hollow box (open top, inner wall). */
+export function SolidShellIcon({ size = 16, ...props }: LucideProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path
+        d="M5 17 V10 L12 6 L19 10 V17 L12 21 Z"
+        fill="currentColor"
+        fillOpacity={0.1}
+      />
+      <path d="M5 17 L12 13 L19 17" />
+      <path d="M5 10 L12 13 L19 10" />
+      <path d="M12 6 V13" />
+      <path
+        d="M8.5 15.2 L12 13.3 L15.5 15.2 L12 17.2 Z"
+        fill="none"
+        strokeDasharray="2 1.75"
+      />
+      <path d="M8.5 15.2 V12.4 L12 10.6 L15.5 12.4" strokeDasharray="2 1.75" />
+    </svg>
+  );
+}
+
 /** Chamfer — isometric corner with beveled edge. */
 export function SolidChamferIcon({ size = 16, ...props }: LucideProps) {
   return (

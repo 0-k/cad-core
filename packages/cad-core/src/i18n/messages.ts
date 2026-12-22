@@ -92,6 +92,11 @@ const en: CadMessages = {
       label: "Fillet",
       tooltip: "Fillet edges on the active solid feature",
     },
+    shell: {
+      label: "Shell",
+      tooltip:
+        "Hollow the active solid with a wall thickness; click faces to open",
+    },
     cut: {
       label: "Cut",
       tooltip: "Boolean cut of the last two solid features",
@@ -343,6 +348,11 @@ const de: CadMessages = {
       label: "Verrundung",
       tooltip: "Kanten am aktiven Volumen verrunden",
     },
+    shell: {
+      label: "Schale",
+      tooltip:
+        "Aktives Volumen aushöhlen (Wandstärke); Flächen anklicken zum Öffnen",
+    },
     cut: {
       label: "Schneiden",
       tooltip: "Boolescher Schnitt der letzten beiden Volumen",
@@ -589,6 +599,11 @@ const sv: CadMessages = {
     fillet: {
       label: "Filé",
       tooltip: "Filékanter på aktiv solidfunktion",
+    },
+    shell: {
+      label: "Skal",
+      tooltip:
+        "Holka ur den aktiva soliden med en väggtjocklek; klicka ytor för att öppna",
     },
     cut: {
       label: "Skär",
@@ -837,6 +852,11 @@ const fi: CadMessages = {
       label: "Pyöristys",
       tooltip: "Pyöristä aktiivisen kiinteän ominaisuuden reunat",
     },
+    shell: {
+      label: "Kuori",
+      tooltip:
+        "Onteloi aktiivinen kappale seinämäpaksuudella; avaa pinnat napsauttamalla",
+    },
     cut: {
       label: "Leikkaus",
       tooltip: "Kahden viimeisen kiinteän ominaisuuden boolean-leikkaus",
@@ -1083,6 +1103,11 @@ const fr: CadMessages = {
     fillet: {
       label: "Congé",
       tooltip: "Congé sur les arêtes de la fonction solide active",
+    },
+    shell: {
+      label: "Coque",
+      tooltip:
+        "Évider le solide actif avec une épaisseur de paroi ; cliquer les faces à ouvrir",
     },
     cut: {
       label: "Couper",

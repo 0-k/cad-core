@@ -587,6 +587,13 @@ button[data-has-sub="true"] {
   font-size: 12px;
 }
 
+.feat-kind-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
 .feat-badge {
   width: 8px;
   height: 8px;

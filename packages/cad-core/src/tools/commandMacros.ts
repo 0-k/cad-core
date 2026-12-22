@@ -24,6 +24,7 @@ export type MacroStore = {
   ) => void;
   addFilletOnActive: (radiusMm: number) => void;
   addChamferOnActive: (distanceMm: number) => void;
+  addShellOnActive: (thicknessMm: number) => void;
   addMirrorOnActive: (plane?: SketchPlaneId) => void;
   addPipeFromSelection: (pathEntityIds: string[], radiusMm: number) => void;
   setStatusMessage: (msg: string) => void;
@@ -223,6 +224,17 @@ export function runCommandMacros(line: string, store: MacroStore): boolean {
       continue;
     }
 
+    if (cmd === "SHELL") {
+      const parsed = parseArgs(args.slice(0, 1), scope);
+      if (!parsed.ok || parsed.nums.length < 1) {
+        store.setStatusMessage("SHELL needs thickness (mm)");
+        return true;
+      }
+      store.addShellOnActive(parsed.nums[0]!);
+      messages.push(`Shell ${parsed.nums[0]} mm`);
+      continue;
+    }
+
     if (cmd === "MIRROR") {
       const planeRaw = (args[0] ?? "front").toLowerCase();
       const plane: SketchPlaneId =
@@ -247,7 +259,7 @@ export function runCommandMacros(line: string, store: MacroStore): boolean {
 
     if (cmd === "HELP" || cmd === "?") {
       store.setStatusMessage(
-        "Macros: RECT w h · CIRCLE r · EXTRUDE d · PATTERN cx cy [sx sy] · FILLET r · CHAMFER d · MIRROR [top|front|side] · PIPE r — chain with ;",
+        "Macros: RECT w h · CIRCLE r · EXTRUDE d · PATTERN cx cy [sx sy] · FILLET r · CHAMFER d · SHELL t · MIRROR [top|front|side] · PIPE r — chain with ;",
       );
       return true;
     }

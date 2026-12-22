@@ -1,6 +1,70 @@
 # HANDOFF
 
-## Bob-inspired cad-mcp upgrades (this PR)
+## 3D Shell feature (this PR)
+
+### Goal
+
+Add a parametric 3D **Shell** (hollow solid) feature in `packages/cad-core`:
+wall thickness, inward/outward direction, optional open faces, OCCT
+`MakeThickSolid` rebuild, toolbar/inspector/feature-tree UI, and tests.
+Keep cad-core host-neutral. Review-only PR; do not merge or publish.
+Do not touch `crates/` or `packages/cad-mcp`.
+
+### Done so far
+
+- Domain: `ShellFeature` keeps `sourceFeatureId` (same body ref as fillet/
+  chamfer). Added `direction` (`inward` | `outward`, default inward),
+  `openFaceKeys` (FaceRef keys), and kept legacy `faceIndices`.
+  Migrate maps aliases `targetBodyId` → `sourceFeatureId` and
+  `thickness` → `thicknessMm`. Older inward+index hashes still hit BREP cache.
+- OCCT: closed shells offset+cut (negative offset inward, positive outward)
+  so the result is the wall solid, not the inner core. Open faces call
+  `MakeThickSolidByJoin` via occt-wasm `shell` (positive thickness = inward
+  on that API) and resolve faces by `openFaceKeys` then legacy indices.
+  Failed shells surface a feature-tree error and do not consume the prior body.
+- UI: custom `SolidShellIcon`, i18n (en/de/sv/fi/fr), Shell inspector
+  (thickness, inward/outward, open-face chips, 3D face pick, Apply/Cancel),
+  feature-tree kind icons, `SHELL t` command macro.
+- Tests: `features.shell.test.ts` (domain/normalize/hash), geometry
+  regression (closed inward/outward + open-top keys), `occtShell.selftest.ts`.
+
+### Files that matter
+
+- `packages/cad-core/src/domain/types.ts` — `ShellFeature` / `ShellDirection`
+- `packages/cad-core/src/domain/features.ts` — create/normalize/offset sign
+- `packages/cad-core/src/domain/migrate.ts`
+- `packages/cad-core/src/domain/features.shell.test.ts`
+- `packages/cad-core/src/kernel/occtGeometry.ts` — `shellSolid`
+- `packages/cad-core/src/kernel/occtClient.ts` — `occtShellSolid`
+- `packages/cad-core/src/kernel/occtShell.selftest.ts`
+- `packages/cad-core/src/viewports/rebuildFeatures.ts`
+- `packages/cad-core/src/viewports/Viewport3D.tsx` — face pick overlay
+- `packages/cad-core/src/ui/FeaturePanel.tsx` — ShellParams + tree icons
+- `packages/cad-core/src/tools/icons.tsx` — `SolidShellIcon`
+- `packages/cad-core/src/i18n/messages.ts`
+
+### Next 2 steps
+
+1. Click-through: extrude a box, Shell 2 mm inward, pick the top face, confirm
+   an open-top cup; fillet an edge on the shelled result.
+2. Confirm a pre-existing JSON with `{ kind: "shell", sourceFeatureId, thicknessMm, faceIndices }` still opens and rebuilds.
+
+### Open questions
+
+- Body ref stays `sourceFeatureId` (fillet/chamfer convention). Aliases
+  `targetBodyId` / `thickness` are accepted on migrate only — should new
+  writes also emit those aliases?
+- Apply/Cancel in the inspector finish pick mode / undo the last history
+  step; they do not use a separate draft buffer. Is that enough, or should
+  Shell stay uncommitted until Apply?
+- Open-face pick rays against the source overlay so keys stay stable after
+  the shell rebuilds. Outward shells can look slightly offset from the
+  result skin.
+
+---
+
+
+## Bob-inspired cad-mcp upgrades (previous)
 
 ### Goal
 

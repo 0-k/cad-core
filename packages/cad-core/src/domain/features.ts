@@ -17,6 +17,7 @@ import type {
   PatternFeature,
   PipeFeature,
   RevolveFeature,
+  ShellDirection,
   ShellFeature,
   SketchFeature,
   SketchArray,
@@ -238,20 +239,126 @@ export function createMirrorFeature(
   };
 }
 
+export type ShellFeatureOpts = {
+  direction?: ShellDirection;
+  openFaceKeys?: string[];
+  faceIndices?: number[];
+};
+
 export function createShellFeature(
   sourceFeatureId: string,
-  thicknessMm: number,
-  faceIndices?: number[],
+  thicknessMm = 2,
+  faceIndicesOrOpts?: number[] | ShellFeatureOpts,
 ): ShellFeature {
-  return {
+  const opts = Array.isArray(faceIndicesOrOpts)
+    ? { faceIndices: faceIndicesOrOpts }
+    : (faceIndicesOrOpts ?? {});
+  const mag = Math.abs(thicknessMm);
+  const feature: ShellFeature = {
     id: newId("feat"),
     kind: "shell",
     name: "Shell",
     sourceFeatureId,
-    thicknessMm,
-    faceIndices:
-      faceIndices && faceIndices.length > 0 ? [...faceIndices] : undefined,
+    thicknessMm: mag > 1e-12 ? mag : 2,
+    direction: opts.direction === "outward" ? "outward" : "inward",
   };
+  if (opts.openFaceKeys && opts.openFaceKeys.length > 0) {
+    feature.openFaceKeys = uniqueStrings(opts.openFaceKeys);
+  }
+  if (opts.faceIndices && opts.faceIndices.length > 0) {
+    feature.faceIndices = [...opts.faceIndices];
+  }
+  return feature;
+}
+
+function uniqueStrings(values: string[]): string[] {
+  return [...new Set(values.filter((k) => typeof k === "string" && k.length > 0))];
+}
+
+export function shellDirectionOf(
+  f: Pick<ShellFeature, "direction">,
+): ShellDirection {
+  return f.direction === "outward" ? "outward" : "inward";
+}
+
+/** Signed OCCT thick-solid offset: negative = inward, positive = outward. */
+export function shellOffsetMm(
+  thicknessMm: number,
+  direction: ShellDirection = "inward",
+): number {
+  const mag = Math.abs(thicknessMm);
+  return direction === "outward" ? mag : -mag;
+}
+
+function asPositiveMm(value: unknown, fallback: number): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n) || Math.abs(n) < 1e-12) return fallback;
+  return Math.abs(n);
+}
+
+/**
+ * Normalize a shell feature from saved JSON.
+ * Maps aliases `targetBodyId` → `sourceFeatureId` and `thickness` → `thicknessMm`.
+ */
+export function normalizeShellFeature(
+  raw: CadFeature | Record<string, unknown>,
+): ShellFeature | null {
+  if (!raw || (raw as { kind?: unknown }).kind !== "shell") return null;
+  const r = raw as Record<string, unknown>;
+  const sourceFeatureId =
+    (typeof r.sourceFeatureId === "string" && r.sourceFeatureId) ||
+    (typeof r.targetBodyId === "string" && r.targetBodyId) ||
+    "";
+  const openFaceKeys = Array.isArray(r.openFaceKeys)
+    ? uniqueStrings(r.openFaceKeys as string[])
+    : [];
+  const faceIndices = Array.isArray(r.faceIndices)
+    ? (r.faceIndices as unknown[])
+        .map((n) => Math.floor(Number(n)))
+        .filter((n) => Number.isFinite(n) && n >= 0)
+    : [];
+  const feature: ShellFeature = {
+    id: typeof r.id === "string" ? r.id : "",
+    kind: "shell",
+    name: typeof r.name === "string" ? r.name : "Shell",
+    sourceFeatureId,
+    thicknessMm: asPositiveMm(r.thicknessMm ?? r.thickness, 2),
+    direction: r.direction === "outward" ? "outward" : "inward",
+  };
+  if (typeof r.thicknessParamId === "string" && r.thicknessParamId) {
+    feature.thicknessParamId = r.thicknessParamId;
+  }
+  if (openFaceKeys.length > 0) feature.openFaceKeys = openFaceKeys;
+  if (faceIndices.length > 0) feature.faceIndices = faceIndices;
+  if (r.suppressed) feature.suppressed = true;
+  return feature;
+}
+
+export function normalizeDocumentShellFeatures(doc: CadDocument): CadDocument {
+  if (!doc.features) return doc;
+  let changed = false;
+  const features = { ...doc.features };
+  for (const [id, f] of Object.entries(features)) {
+    if (f.kind !== "shell") continue;
+    const next = normalizeShellFeature(f);
+    if (!next) continue;
+    next.id = f.id || id;
+    const same =
+      next.sourceFeatureId === f.sourceFeatureId &&
+      next.thicknessMm === f.thicknessMm &&
+      (next.direction ?? "inward") === (f.direction ?? "inward") &&
+      JSON.stringify(next.openFaceKeys ?? []) ===
+        JSON.stringify(f.openFaceKeys ?? []) &&
+      JSON.stringify(next.faceIndices ?? []) ===
+        JSON.stringify(f.faceIndices ?? []) &&
+      !!next.suppressed === !!f.suppressed &&
+      next.thicknessParamId === f.thicknessParamId &&
+      (next.name ?? "Shell") === (f.name ?? "Shell");
+    if (same) continue;
+    features[id] = { ...f, ...next };
+    changed = true;
+  }
+  return changed ? { ...doc, features } : doc;
 }
 
 export function createThickenFeature(
@@ -632,8 +739,12 @@ export function featureLabel(f: CadFeature): string {
   if (f.kind === "sweep") return f.name ?? "Sweep";
   if (f.kind === "pipe") return `${f.name ?? "Pipe"} Ø${f.radiusMm * 2}`;
   if (f.kind === "mirror") return `${f.name ?? "Mirror"} ${f.plane}`;
-  if (f.kind === "shell")
-    return `${f.name ?? "Shell"} ${f.thicknessMm} mm`;
+  if (f.kind === "shell") {
+    const dir = f.direction === "outward" ? " out" : "";
+    const n = f.openFaceKeys?.length || f.faceIndices?.length || 0;
+    const open = n > 0 ? ` ${n} open` : "";
+    return `${f.name ?? "Shell"} ${f.thicknessMm} mm${dir}${open}`;
+  }
   if (f.kind === "thicken")
     return `${f.name ?? "Thicken"} ${f.distanceMm} mm`;
   if (f.kind === "draft")
