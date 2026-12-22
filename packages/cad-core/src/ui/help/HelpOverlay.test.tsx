@@ -30,6 +30,16 @@ describe("HelpOverlay", () => {
     expect(dialog.textContent).toMatch(/Document & parameters/);
     expect(screen.getByRole("tab", { name: "All" })).toBeTruthy();
     expect(screen.getByText("Select")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "2D Sketch", level: 4 }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Navigate", level: 4 }),
+    ).toBeTruthy();
+    const sketch = screen
+      .getByRole("dialog")
+      .querySelector('[data-help-chapter="draw"]');
+    expect(sketch?.querySelector('[data-help-id="line"]')).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "2D Sketch" }));
     expect(screen.getByText("Line")).toBeTruthy();

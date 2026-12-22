@@ -26,6 +26,7 @@ export function Panel({
 export function PanelHeader({
   title,
   actions,
+  tabs,
   className,
   /** When set, title becomes a collapse toggle for the panel body. */
   collapsed,
@@ -33,6 +34,8 @@ export function PanelHeader({
 }: {
   title: string;
   actions?: ReactNode;
+  /** Optional second header row (e.g. Layers / Parameters / Actions). */
+  tabs?: ReactNode;
   className?: string;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -41,33 +44,36 @@ export function PanelHeader({
   return (
     <div
       className={cn(
-        "panel-header flex shrink-0 items-center justify-between border-b border-[var(--line)] px-3 py-2.5 font-semibold",
+        "panel-header flex shrink-0 flex-col border-b border-[var(--line)] px-3 py-2.5 font-semibold",
         className,
       )}
     >
-      {collapsible ? (
-        <button
-          type="button"
-          className="panel-header-collapse inline-flex min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold text-inherit"
-          aria-expanded={!collapsed}
-          title={collapsed ? `Expand ${title}` : `Collapse ${title}`}
-          onClick={onToggleCollapsed}
-        >
-          {collapsed ? (
-            <ChevronRight size={14} aria-hidden className="shrink-0 opacity-70" />
-          ) : (
-            <ChevronDown size={14} aria-hidden className="shrink-0 opacity-70" />
-          )}
-          <span className="truncate">{title}</span>
-        </button>
-      ) : (
-        <span>{title}</span>
-      )}
-      {actions ? (
-        <div className="panel-header-actions flex items-center gap-0.5">
-          {actions}
-        </div>
-      ) : null}
+      <div className="panel-header-row flex items-center justify-between gap-1">
+        {collapsible ? (
+          <button
+            type="button"
+            className="panel-header-collapse inline-flex min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold text-inherit"
+            aria-expanded={!collapsed}
+            title={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+            onClick={onToggleCollapsed}
+          >
+            {collapsed ? (
+              <ChevronRight size={14} aria-hidden className="shrink-0 opacity-70" />
+            ) : (
+              <ChevronDown size={14} aria-hidden className="shrink-0 opacity-70" />
+            )}
+            <span className="truncate">{title}</span>
+          </button>
+        ) : (
+          <span>{title}</span>
+        )}
+        {actions ? (
+          <div className="panel-header-actions flex items-center gap-0.5">
+            {actions}
+          </div>
+        ) : null}
+      </div>
+      {tabs}
     </div>
   );
 }

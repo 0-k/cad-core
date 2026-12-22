@@ -410,4 +410,18 @@ export function filterHelpEntries(
   });
 }
 
+/** Overview chapters in filter-chip order, omitting empty groups. */
+export function groupHelpEntries(
+  entries: HelpRefEntry[],
+): Array<{ group: HelpRefGroupId; entries: HelpRefEntry[] }> {
+  return HELP_REF_GROUP_ORDER.filter(
+    (id): id is HelpRefGroupId => id !== "all",
+  )
+    .map((group) => ({
+      group,
+      entries: entries.filter((entry) => entry.group === group),
+    }))
+    .filter((chapter) => chapter.entries.length > 0);
+}
+
 /** Catalog group ids that Help still treats as first-class (minus split solid). */

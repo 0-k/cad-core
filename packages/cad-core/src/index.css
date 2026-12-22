@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./core/slots/shell.css";
 @source "./**/*.{js,jsx,ts,tsx}";
 
 :root {
@@ -207,9 +208,9 @@ body {
 }
 
 .tool-btn-label {
-  font-size: 9px;
+  font-size: 8px;
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.01em;
   color: inherit;
   text-align: center;
@@ -275,16 +276,52 @@ body {
   gap: 4px;
 }
 
-.toolbar-display {
-  height: 28px;
-  max-width: 9.5rem;
-  padding: 0 6px;
-  border: 1px solid #4a4740;
-  border-radius: 6px;
-  background: #141312;
-  color: #f3f1ec;
-  font: 500 11px/1 var(--font-ui, system-ui, sans-serif);
+.tool-group--file {
+  gap: 0;
+}
+
+.tool-btn--file {
+  min-width: 2.15rem;
+  max-width: 2.4rem;
+  min-height: 2.15rem;
+  padding: 4px;
+}
+
+.tool-file-item span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tool-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tool-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: 500 12px/1.2 var(--font-ui, system-ui, sans-serif);
+  text-align: left;
   cursor: pointer;
+}
+
+.tool-file-item:hover {
+  background: #2e2c28;
+}
+
+.tool-file-item-icon {
+  display: inline-flex;
+  color: #c8c3b8;
+  flex-shrink: 0;
 }
 
 button[data-active="true"] .tool-sub-caret {
@@ -306,6 +343,13 @@ button[data-has-sub="true"] {
   background: #1c1b19;
   color: #f3f1ec;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tool-flyout.tool-file-menu {
+  transform: none;
+  min-width: 11rem;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: 4px;
 }
 
 .tool-flyout-title {
@@ -1165,11 +1209,31 @@ button[data-has-sub="true"] {
 
 .panel-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
   padding: 10px 12px;
   font-weight: 600;
   border-bottom: 1px solid var(--line);
+}
+
+.panel-header-row {
+  min-width: 0;
+}
+
+.feature-tab-switch--bar {
+  width: 100%;
+  border-radius: 6px;
+}
+
+.feature-tab-switch--bar button {
+  flex: 1;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 4px;
 }
 
 .panel-header-actions {
@@ -2467,8 +2531,7 @@ button[data-has-sub="true"] {
 }
 
 .help-tree-item p,
-.help-tree-action p,
-.help-ref-copy p {
+.help-tree-action p {
   margin: 2px 0 0;
   font-size: 12px;
   line-height: 1.4;
@@ -2554,21 +2617,48 @@ button[data-has-sub="true"] {
   color: var(--muted);
 }
 
-.help-ref-list {
+.help-ref-list,
+.help-ref-chapter-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 6px;
+  gap: 0;
+}
+
+.help-ref-chapter-block + .help-ref-chapter-block {
+  margin-top: 6px;
+}
+
+.help-ref-chapter {
+  margin: 0;
+  padding: 6px 4px 3px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.help-ref-chapter-list {
+  padding-top: 2px;
 }
 
 .help-ref-item {
   display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 10px;
-  align-items: start;
-  padding: 6px 4px;
-  border-radius: 6px;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.help-ref-list .help-icon-well,
+.help-ref-chapter-list .help-icon-well {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
 }
 
 .help-ref-item:hover {
@@ -2579,11 +2669,19 @@ button[data-has-sub="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 8px;
+  gap: 2px 6px;
 }
 
 .help-ref-name-row strong {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.help-ref-copy p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
 }
 
 .help-ref-group {

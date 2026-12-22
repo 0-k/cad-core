@@ -26,7 +26,6 @@ import { Button } from "../components/ui/button";
 import {
   Panel,
   PanelBody,
-  PanelCollapse,
   PanelHeader,
 } from "../components/ui/panel";
 import {
@@ -112,7 +111,7 @@ function loadFeaturesCollapsed(): boolean {
 
 export function FeaturePanel() {
   const extraTabs = useFeaturePanelTabs();
-  const [tab, setTab] = useState("features");
+  const [tab, setTab] = useState("layers");
   /** When true, newest features appear at the top of the tree. */
   const [latestFirst, setLatestFirst] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(loadFeaturesCollapsed);
@@ -217,10 +216,10 @@ export function FeaturePanel() {
     >
       <PanelHeader
         title={
-          tab === "features"
-            ? (msg.ui.layersAndActions ?? msg.ui.features)
-            : (msg.ui[extraTabs.find((t) => t.id === tab)?.labelKey ?? ""] ??
+          extraTabs.some((t) => t.id === tab)
+            ? (msg.ui[extraTabs.find((t) => t.id === tab)?.labelKey ?? ""] ??
               msg.ui.bom)
+            : (msg.ui.layersAndActions ?? msg.ui.features)
         }
         collapsed={panelCollapsed}
         onToggleCollapsed={() => {
@@ -234,40 +233,53 @@ export function FeaturePanel() {
             return next;
           });
         }}
+        tabs={
+          panelCollapsed ? undefined : (
+            <div
+              className="feature-tab-switch feature-tab-switch--bar"
+              role="tablist"
+              aria-label={[
+                msg.ui.layers,
+                msg.ui.parameters,
+                msg.ui.actions,
+                ...extraTabs.map((t) => msg.ui[t.labelKey] ?? t.id),
+              ].join(" / ")}
+            >
+              {(
+                [
+                  { id: "layers", label: msg.ui.layers },
+                  { id: "parameters", label: msg.ui.parameters },
+                  { id: "actions", label: msg.ui.actions },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  className={tab === item.id ? "active" : ""}
+                  onClick={() => setTab(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+              {extraTabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  className={tab === t.id ? "active" : ""}
+                  onClick={() => setTab(t.id)}
+                >
+                  {msg.ui[t.labelKey] ?? t.id}
+                </button>
+              ))}
+            </div>
+          )
+        }
         actions={
           <>
-            {extraTabs.length > 0 ? (
-          <div
-            className="feature-tab-switch"
-            role="tablist"
-            aria-label={[
-              msg.ui.layersAndActions ?? msg.ui.features,
-              ...extraTabs.map((t) => msg.ui[t.labelKey] ?? t.id),
-            ].join(" / ")}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "features"}
-              className={tab === "features" ? "active" : ""}
-              onClick={() => setTab("features")}
-            >
-              {msg.ui.layersAndActions ?? msg.ui.features}
-            </button>
-            {extraTabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                className={tab === t.id ? "active" : ""}
-                onClick={() => setTab(t.id)}
-              >
-                {msg.ui[t.labelKey] ?? t.id}
-              </button>
-            ))}
-          </div>
-            ) : null}
             <Button
               type="button"
               variant="ghost"
@@ -293,11 +305,10 @@ export function FeaturePanel() {
           </>
         }
       />
-      {!panelCollapsed && (tab !== "features" ? (
+      {!panelCollapsed && (extraTabs.some((t) => t.id === tab) ? (
         extraTabs.find((t) => t.id === tab)?.render() ?? null
-      ) : (
-        <>
-      <PanelCollapse title="Parameters" defaultOpen className="border-b border-[var(--line)]">
+      ) : tab === "parameters" ? (
+        <PanelBody>
         <div className="feature-params p-2 pt-0">
         <div className="mb-1 flex items-center justify-end gap-2">
           <Button
@@ -382,12 +393,9 @@ export function FeaturePanel() {
           </p>
         )}
       </div>
-      </PanelCollapse>
-      <PanelCollapse
-        title="Actions"
-        defaultOpen={false}
-        className="border-b border-[var(--line)]"
-      >
+      </PanelBody>
+      ) : tab === "actions" ? (
+      <PanelBody>
       <div className="feature-actions flex flex-wrap gap-1 p-2 pt-0">
         <Button
           type="button"
@@ -635,7 +643,8 @@ export function FeaturePanel() {
           <ArrowDownUp size={12} /> {latestFirst ? "Latest↑" : "Oldest↑"}
         </Button>
       </div>
-      </PanelCollapse>
+      </PanelBody>
+      ) : (
       <PanelBody>
       {features.length === 0 && (
         <p className="px-3 text-sm text-[var(--muted)]">
@@ -726,7 +735,6 @@ export function FeaturePanel() {
         />
       )}
       </PanelBody>
-        </>
       ))}
       {planeDialogOpen && (
         <NewLayerPlaneDialog

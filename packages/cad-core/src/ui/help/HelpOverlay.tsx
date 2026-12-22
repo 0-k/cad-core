@@ -15,6 +15,7 @@ import { cn } from "../../lib/utils";
 import { useCadStore } from "../../store/cadStore";
 import {
   filterHelpEntries,
+  groupHelpEntries,
   HELP_REF_ENTRIES,
   HELP_REF_GROUP_ORDER,
   HELP_TREE_ACTIONS,
@@ -22,6 +23,7 @@ import {
   helpEntryDescription,
   helpEntryGroupLabel,
   helpEntryLabel,
+  type HelpRefEntry,
   type HelpRefGroupId,
 } from "./helpCatalog";
 
@@ -191,38 +193,42 @@ export function HelpOverlay({
             />
             {entries.length === 0 ? (
               <p className="help-empty">{msg.ui.helpNoResults}</p>
+            ) : group === "all" ? (
+              <ul className="help-ref-list">
+                {groupHelpEntries(entries).map((chapter) => (
+                  <li
+                    key={chapter.group}
+                    className="help-ref-chapter-block"
+                    data-help-chapter={chapter.group}
+                  >
+                    <h4 className="help-ref-chapter">
+                      {helpEntryGroupLabel(chapter.group, msg)}
+                    </h4>
+                    <ul className="help-ref-chapter-list">
+                      {chapter.entries.map((entry) => (
+                        <HelpRefRow
+                          key={entry.id}
+                          entry={entry}
+                          shortcutLabel={msg.ui.helpShortcut}
+                          name={helpEntryLabel(entry, msg)}
+                          description={helpEntryDescription(entry, msg)}
+                        />
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <ul className="help-ref-list">
-                {entries.map((entry) => {
-                  const Icon = entry.icon;
-                  return (
-                    <li
-                      key={entry.id}
-                      className="help-ref-item"
-                      data-help-id={entry.id}
-                      data-help-group={entry.group}
-                    >
-                      <span className="help-icon-well" aria-hidden>
-                        <Icon size={16} />
-                      </span>
-                      <div className="help-ref-copy">
-                        <div className="help-ref-name-row">
-                          <strong>{helpEntryLabel(entry, msg)}</strong>
-                          <span className="help-ref-group">
-                            {helpEntryGroupLabel(entry.group, msg)}
-                          </span>
-                          {entry.shortcut ? (
-                            <kbd className="help-shortcut">
-                              <span className="sr-only">{msg.ui.helpShortcut}: </span>
-                              {entry.shortcut}
-                            </kbd>
-                          ) : null}
-                        </div>
-                        <p>{helpEntryDescription(entry, msg)}</p>
-                      </div>
-                    </li>
-                  );
-                })}
+                {entries.map((entry) => (
+                  <HelpRefRow
+                    key={entry.id}
+                    entry={entry}
+                    shortcutLabel={msg.ui.helpShortcut}
+                    name={helpEntryLabel(entry, msg)}
+                    description={helpEntryDescription(entry, msg)}
+                  />
+                ))}
               </ul>
             )}
           </section>
@@ -230,6 +236,43 @@ export function HelpOverlay({
       </div>
     </div>,
     document.body,
+  );
+}
+
+function HelpRefRow({
+  entry,
+  shortcutLabel,
+  name,
+  description,
+}: {
+  entry: HelpRefEntry;
+  shortcutLabel: string;
+  name: string;
+  description: string;
+}) {
+  const Icon = entry.icon;
+  return (
+    <li
+      className="help-ref-item"
+      data-help-id={entry.id}
+      data-help-group={entry.group}
+    >
+      <span className="help-icon-well" aria-hidden>
+        <Icon size={14} />
+      </span>
+      <div className="help-ref-copy">
+        <div className="help-ref-name-row">
+          <strong>{name}</strong>
+          {entry.shortcut ? (
+            <kbd className="help-shortcut">
+              <span className="sr-only">{shortcutLabel}: </span>
+              {entry.shortcut}
+            </kbd>
+          ) : null}
+        </div>
+        <p>{description}</p>
+      </div>
+    </li>
   );
 }
 

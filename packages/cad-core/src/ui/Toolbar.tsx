@@ -34,7 +34,6 @@ import {
 import type { ToolId } from "../domain/types";
 import { ToolbarSlot, runEnter3d } from "../core";
 import {
-  isToolButtonDisplay,
   useToolButtonDisplay,
   type ToolButtonDisplay,
 } from "./toolButtonDisplay";
@@ -83,7 +82,7 @@ export function Toolbar() {
   const msg = useMessages();
   const setHelpOpen = useCadStore((s) => s.setHelpOpen);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const [toolDisplay, setToolDisplay] = useToolButtonDisplay();
+  const [toolDisplay] = useToolButtonDisplay();
 
   const onSave = () => downloadJson(doc);
   const onShare = async () => {
@@ -103,11 +102,14 @@ export function Toolbar() {
   );
   /** Click-opened subtool flyout. Never set from hover. */
   const [flyoutTool, setFlyoutTool] = useState<ToolId | null>(null);
+  const [fileMenuOpen, setFileMenuOpen] = useState(false);
 
   const closeFlyout = () => setFlyoutTool(null);
+  const closeFileMenu = () => setFileMenuOpen(false);
 
   const togglePinGroup = (id: ToolGroupId) => {
     setFlyoutTool(null);
+    setFileMenuOpen(false);
     setPinnedGroups((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -118,22 +120,25 @@ export function Toolbar() {
   };
 
   const toggleFlyout = (id: ToolId) => {
+    setFileMenuOpen(false);
     setFlyoutTool((cur) => (cur === id ? null : id));
   };
 
   useEffect(() => {
+    const menuOpen = flyoutTool != null || fileMenuOpen;
+    if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (flyoutTool == null) return;
       e.preventDefault();
       setFlyoutTool(null);
+      setFileMenuOpen(false);
     };
     const onPointerDown = (e: PointerEvent) => {
-      if (flyoutTool == null) return;
       const t = e.target;
       if (t instanceof Node && toolbarRef.current?.contains(t)) return;
       if (t instanceof Element && t.closest(".tool-flyout")) return;
       setFlyoutTool(null);
+      setFileMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointerDown);
@@ -141,7 +146,7 @@ export function Toolbar() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [flyoutTool]);
+  }, [flyoutTool, fileMenuOpen]);
 
   return (
     <div
@@ -149,17 +154,31 @@ export function Toolbar() {
       ref={toolbarRef}
       data-tool-display={toolDisplay}
     >
-      <div className="tool-group" role="group" aria-label={msg.ui.file}>
-        <IconOnly label={msg.ui.save} onClick={onSave} icon={<Save size={16} />} />
-        <IconOnly
-          label={msg.ui.share}
-          onClick={() => void onShare()}
-          icon={<Share2 size={16} />}
-        />
-        <IconOnly
-          label={msg.ui.print}
-          onClick={onPrint}
-          icon={<Printer size={16} />}
+      <div className="tool-group tool-group--file" role="group" aria-label={msg.ui.file}>
+        <FileMenu
+          open={fileMenuOpen}
+          labels={{
+            file: msg.ui.file,
+            save: msg.ui.save,
+            share: msg.ui.share,
+            print: msg.ui.print,
+          }}
+          onToggle={() => {
+            setFlyoutTool(null);
+            setFileMenuOpen((cur) => !cur);
+          }}
+          onSave={() => {
+            onSave();
+            closeFileMenu();
+          }}
+          onShare={() => {
+            void onShare();
+            closeFileMenu();
+          }}
+          onPrint={() => {
+            onPrint();
+            closeFileMenu();
+          }}
         />
       </div>
       <Separator className="toolbar-sep" />
@@ -218,21 +237,6 @@ export function Toolbar() {
       </div>
 
       <div className="toolbar-end">
-        <select
-          className="toolbar-display"
-          aria-label={msg.ui.toolButtonDisplay}
-          value={toolDisplay}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (isToolButtonDisplay(next)) setToolDisplay(next);
-          }}
-        >
-          <option value="icons">{msg.ui.toolButtonDisplayIcons}</option>
-          <option value="icons-and-text">
-            {msg.ui.toolButtonDisplayIconsAndText}
-          </option>
-          <option value="text">{msg.ui.toolButtonDisplayText}</option>
-        </select>
         <div className="mode-switch" role="group" aria-label={msg.ui.viewportMode}>
         <button
           type="button"
@@ -529,6 +533,126 @@ function ToolButton({
                   </Tooltip>
                 );
               })}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/** Keep a fixed menu fully inside the viewport, aligned to its trigger. */
+export function clampMenuPosition(
+  anchor: { top: number; left: number; bottom: number },
+  menu: { width: number; height: number },
+  viewport: { width: number; height: number },
+  gap = 4,
+  pad = 8,
+): { top: number; left: number } {
+  const left = Math.max(
+    pad,
+    Math.min(anchor.left, viewport.width - menu.width - pad),
+  );
+  const below = anchor.bottom + gap;
+  const top =
+    below + menu.height + pad <= viewport.height
+      ? below
+      : Math.max(pad, anchor.top - menu.height - gap);
+  return { top, left };
+}
+
+function FileMenu({
+  open,
+  labels,
+  onToggle,
+  onSave,
+  onShare,
+  onPrint,
+}: {
+  open: boolean;
+  labels: { file: string; save: string; share: string; print: string };
+  onToggle: () => void;
+  onSave: () => void;
+  onShare: () => void;
+  onPrint: () => void;
+}) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, left: 8 });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const placeMenu = () => {
+      const anchor = anchorRef.current?.getBoundingClientRect();
+      const menu = menuRef.current?.getBoundingClientRect();
+      if (!anchor || !menu) return;
+      setPos(
+        clampMenuPosition(anchor, menu, {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        }),
+      );
+    };
+    placeMenu();
+    const onWin = () => placeMenu();
+    window.addEventListener("resize", onWin);
+    window.addEventListener("scroll", onWin, true);
+    return () => {
+      window.removeEventListener("resize", onWin);
+      window.removeEventListener("scroll", onWin, true);
+    };
+  }, [open]);
+
+  const items = [
+    { id: "save", label: labels.save, icon: <Save size={14} />, onClick: onSave },
+    { id: "share", label: labels.share, icon: <Share2 size={14} />, onClick: onShare },
+    { id: "print", label: labels.print, icon: <Printer size={14} />, onClick: onPrint },
+  ] as const;
+
+  return (
+    <div ref={anchorRef} className="tool-flyout-anchor">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="toolbar"
+            size="toolbar"
+            className="tool-btn tool-btn--icon tool-btn--file"
+            data-has-sub="true"
+            aria-label={labels.file}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={onToggle}
+          >
+            <Save size={16} />
+            <span className="tool-sub-caret" aria-hidden />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{labels.file}</TooltipContent>
+      </Tooltip>
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="tool-flyout tool-file-menu"
+            role="menu"
+            aria-label={labels.file}
+            style={{ top: pos.top, left: pos.left }}
+          >
+            <div className="tool-flyout-title">{labels.file}</div>
+            <div className="tool-file-list">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  className="tool-file-item"
+                  onClick={item.onClick}
+                >
+                  <span className="tool-file-item-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
             </div>
           </div>,
           document.body,

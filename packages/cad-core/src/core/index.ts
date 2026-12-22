@@ -34,6 +34,7 @@ export type {
 } from "./extensions/types";
 export { HeaderSlot } from "./slots/HeaderSlot";
 export { LanguageSwitcher } from "./slots/LanguageSwitcher";
+export { ToolDisplaySwitcher } from "./slots/ToolDisplaySwitcher";
 export { NeutralHeader } from "./slots/NeutralHeader";
 export { NeutralLaunch } from "./slots/NeutralLaunch";
 export { RouteGate } from "./slots/RouteGate";

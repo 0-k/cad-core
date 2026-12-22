@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TooltipProvider } from "../components/ui/tooltip";
 import { createDefaultDocument } from "../domain/document";
 import { useCadStore } from "../store/cadStore";
 import { HelpOverlayHost } from "./help/HelpOverlay";
-import { Toolbar } from "./Toolbar";
+import { clampMenuPosition, Toolbar } from "./Toolbar";
+import { downloadJson } from "../io/json";
 import {
   TOOL_BUTTON_DISPLAY_KEY,
   writeToolButtonDisplay,
@@ -14,6 +15,14 @@ import {
 vi.mock("../io/pdf", () => ({
   downloadPdf: async () => undefined,
   printDocumentPdf: async () => undefined,
+}));
+
+vi.mock("../io/json", () => ({
+  downloadJson: vi.fn(),
+}));
+
+vi.mock("../io/shareDrawing", () => ({
+  shareOrDownloadSvg: vi.fn(async () => undefined),
 }));
 
 function renderToolbar() {
@@ -189,8 +198,6 @@ describe("Toolbar tool groups", () => {
 
   it("switches tool buttons between icons only, text and icons, and text only", () => {
     renderToolbar();
-    const display = screen.getByRole("combobox", { name: "Tool buttons" });
-    expect((display as HTMLSelectElement).value).toBe("icons-and-text");
     fireEvent.click(screen.getByRole("button", { name: "Navigate" }));
     const pan = () => screen.getByRole("button", { name: "Pan" });
     const select = () => screen.getByRole("button", { name: /^Select/ });
@@ -200,7 +207,7 @@ describe("Toolbar tool groups", () => {
     expect(labelText(select())).toBe("Select");
     expect(select().querySelector(".tool-btn-glyph")).toBeTruthy();
 
-    fireEvent.change(display, { target: { value: "icons" } });
+    act(() => writeToolButtonDisplay("icons"));
     expect(localStorage.getItem(TOOL_BUTTON_DISPLAY_KEY)).toBe("icons");
     expect(pan().querySelector(".tool-btn-label")).toBeNull();
     expect(pan().querySelector(".tool-btn-glyph")).toBeTruthy();
@@ -230,7 +237,7 @@ describe("Toolbar tool groups", () => {
     ).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
 
-    fireEvent.change(display, { target: { value: "text" } });
+    act(() => writeToolButtonDisplay("text"));
     expect(localStorage.getItem(TOOL_BUTTON_DISPLAY_KEY)).toBe("text");
     expect(labelText(pan())).toBe("Pan");
     expect(pan().querySelector(".tool-btn-glyph")).toBeNull();
@@ -262,17 +269,87 @@ describe("Toolbar tool groups", () => {
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
   });
 
+  it("keeps File as a single dropdown instead of save/share/print icons", () => {
+    renderToolbar();
+    expect(screen.queryByRole("combobox", { name: "Tool buttons" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save JSON" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "Print PDF (document sheet or full drawing)",
+      }),
+    ).toBeNull();
+
+    const file = screen.getByRole("button", { name: "File" });
+    expect(file.closest("[aria-label='File']")).toBeTruthy();
+    expect(file.getAttribute("aria-haspopup")).toBe("menu");
+    expect(file.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("menu", { name: "File" })).toBeNull();
+
+    fireEvent.click(file);
+    expect(file.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("menu", { name: "File" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Save JSON" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+    expect(
+      screen.getByRole("menuitem", {
+        name: "Print PDF (document sheet or full drawing)",
+      }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Save JSON" }));
+    expect(screen.queryByRole("menu", { name: "File" })).toBeNull();
+    expect(downloadJson).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not center the File menu with a translateX offset", () => {
+    renderToolbar();
+    fireEvent.click(screen.getByRole("button", { name: "File" }));
+    const menu = screen.getByRole("menu", { name: "File" });
+    expect(menu.className).toContain("tool-file-menu");
+    expect(getComputedStyle(menu).transform === "none" ||
+      getComputedStyle(menu).transform === "").toBe(true);
+  });
+
   it("restores the persisted tool-button display mode", () => {
     writeToolButtonDisplay("text");
     renderToolbar();
-    expect(
-      (screen.getByRole("combobox", { name: "Tool buttons" }) as HTMLSelectElement)
-        .value,
-    ).toBe("text");
     fireEvent.click(screen.getByRole("button", { name: "Navigate" }));
     expect(labelText(screen.getByRole("button", { name: "Pan" }))).toBe("Pan");
     expect(
       screen.getByRole("button", { name: "Pan" }).querySelector(".tool-btn-glyph"),
     ).toBeNull();
+  });
+});
+
+describe("clampMenuPosition", () => {
+  it("keeps a wide File menu inside the left edge of the viewport", () => {
+    expect(
+      clampMenuPosition(
+        { top: 90, left: 10, bottom: 122 },
+        { width: 288, height: 113 },
+        { width: 1440, height: 850 },
+      ),
+    ).toEqual({ top: 126, left: 10 });
+  });
+
+  it("shifts left when the menu would overflow the right edge", () => {
+    expect(
+      clampMenuPosition(
+        { top: 90, left: 1400, bottom: 122 },
+        { width: 288, height: 113 },
+        { width: 1440, height: 850 },
+      ),
+    ).toEqual({ top: 126, left: 1144 });
+  });
+
+  it("opens upward when there is not enough room below", () => {
+    expect(
+      clampMenuPosition(
+        { top: 780, left: 10, bottom: 812 },
+        { width: 200, height: 120 },
+        { width: 400, height: 850 },
+      ),
+    ).toEqual({ top: 656, left: 10 });
   });
 });
