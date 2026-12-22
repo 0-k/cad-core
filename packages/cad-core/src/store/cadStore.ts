@@ -64,6 +64,7 @@ import {
 import { newId } from "../domain/ids";
 import { layerFrame, layerIsCustom } from "../domain/layers";
 import { frameFromThreePoints, roundFrame } from "../domain/planeFrame";
+import { beginSketchFromSelectedFace, createSketchLayerFromFace } from "../domain/sketchOnFace";
 import { defaultNurbsNet } from "../domain/nurbsNet";
 import { migrateDocument } from "../domain/migrate";
 import {
@@ -185,6 +186,8 @@ export interface CadCoreState {
     continuityHint?: "G0" | "G1" | "G2" | "planar";
     /** Cylinder/sphere radius when OCCT surfaceData provides it. */
     radiusMm?: number;
+    /** Planar face frame (origin + u/v/n) when OCCT resolved it. */
+    frame?: import("../domain/planeFrame").PlaneFrame;
   } | null;
   /** Last edge picked in 3D (edge filter / edgeMove tool). */
   selectedEdge: import("../domain/topology").EdgeRef | null;
@@ -201,6 +204,7 @@ export interface CadCoreState {
     mesh: import("../viewports/meshFromDocument").MeshBuffers;
   }>;
   paletteOpen: boolean;
+  helpOpen: boolean;
   cloudOpen: boolean;
   cloudProjectId: string | null;
   statusMessage: string | null;
@@ -241,6 +245,11 @@ export interface CadCoreState {
   toggleLeftRail: () => void;
   toggleInspector: () => void;
   setMode: (mode: ViewportMode) => void;
+  /**
+   * Enter 2D sketching. If a planar 3D face is selected, auto-create a
+   * sketch layer aligned to that face (SolidWorks-style sketch-on-face).
+   */
+  beginSketch: () => void;
   setCursor: (world: Vec2 | null, snap: SnapResult | null) => void;
   setViewport: (vp: Viewport2D) => void;
   setSelected: (ids: string[]) => void;
@@ -263,6 +272,7 @@ export interface CadCoreState {
   ) => void;
   setDraft: (draft: CadCoreState["draft"]) => void;
   setPaletteOpen: (open: boolean) => void;
+  setHelpOpen: (open: boolean) => void;
   setCloudOpen: (open: boolean) => void;
   setCloudProjectId: (id: string | null) => void;
   setStatusMessage: (status: string | null) => void;
@@ -411,6 +421,12 @@ export interface CadCoreState {
     edgeIndex: number,
     edgeCount: number,
   ) => void;
+  /** Toggle an open face on an active shell (viewport pick / chips). */
+  toggleShellOpenFace: (
+    shellId: string,
+    faceKey: string,
+    faceIndex?: number,
+  ) => void;
   addBooleanOnSolids: (op: "fuse" | "cut" | "common") => void;
   upsertParameter: (param: CadParameter) => void;
   addParameter: (name?: string, value?: number) => string;
@@ -553,6 +569,7 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     bodyMassById: {},
     pendingSketchOnFace: false,
     paletteOpen: false,
+    helpOpen: false,
     cloudOpen: false,
     cloudProjectId: null,
     statusMessage: null,
@@ -644,6 +661,13 @@ export const useCadStore = create<CadCoreState>((set, get) => {
                 "Face offset: pick a face, then drag or type distance (mm)",
             }
           : {}),
+        ...(tool === "shell"
+          ? {
+              selectionFilter: "face" as const,
+              statusMessage:
+                "Shell: enter wall thickness (mm). Then click faces to open.",
+            }
+          : {}),
         ...(tool === "edgeMove"
           ? {
               selectionFilter: "edge" as const,
@@ -715,6 +739,33 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     toggleInspector: () =>
       set((s) => ({ ui: { ...s.ui, inspectorOpen: !s.ui.inspectorOpen } })),
     setMode: (mode) => set({ mode }),
+    beginSketch: () => {
+      const { doc, selectedFace, selectedFaceInfo, commit, mode } = get();
+      if (mode === "2d") {
+        set({ mode: "2d" });
+        return;
+      }
+      const result = beginSketchFromSelectedFace(
+        doc,
+        selectedFace,
+        selectedFaceInfo,
+      );
+      if (result.action === "createLayer") {
+        commit(result.doc);
+        set({
+          activeLayerId: result.layer.id,
+          mode: "2d",
+          pendingSketchOnFace: false,
+          statusMessage: "Sketch on face",
+        });
+        return;
+      }
+      if (result.action === "pendingOcct") {
+        set({ pendingSketchOnFace: true });
+        return;
+      }
+      set({ mode: "2d" });
+    },
     setCursor: (cursorWorld, snap) => set({ cursorWorld, snap }),
     setViewport: (viewport) => set({ viewport }),
     setSelectionFilter: (selectionFilter) => {
@@ -834,6 +885,7 @@ export const useCadStore = create<CadCoreState>((set, get) => {
     },
     setDraft: (draft) => set({ draft }),
     setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
+    setHelpOpen: (helpOpen) => set({ helpOpen }),
     setCloudOpen: (cloudOpen) => set({ cloudOpen }),
     setCloudProjectId: (cloudProjectId) => set({ cloudProjectId }),
     setStatusMessage: (statusMessage) => set({ statusMessage }),
@@ -1345,6 +1397,30 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       );
     },
 
+    toggleShellOpenFace: (shellId, faceKey, faceIndex) => {
+      const { doc, commit } = get();
+      const feature = doc.features?.[shellId];
+      if (!feature || feature.kind !== "shell" || !faceKey) return;
+      const current = feature.openFaceKeys ? [...feature.openFaceKeys] : [];
+      const has = current.includes(faceKey);
+      const openFaceKeys = has
+        ? current.filter((k) => k !== faceKey)
+        : [...current, faceKey];
+      let faceIndices = feature.faceIndices ? [...feature.faceIndices] : [];
+      if (faceIndex != null && Number.isFinite(faceIndex) && faceIndex >= 0) {
+        const i = Math.floor(faceIndex);
+        if (has) faceIndices = faceIndices.filter((x) => x !== i);
+        else if (!faceIndices.includes(i)) faceIndices = [...faceIndices, i];
+      }
+      commit(
+        updateFeature(doc, {
+          ...feature,
+          openFaceKeys: openFaceKeys.length > 0 ? openFaceKeys : undefined,
+          faceIndices: faceIndices.length > 0 ? faceIndices : undefined,
+        }),
+      );
+    },
+
     addFilletOnActive: (radiusMm) => {
       const { doc, activeFeatureId, commit } = get();
       const srcId =
@@ -1504,7 +1580,8 @@ export const useCadStore = create<CadCoreState>((set, get) => {
       set({
         activeFeatureId: shell.id,
         mode: "3d",
-        statusMessage: `Feature: Shell ${thicknessMm} mm`,
+        selectionFilter: "face",
+        statusMessage: `Feature: Shell ${thicknessMm} mm — click faces to open`,
       });
     },
 
@@ -2147,19 +2224,8 @@ export const useCadStore = create<CadCoreState>((set, get) => {
 
     addLayerOnFace: (frame, name) => {
       const { doc, commit } = get();
-      const n = nextNamedIndex(doc.layers, "Face");
-      const layer: CadLayer = {
-        id: newId("layer"),
-        name: name ?? `Face ${n}`,
-        color: "#1a1a1a",
-        visible: true,
-        locked: false,
-        strokeWidthMm: 0.25,
-        plane: "custom",
-        offsetZMm: 0,
-        frame: roundFrame(frame),
-      };
-      commit({ ...doc, layers: [...doc.layers, layer] });
+      const { doc: next, layer } = createSketchLayerFromFace(doc, frame, name);
+      commit(next);
       set({ activeLayerId: layer.id, mode: "2d" });
       return true;
     },

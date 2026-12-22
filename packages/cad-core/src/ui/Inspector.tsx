@@ -35,6 +35,7 @@ import type { CadConstraint, CadEntity, LineStyle, Unit } from "../domain/types"
 import { STROKE_WIDTH_PRESETS_MM } from "../domain/types";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
+import { groupGeomFields } from "./inspectorLayout";
 import { SheetControls } from "./SheetControls";
 
 function constraintTouches(
@@ -63,7 +64,11 @@ function constraintTouches(
 }
 
 function Readout({ value }: { value: string }) {
-  return <Input value={value} readOnly />;
+  return (
+    <span className="inspector-readout" title={value}>
+      {value}
+    </span>
+  );
 }
 
 /**
@@ -110,6 +115,7 @@ function DimInput({
       type="text"
       inputMode="decimal"
       aria-label={ariaLabel}
+      className="inspector-num"
       value={focused ? text : display}
       onFocus={() => {
         cancelRef.current = false;
@@ -149,7 +155,7 @@ function EntityGeomFields({
   unit: Unit;
 }) {
   const applyEntityUpdate = useCadStore((s) => s.applyEntityUpdate);
-  const fields: EntityField[] = fieldsForEntity(entity);
+  const groups = groupGeomFields(fieldsForEntity(entity));
 
   const commitField = (field: EntityField, parsed: number): boolean => {
     const next = applyEntityField(entity, field.id, parsed);
@@ -158,23 +164,29 @@ function EntityGeomFields({
     return true;
   };
 
+  const renderField = (field: EntityField) => (
+    <PanelField key={field.id} label={field.label} className="px-0">
+      <DimInput
+        value={field.value}
+        kind={field.kind}
+        unit={unit}
+        aria-label={field.label}
+        onCommit={(parsed) => commitField(field, parsed)}
+      />
+    </PanelField>
+  );
+
   return (
     <>
-      {fields.map((field) => (
-        <PanelField
-          key={field.id}
-          label={field.label}
-          className="px-0"
-        >
-          <DimInput
-            value={field.value}
-            kind={field.kind}
-            unit={unit}
-            aria-label={field.label}
-            onCommit={(parsed) => commitField(field, parsed)}
-          />
-        </PanelField>
-      ))}
+      {groups.map((group) =>
+        group.length === 2 ? (
+          <div key={group[0]!.id} className="inspector-pair">
+            {group.map(renderField)}
+          </div>
+        ) : (
+          renderField(group[0]!)
+        ),
+      )}
     </>
   );
 }
@@ -233,29 +245,35 @@ function BodyInspect({
 }) {
   const setBodyColor = useCadStore((s) => s.setBodyColor);
   return (
-    <div className="entity-card mx-3 mt-2">
-      <strong>Body</strong>
+    <div className="entity-card">
+      <div className="entity-card-head">
+        <strong>Body</strong>
+      </div>
       <PanelField label="Name" className="px-0">
         <Readout value={view.name} />
       </PanelField>
-      <PanelField label="Source feature" className="px-0">
+      <PanelField label="Source" className="px-0">
         <Readout value={view.source?.name ?? "—"} />
       </PanelField>
-      <PanelField label="Volume" className="px-0">
-        <Readout
-          value={
-            view.volumeMm3 != null ? formatVolumeMm3(view.volumeMm3, unit) : "—"
-          }
-        />
-      </PanelField>
-      <PanelField label="Surface area" className="px-0">
-        <Readout
-          value={
-            view.areaMm2 != null ? formatAreaMm2(view.areaMm2, unit) : "—"
-          }
-        />
-      </PanelField>
-      <PanelField label="Bounding box" className="px-0">
+      <div className="inspector-pair">
+        <PanelField label="Volume" className="px-0">
+          <Readout
+            value={
+              view.volumeMm3 != null
+                ? formatVolumeMm3(view.volumeMm3, unit)
+                : "—"
+            }
+          />
+        </PanelField>
+        <PanelField label="Area" className="px-0">
+          <Readout
+            value={
+              view.areaMm2 != null ? formatAreaMm2(view.areaMm2, unit) : "—"
+            }
+          />
+        </PanelField>
+      </div>
+      <PanelField label="Box" className="px-0">
         <Readout
           value={
             view.bboxMm
@@ -264,19 +282,21 @@ function BodyInspect({
           }
         />
       </PanelField>
-      <PanelField label="Faces" className="px-0">
-        <Readout
-          value={view.faceCount != null ? String(view.faceCount) : "—"}
-        />
-      </PanelField>
-      <PanelField label="Color" className="px-0">
-        <ColorRow
-          value={view.color}
-          custom={view.colorIsCustom}
-          onChange={(hex) => setBodyColor(view.featureId, hex)}
-          onReset={() => setBodyColor(view.featureId, null)}
-        />
-      </PanelField>
+      <div className="inspector-pair">
+        <PanelField label="Faces" className="px-0">
+          <Readout
+            value={view.faceCount != null ? String(view.faceCount) : "—"}
+          />
+        </PanelField>
+        <PanelField label="Color" className="px-0">
+          <ColorRow
+            value={view.color}
+            custom={view.colorIsCustom}
+            onChange={(hex) => setBodyColor(view.featureId, hex)}
+            onReset={() => setBodyColor(view.featureId, null)}
+          />
+        </PanelField>
+      </div>
     </div>
   );
 }
@@ -295,24 +315,28 @@ function FaceInspect({
   );
   const sceneCount = useCadStore((s) => s.sceneSelection.length);
   return (
-    <div className="entity-card mx-3 mt-2">
-      <strong>Face</strong>
-      <PanelField label="Type" className="px-0">
-        <Readout
-          value={
-            view.type === "other" && view.surfaceKind !== "unknown"
-              ? `Other (${view.surfaceKind})`
-              : faceTypeLabel(view.type)
-          }
-        />
-      </PanelField>
-      <PanelField label="Area" className="px-0">
-        <Readout
-          value={
-            view.areaMm2 != null ? formatAreaMm2(view.areaMm2, unit) : "—"
-          }
-        />
-      </PanelField>
+    <div className="entity-card">
+      <div className="entity-card-head">
+        <strong>Face</strong>
+      </div>
+      <div className="inspector-pair">
+        <PanelField label="Type" className="px-0">
+          <Readout
+            value={
+              view.type === "other" && view.surfaceKind !== "unknown"
+                ? `Other (${view.surfaceKind})`
+                : faceTypeLabel(view.type)
+            }
+          />
+        </PanelField>
+        <PanelField label="Area" className="px-0">
+          <Readout
+            value={
+              view.areaMm2 != null ? formatAreaMm2(view.areaMm2, unit) : "—"
+            }
+          />
+        </PanelField>
+      </div>
       {view.type === "planar" && (
         <PanelField label="Normal" className="px-0">
           <Readout value={view.normal ? formatVec3(view.normal) : "—"} />
@@ -327,23 +351,25 @@ function FaceInspect({
           />
         </PanelField>
       )}
-      <PanelField label="Parent body" className="px-0">
-        <Readout value={view.parentName} />
-      </PanelField>
-      <PanelField label="Color" className="px-0">
-        <ColorRow
-          value={view.color}
-          custom={view.colorIsCustom}
-          onChange={(hex) =>
-            setFaceColor(view.featureId, view.faceKey, hex)
-          }
-          onReset={() =>
-            resetAppearanceColor(view.featureId, view.faceKey)
-          }
-        />
-      </PanelField>
+      <div className="inspector-pair">
+        <PanelField label="Parent" className="px-0">
+          <Readout value={view.parentName} />
+        </PanelField>
+        <PanelField label="Color" className="px-0">
+          <ColorRow
+            value={view.color}
+            custom={view.colorIsCustom}
+            onChange={(hex) =>
+              setFaceColor(view.featureId, view.faceKey, hex)
+            }
+            onReset={() =>
+              resetAppearanceColor(view.featureId, view.faceKey)
+            }
+          />
+        </PanelField>
+      </div>
       {sceneCount <= 1 && (
-        <div className="px-0 pb-2">
+        <div className="inspector-action">
           <Button
             type="button"
             variant="secondary"
@@ -380,14 +406,16 @@ function MultiInspect({
       : null,
   ].filter(Boolean);
   return (
-    <div className="entity-card mx-3 mt-2">
-      <strong>Selection</strong>
+    <div className="entity-card">
+      <div className="entity-card-head">
+        <strong>Selection</strong>
+      </div>
       <PanelField label="Items" className="px-0">
         <Readout value={parts.join(" · ") || "—"} />
       </PanelField>
       {view.bodyCount > 0 && (
         <>
-          <PanelField label="Total volume" className="px-0">
+          <PanelField label="Volume" className="px-0">
             <Readout
               value={
                 view.volumeMm3 != null
@@ -396,7 +424,7 @@ function MultiInspect({
               }
             />
           </PanelField>
-          <PanelField label="Bounding box" className="px-0">
+          <PanelField label="Box" className="px-0">
             <Readout
               value={
                 view.bboxMm
@@ -434,26 +462,34 @@ function SketchInspect({
       ? `${plane} · origin ${formatVec3(view.frameOrigin)}`
       : `${plane} · offset ${formatLengthMm(view.offsetMm, unit)}`;
   return (
-    <div className="entity-card mx-3 mt-2">
-      <strong>Sketch</strong>
+    <div className="entity-card">
+      <div className="entity-card-head">
+        <strong>Sketch</strong>
+      </div>
       <PanelField label="Name" className="px-0">
         <Readout value={view.name} />
       </PanelField>
-      <PanelField label="Layer / plane" className="px-0">
+      <PanelField label="Plane" className="px-0">
         <Readout value={`${view.layerName} · ${planeDetail}`} />
       </PanelField>
-      <PanelField label="Entities" className="px-0">
-        <Readout value={String(view.entityCount)} />
-      </PanelField>
-      <PanelField label="Closed profiles" className="px-0">
-        <Readout value={String(view.closedProfileCount)} />
-      </PanelField>
-      <PanelField label="Dimensions" className="px-0">
-        <Readout value={String(view.dimensionCount)} />
-      </PanelField>
-      <PanelField label="Constraints" className="px-0">
-        <Readout value={String(view.constraintCount)} />
-      </PanelField>
+      <div className="inspector-stats">
+        <div className="inspector-stat" title="Entities">
+          <span className="inspector-stat-k">Ent</span>
+          <span className="inspector-stat-v">{view.entityCount}</span>
+        </div>
+        <div className="inspector-stat" title="Closed profiles">
+          <span className="inspector-stat-k">Closed</span>
+          <span className="inspector-stat-v">{view.closedProfileCount}</span>
+        </div>
+        <div className="inspector-stat" title="Dimensions">
+          <span className="inspector-stat-k">Dim</span>
+          <span className="inspector-stat-v">{view.dimensionCount}</span>
+        </div>
+        <div className="inspector-stat" title="Constraints">
+          <span className="inspector-stat-k">Con</span>
+          <span className="inspector-stat-v">{view.constraintCount}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -503,12 +539,13 @@ export function Inspector() {
     <Panel className="inspector">
       <PanelHeader
         title={msg.ui.inspector}
+        className="inspector-header"
         actions={
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-[var(--muted)]"
+            className="h-6 w-6 text-[var(--muted)]"
             onClick={toggleInspector}
             title={msg.ui.hideInspector}
             aria-label={msg.ui.hideInspector}
@@ -517,17 +554,19 @@ export function Inspector() {
           </Button>
         }
       />
-      <PanelBody>
+      <PanelBody className="inspector-body">
         <PanelCollapse title={msg.ui.document}>
-          <PanelField label={msg.ui.name}>
-            <Input
-              value={doc.name}
-              onChange={(e) => renameDoc(e.target.value)}
-            />
-          </PanelField>
-          <PanelField label={msg.ui.unit}>
-            <Input value={doc.unit} readOnly />
-          </PanelField>
+          <div className="inspector-pair">
+            <PanelField label={msg.ui.name} className="px-0">
+              <Input
+                value={doc.name}
+                onChange={(e) => renameDoc(e.target.value)}
+              />
+            </PanelField>
+            <PanelField label={msg.ui.unit} className="px-0">
+              <Input value={doc.unit} readOnly />
+            </PanelField>
+          </div>
         </PanelCollapse>
         <SheetControls />
         {inspect.kind === "multi" && (
@@ -543,13 +582,13 @@ export function Inspector() {
           <SketchInspect view={inspect} unit={doc.unit} />
         )}
         {selected.length === 0 && inspect.kind === "none" && (
-          <p className="px-3 pt-2 text-sm text-[var(--muted)]">
+          <p className="inspector-empty">
             {msg.ui.selectEntity}
           </p>
         )}
         {selected.length > 0 && (
-          <>
-            <PanelField label={msg.ui.lineStyle}>
+          <div className="inspector-stroke">
+            <PanelField label={msg.ui.lineStyle} className="px-0">
               <SelectNative
                 value={selected[0]!.lineStyle ?? "solid"}
                 onChange={(e) =>
@@ -564,7 +603,7 @@ export function Inspector() {
                 <option value="center">Center</option>
               </SelectNative>
             </PanelField>
-            <PanelField label={msg.ui.thickness}>
+            <PanelField label={msg.ui.thickness} className="px-0">
               <SelectNative
                 value={String(selected[0]!.strokeWidthMm ?? 0.25)}
                 onChange={(e) =>
@@ -580,22 +619,24 @@ export function Inspector() {
                 ))}
               </SelectNative>
             </PanelField>
-            <PanelField label={msg.ui.color}>
+            <PanelField label={msg.ui.color} className="px-0">
               <Input
                 type="color"
-                className="h-9 cursor-pointer p-1"
+                className="swatch-input cursor-pointer"
                 value={selected[0]!.stroke ?? "#1a1a1a"}
                 onChange={(e) =>
                   setEntityStroke(selectedIds, { stroke: e.target.value })
                 }
               />
             </PanelField>
-          </>
+          </div>
         )}
         {selected.map((e) => (
-          <div key={e!.id} className="entity-card mx-3 mt-2">
-            <strong>{e!.type}</strong>
-            <code>{e!.id}</code>
+          <div key={e!.id} className="entity-card">
+            <div className="entity-card-head">
+              <strong>{e!.type}</strong>
+              <code>{e!.id}</code>
+            </div>
             {e!.type === "dimension" && e.shownText?.trim() ? (
               <pre>
                 {`${e.shownText} (measured ${Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y).toFixed(2)} mm)`}
@@ -623,17 +664,19 @@ export function Inspector() {
           </div>
         ))}
         {(doc.constraints?.length ?? 0) > 0 && (
-          <div className="entity-card mx-3 mt-2">
-            <strong>Constraints</strong>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="mt-2"
-              onClick={resolveConstraints}
-            >
-              Resolve
-            </Button>
+          <div className="entity-card">
+            <div className="entity-card-head">
+              <strong>Constraints</strong>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="inspector-mini-btn"
+                onClick={resolveConstraints}
+              >
+                Resolve
+              </Button>
+            </div>
             <ul className="constraint-list">
               {(relatedConstraints.length
                 ? relatedConstraints
@@ -645,7 +688,7 @@ export function Inspector() {
                       <>
                         Distance{" "}
                         <Input
-                          className="constraint-num inline-flex h-7 w-16"
+                          className="constraint-num inline-flex h-5 w-14"
                           type="number"
                           min={0.01}
                           step={0.1}
@@ -666,7 +709,7 @@ export function Inspector() {
                       <>
                         Angle{" "}
                         <Input
-                          className="constraint-num inline-flex h-7 w-16"
+                          className="constraint-num inline-flex h-5 w-14"
                           type="number"
                           min={0}
                           max={180}
@@ -692,7 +735,7 @@ export function Inspector() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-[var(--muted)]"
+                    className="h-5 w-5 text-[var(--muted)]"
                     onClick={() => removeConstraint(c.id)}
                   >
                     ×

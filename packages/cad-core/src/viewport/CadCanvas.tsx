@@ -18,6 +18,18 @@ import {
   hitHandle,
   type EditHandle,
 } from "../domain/entityEdit";
+import {
+  applyInlineMeasurement,
+  formatCalloutText,
+  measurementsForEntity,
+  measurementsForSelection,
+  type InlineMeasurement,
+} from "../domain/inlineMeasurements";
+import {
+  MeasurementCallouts,
+  nudgeCalloutScreens,
+  type CalloutItem,
+} from "../ui/MeasurementCallouts";
 import { isSolidFeature, listFeatures } from "../domain/features";
 import { layerPlaneRect, layerShowsSketchPlaneRect } from "../domain/layers";
 import {
@@ -46,6 +58,7 @@ import type {
   LineStyle,
   SheetSettings,
   SketchPlaneId,
+  SnapGuide,
   SnapKind,
   Vec2,
 } from "../domain/types";
@@ -67,7 +80,7 @@ import {
   powerTrimAt,
   powerTrimStrokeSegment,
 } from "../tools/trimExtend";
-import { GRID_SIZE_MM, snapPoint } from "./snap";
+import { GRID_SIZE_MM, snapKindLabel, snapPoint } from "./snap";
 import {
   fitDrawingInViewport,
   fitSheetInViewport,
@@ -136,6 +149,7 @@ export function CadCanvas() {
     screen: Vec2;
     value: string;
   } | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
 
   const doc = useCadStore((s) => s.doc);
   const viewport = useCadStore((s) => s.viewport);
@@ -154,6 +168,32 @@ export function CadCanvas() {
   const planSolidOverlays = useCadStore((s) => s.planSolidOverlays);
   const planViewMeshes = useCadStore((s) => s.planViewMeshes);
   const activeFeatureId = useCadStore((s) => s.activeFeatureId);
+  const applyEntityUpdate = useCadStore((s) => s.applyEntityUpdate);
+  const lockedLayerIds = useMemo(
+    () => new Set(doc.layers.filter((l) => l.locked).map((l) => l.id)),
+    [doc.layers],
+  );
+  const selectedEntities = useMemo(
+    () =>
+      selectedIds
+        .map((id) => doc.entities[id])
+        .filter((e): e is CadEntity => !!e),
+    [doc.entities, selectedIds],
+  );
+  const selectedMeasurements = useMemo(() => {
+    const editable =
+      selectedEntities.length === 1 &&
+      !lockedLayerIds.has(selectedEntities[0]!.layerId);
+    return measurementsForSelection(selectedEntities, { editable });
+  }, [selectedEntities, lockedLayerIds]);
+  const hoverEntity =
+    hoverId && !selectedIds.includes(hoverId)
+      ? doc.entities[hoverId]
+      : undefined;
+  const hoverMeasurements = useMemo(
+    () => (hoverEntity ? measurementsForEntity(hoverEntity, false) : []),
+    [hoverEntity],
+  );
 
   const featureRebuildSig = useMemo(
     () =>
@@ -166,6 +206,52 @@ export function CadCanvas() {
     [doc],
   );
   const [canvasSize, setCanvasSize] = useState({ w: 0, h: 0 });
+  const calloutItems = useMemo(() => {
+    const { w, h } = canvasSize;
+    if (w < 1 || h < 1) return [];
+    const toItem = (
+      m: InlineMeasurement,
+      appearance: "hover" | "selected",
+    ): CalloutItem => {
+      const at = worldToScreen(m.at, viewport, w, h);
+      const origin =
+        m.from && m.to
+          ? worldToScreen(
+              { x: (m.from.x + m.to.x) / 2, y: (m.from.y + m.to.y) / 2 },
+              viewport,
+              w,
+              h,
+            )
+          : at;
+      const dx = at.x - origin.x;
+      const dy = at.y - origin.y;
+      const len = Math.hypot(dx, dy);
+      const extra = 28;
+      const screen =
+        len > 0.5
+          ? { x: at.x + (dx / len) * extra, y: at.y + (dy / len) * extra }
+          : { x: at.x, y: at.y - extra };
+      return {
+        id: m.id,
+        text: formatCalloutText(m.value, m.kind, doc.unit, m.label),
+        kind: m.kind,
+        value: m.value,
+        editable: appearance === "selected" && m.editable,
+        appearance,
+        screen,
+      };
+    };
+    return nudgeCalloutScreens([
+      ...hoverMeasurements.map((m) => toItem(m, "hover")),
+      ...selectedMeasurements.map((m) => toItem(m, "selected")),
+    ]);
+  }, [
+    canvasSize,
+    viewport,
+    doc.unit,
+    hoverMeasurements,
+    selectedMeasurements,
+  ]);
   const fittedSheetSig = useRef<string>("");
   const zoomGesture = useRef<{ start: Vec2; shift: boolean } | null>(null);
   /** Deferred close when clicking near first vertex (cancelled by double-click). */
@@ -350,6 +436,7 @@ export function CadCanvas() {
 
     for (const e of visibleEntities(doc)) {
       const selected = selectedIds.includes(e.id);
+      const highlighted = hoverId === e.id && !selected;
       strokeEntity(
         ctx,
         e,
@@ -358,7 +445,15 @@ export function CadCanvas() {
         h,
         e.stroke ?? layerColor(e.layerId),
         selected,
+        highlighted,
       );
+    }
+
+    for (const m of hoverMeasurements) {
+      drawMeasurementWitness(ctx, m, viewport, w, h, false);
+    }
+    for (const m of selectedMeasurements) {
+      drawMeasurementWitness(ctx, m, viewport, w, h, true);
     }
 
     // Constraint glyphs + numeric handles
@@ -747,13 +842,28 @@ export function CadCanvas() {
     }
 
     if (snap) {
-      drawSnapGlyph(ctx, worldToScreen(snap.point, viewport, w, h), snap.kind);
+      const s = worldToScreen(snap.point, viewport, w, h);
+      if (snap.guides && snap.guides.length > 0) {
+        drawSnapGuides(ctx, snap.guides, viewport, w, h);
+      }
+      drawSnapGlyph(ctx, s, snap.kind);
+      if (snap.kind !== "grid") {
+        ctx.save();
+        ctx.fillStyle = "#c45c26";
+        ctx.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(snapKindLabel(snap.kind), s.x + 8, s.y - 7);
+        ctx.restore();
+      }
     }
   }, [
     doc,
     viewport,
     showGrid,
     selectedIds,
+    hoverId,
+    hoverMeasurements,
+    selectedMeasurements,
     activeTool,
     draft,
     snap,
@@ -831,7 +941,11 @@ export function CadCanvas() {
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       canvas.style.width = `${rect.width}px`;
       canvas.style.height = `${rect.height}px`;
-      setCanvasSize({ w: rect.width, h: rect.height });
+      setCanvasSize((prev) =>
+        Math.abs(prev.w - rect.width) < 0.5 && Math.abs(prev.h - rect.height) < 0.5
+          ? prev
+          : { w: rect.width, h: rect.height },
+      );
       draw();
     };
 
@@ -867,12 +981,14 @@ export function CadCanvas() {
   ]);
 
   // Focus tool / Focus button: fit all drawing elements.
+  // Only react to the nonce — canvasSize/doc in the deps re-ran this after
+  // setViewport, which retriggered ResizeObserver and blew the update depth.
   useEffect(() => {
     if (viewFocusNonce === 0) return;
-    const { w, h } = canvasSize;
+    const { w, h } = sizeRef.current;
     if (w < 8 || h < 8) return;
-    setViewport(fitDrawingInViewport(doc, w, h));
-  }, [viewFocusNonce, canvasSize, doc, setViewport]);
+    setViewport(fitDrawingInViewport(useCadStore.getState().doc, w, h));
+  }, [viewFocusNonce, setViewport]);
 
   useEffect(() => {
     draw();
@@ -955,6 +1071,17 @@ export function CadCanvas() {
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    const hoverBusy =
+      !!panning.current ||
+      !!handleDrag.current ||
+      !!selectGesture.current ||
+      !!trimStroke.current ||
+      !!extendDrag.current ||
+      !!distanceDrag.current ||
+      !!zoomGesture.current ||
+      !!draft;
+    if (hoverBusy && hoverId) setHoverId(null);
+
     if (panning.current) {
       const dx = e.clientX - panning.current.sx;
       const dy = e.clientY - panning.current.sy;
@@ -1128,6 +1255,18 @@ export function CadCanvas() {
         if (hit) cursor = hit.cursor;
       }
       canvasEl.style.cursor = cursor;
+    }
+
+    if (!hoverBusy) {
+      const hoverTol = 8 / state.viewport.scale;
+      let nextHover: string | null = null;
+      for (const ent of [...visibleEntities(state.doc)].reverse()) {
+        if (kernel.hitTest(raw, ent, hoverTol)) {
+          nextHover = ent.id;
+          break;
+        }
+      }
+      if (nextHover !== hoverId) setHoverId(nextHover);
     }
   };
 
@@ -2114,7 +2253,10 @@ export function CadCanvas() {
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onPointerLeave={() => useCadStore.getState().setCursor(null, null)}
+        onPointerLeave={() => {
+          useCadStore.getState().setCursor(null, null);
+          setHoverId(null);
+        }}
         onWheel={onWheel}
         onContextMenu={(e) => e.preventDefault()}
       />
@@ -2137,6 +2279,20 @@ export function CadCanvas() {
           }}
         />
       )}
+      <MeasurementCallouts
+        items={calloutItems}
+        unit={doc.unit}
+        onCommit={(id, parsed) => {
+          const m = selectedMeasurements.find((x) => x.id === id);
+          if (!m) return false;
+          const ent = useCadStore.getState().doc.entities[m.sourceId];
+          if (!ent) return false;
+          const next = applyInlineMeasurement(ent, m.fieldId, parsed);
+          if (!next) return false;
+          applyEntityUpdate(next);
+          return true;
+        }}
+      />
     </div>
   );
 }
@@ -2331,10 +2487,19 @@ function strokeEntity(
   h: number,
   color: string,
   selected: boolean,
+  highlighted = false,
 ) {
-  ctx.strokeStyle = selected ? "#0b5fff" : color;
-  ctx.lineWidth = selected ? 2 : Math.max(1, (e.strokeWidthMm ?? 0.25) * vp.scale);
-  ctx.fillStyle = selected ? "#0b5fff" : color;
+  ctx.strokeStyle = selected
+    ? "#0b5fff"
+    : highlighted
+      ? "rgba(11, 95, 255, 0.72)"
+      : color;
+  ctx.lineWidth = selected
+    ? 2
+    : highlighted
+      ? 1.6
+      : Math.max(1, (e.strokeWidthMm ?? 0.25) * vp.scale);
+  ctx.fillStyle = selected || highlighted ? "#0b5fff" : color;
   applyLineStyle(ctx, e.lineStyle ?? "solid", vp.scale);
 
   if (e.type === "line") {
@@ -2550,6 +2715,45 @@ function arcPath(
   ctx.stroke();
 }
 
+function drawMeasurementWitness(
+  ctx: CanvasRenderingContext2D,
+  m: InlineMeasurement,
+  vp: { center: Vec2; scale: number },
+  w: number,
+  h: number,
+  selected: boolean,
+) {
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = selected
+    ? "rgba(11, 95, 255, 0.45)"
+    : "rgba(11, 95, 255, 0.28)";
+  if (m.from && m.to) {
+    const a = worldToScreen(m.from, vp, w, h);
+    const b = worldToScreen(m.to, vp, w, h);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  const at = worldToScreen(m.at, vp, w, h);
+  const origin = m.from && m.to
+    ? worldToScreen(
+        { x: (m.from.x + m.to.x) / 2, y: (m.from.y + m.to.y) / 2 },
+        vp,
+        w,
+        h,
+      )
+    : at;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(origin.x, origin.y);
+  ctx.lineTo(at.x, at.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawEditHandle(
   ctx: CanvasRenderingContext2D,
   handle: EditHandle,
@@ -2587,6 +2791,40 @@ function drawEditHandle(
   ctx.restore();
 }
 
+function drawSnapGuides(
+  ctx: CanvasRenderingContext2D,
+  guides: SnapGuide[],
+  vp: { center: Vec2; scale: number },
+  w: number,
+  h: number,
+) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(70, 130, 200, 0.9)";
+  ctx.fillStyle = "rgba(70, 130, 200, 0.9)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.lineCap = "butt";
+  for (const g of guides) {
+    const a = worldToScreen(g.from, vp, w, h);
+    const b = worldToScreen(g.to, vp, w, h);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (const g of guides) {
+    const src = g.sourcePoint ?? g.from;
+    const p = worldToScreen(src, vp, w, h);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Distinct snap marker per kind (CAD-ish). */
 function drawSnapGlyph(
   ctx: CanvasRenderingContext2D,
@@ -2618,6 +2856,38 @@ function drawSnapGlyph(
     ctx.moveTo(s.x, s.y - r - 2);
     ctx.lineTo(s.x, s.y + r + 2);
     ctx.stroke();
+  } else if (kind === "quadrant") {
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - r);
+    ctx.lineTo(s.x + r, s.y);
+    ctx.lineTo(s.x, s.y + r);
+    ctx.lineTo(s.x - r, s.y);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (kind === "intersection") {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(s.x - r, s.y - r);
+    ctx.lineTo(s.x + r, s.y + r);
+    ctx.moveTo(s.x + r, s.y - r);
+    ctx.lineTo(s.x - r, s.y + r);
+    ctx.stroke();
+  } else if (kind === "collinear") {
+    ctx.beginPath();
+    ctx.moveTo(s.x - r - 2, s.y);
+    ctx.lineTo(s.x + r + 2, s.y);
+    ctx.moveTo(s.x - r, s.y - 3);
+    ctx.lineTo(s.x + r, s.y - 3);
+    ctx.stroke();
+  } else if (kind === "alignment") {
+    ctx.beginPath();
+    ctx.moveTo(s.x - r - 2, s.y);
+    ctx.lineTo(s.x + r + 2, s.y);
+    ctx.moveTo(s.x, s.y - r - 2);
+    ctx.lineTo(s.x, s.y + r + 2);
+    ctx.stroke();
   } else if (kind === "perpendicular") {
     ctx.beginPath();
     ctx.moveTo(s.x - r, s.y);
@@ -2634,7 +2904,6 @@ function drawSnapGlyph(
     ctx.lineTo(s.x - r, s.y + r);
     ctx.stroke();
   } else {
-    // grid
     ctx.beginPath();
     ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
     ctx.stroke();

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   defaultNurbsNet,
   resizeNurbsNet,
@@ -6,13 +6,22 @@ import {
 } from "../domain/nurbsNet";
 import {
   ArrowDownUp,
+  Ban,
   ChevronDown,
   ChevronUp,
+  PanelLeftClose,
   Plus,
   SkipForward,
   Trash2,
   UnfoldVertical,
 } from "lucide-react";
+import { intentFromNewLayerDialog } from "../domain/newLayerChoice";
+import {
+  buildLayerActionTree,
+  buildLayerActionTreeLatestFirst,
+} from "../domain/layerActionTree";
+import { LayerTreeRow } from "./LayerPanel";
+import { NewLayerPlaneDialog } from "./NewLayerPlaneDialog";
 import { Button } from "../components/ui/button";
 import {
   Panel,
@@ -21,11 +30,9 @@ import {
   PanelHeader,
 } from "../components/ui/panel";
 import {
-  buildFeatureTree,
   featureLabel,
   isSolidFeature,
   listFeatures,
-  reverseFeatureTreeRoots,
   type FeatureTreeNode,
 } from "../domain/features";
 import {
@@ -58,17 +65,41 @@ import type {
   PatternFeature,
   PipeFeature,
   RevolveFeature,
+  ShellDirection,
   ShellFeature,
   SurfaceFeature,
   SweepFeature,
   ThickenFeature,
+  ToolId,
 } from "../domain/types";
 import { useMessages } from "../i18n";
 import { useCadStore } from "../store/cadStore";
+import { toolDef } from "../tools/catalog";
 import type { FeatureRebuildStatus } from "../viewports/rebuildFeatures";
 import { useFeaturePanelTabs } from "../core";
 
 const FEATURES_COLLAPSED_KEY = "cad.featuresPanelCollapsed";
+const LAYER_DETAILS_KEY = "cad.layerDetailsExpanded";
+
+function loadExpandedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(LAYER_DETAILS_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw) as unknown;
+    if (!Array.isArray(arr)) return new Set();
+    return new Set(arr.filter((x): x is string => typeof x === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveExpandedIds(ids: Set<string>) {
+  try {
+    localStorage.setItem(LAYER_DETAILS_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* ignore */
+  }
+}
 
 function loadFeaturesCollapsed(): boolean {
   try {
@@ -85,9 +116,15 @@ export function FeaturePanel() {
   /** When true, newest features appear at the top of the tree. */
   const [latestFirst, setLatestFirst] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(loadFeaturesCollapsed);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(loadExpandedIds);
+  const [planeDialogOpen, setPlaneDialogOpen] = useState(false);
   const msg = useMessages();
   const doc = useCadStore((s) => s.doc);
   const activeLayerId = useCadStore((s) => s.activeLayerId);
+  const setActiveLayer = useCadStore((s) => s.setActiveLayer);
+  const addLayer = useCadStore((s) => s.addLayer);
+  const requestLayerCreatePick = useCadStore((s) => s.requestLayerCreatePick);
+  const toggleLeftRail = useCadStore((s) => s.toggleLeftRail);
   const activeFeatureId = useCadStore((s) => s.activeFeatureId);
   const featureStatuses = useCadStore((s) => s.featureStatuses);
   const setActiveFeatureId = useCadStore((s) => s.setActiveFeatureId);
@@ -123,10 +160,45 @@ export function FeaturePanel() {
     features.forEach((f, i) => m.set(f.id, i));
     return m;
   }, [features]);
-  const tree = useMemo(() => {
-    const nodes = buildFeatureTree(features);
-    return latestFirst ? reverseFeatureTreeRoots(nodes) : nodes;
-  }, [features, latestFirst]);
+  const forest = useMemo(
+    () =>
+      latestFirst
+        ? buildLayerActionTreeLatestFirst(doc)
+        : buildLayerActionTree(doc),
+    [doc, latestFirst],
+  );
+
+  const initializedExpand = useRef(false);
+  useEffect(() => {
+    if (!initializedExpand.current) {
+      initializedExpand.current = true;
+      setExpandedIds((prev) => {
+        const next = new Set(prev);
+        for (const n of forest.layers) next.add(n.layer.id);
+        saveExpandedIds(next);
+        return next;
+      });
+      return;
+    }
+    if (!activeLayerId) return;
+    setExpandedIds((prev) => {
+      if (prev.has(activeLayerId)) return prev;
+      const next = new Set(prev);
+      next.add(activeLayerId);
+      saveExpandedIds(next);
+      return next;
+    });
+  }, [activeLayerId, forest]);
+
+  const toggleDetails = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      saveExpandedIds(next);
+      return next;
+    });
+  };
   const solidCount = features.filter(
     (f) => isSolidFeature(f) && !f.suppressed && f.kind !== "boolean",
   ).length;
@@ -139,14 +211,14 @@ export function FeaturePanel() {
     <Panel
       className={
         panelCollapsed
-          ? "feature-panel feature-panel--collapsed min-h-0 border-r-0 border-t border-[var(--line)]"
-          : "feature-panel min-h-0 flex-1 border-r-0 border-t border-[var(--line)]"
+          ? "layer-panel feature-panel layer-action-panel layer-panel--collapsed feature-panel--collapsed min-h-0 border-r-0"
+          : "layer-panel feature-panel layer-action-panel min-h-0 flex-1 border-r-0"
       }
     >
       <PanelHeader
         title={
           tab === "features"
-            ? msg.ui.features
+            ? (msg.ui.layersAndActions ?? msg.ui.features)
             : (msg.ui[extraTabs.find((t) => t.id === tab)?.labelKey ?? ""] ??
               msg.ui.bom)
         }
@@ -163,12 +235,13 @@ export function FeaturePanel() {
           });
         }}
         actions={
-          extraTabs.length > 0 ? (
+          <>
+            {extraTabs.length > 0 ? (
           <div
             className="feature-tab-switch"
             role="tablist"
             aria-label={[
-              msg.ui.features,
+              msg.ui.layersAndActions ?? msg.ui.features,
               ...extraTabs.map((t) => msg.ui[t.labelKey] ?? t.id),
             ].join(" / ")}
           >
@@ -179,7 +252,7 @@ export function FeaturePanel() {
               className={tab === "features" ? "active" : ""}
               onClick={() => setTab("features")}
             >
-              {msg.ui.features}
+              {msg.ui.layersAndActions ?? msg.ui.features}
             </button>
             {extraTabs.map((t) => (
               <button
@@ -194,7 +267,30 @@ export function FeaturePanel() {
               </button>
             ))}
           </div>
-          ) : undefined
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[var(--muted)]"
+              onClick={() => setPlaneDialogOpen(true)}
+              title={msg.ui.addLayer}
+              aria-label={msg.ui.addLayer}
+            >
+              <Plus size={14} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[var(--muted)]"
+              onClick={toggleLeftRail}
+              title={msg.ui.hideLayers}
+              aria-label={msg.ui.hideLayers}
+            >
+              <PanelLeftClose size={14} />
+            </Button>
+          </>
         }
       />
       {!panelCollapsed && (tab !== "features" ? (
@@ -423,7 +519,7 @@ export function FeaturePanel() {
           variant="secondary"
           size="sm"
           disabled={!activeIsSolid}
-          title="Shell active solid (2 mm)"
+          title="Shell active solid (2 mm inward). Click faces in 3D to open."
           onClick={() => addShellOnActive(2)}
         >
           <Plus size={12} /> Shell
@@ -546,23 +642,71 @@ export function FeaturePanel() {
           Select profiles, then Extrude / Revolve.
         </p>
       )}
-      <ul className="feature-tree m-0 list-none p-0.5">
-        {tree.map((node) => (
-          <FeatureTreeRows
-            key={node.feature.id}
-            node={node}
-            depth={0}
-            latestFirst={latestFirst}
-            orderIndex={orderIndex}
-            orderLen={features.length}
-            activeFeatureId={activeFeatureId}
-            featureStatuses={featureStatuses}
-            featuresById={doc.features ?? {}}
-            onSelect={setActiveFeatureId}
-            onReorder={reorderFeature}
-            onDelete={deleteFeature}
-          />
+      <ul className="layer-action-tree m-0 list-none p-0.5">
+        {forest.layers.map((node) => (
+          <LayerTreeRow
+            key={node.layer.id}
+            layer={node.layer}
+            active={node.layer.id === activeLayerId}
+            detailsOpen={expandedIds.has(node.layer.id)}
+            onSelect={() => setActiveLayer(node.layer.id)}
+            onToggleDetails={() => toggleDetails(node.layer.id)}
+          >
+            {node.children.length > 0 ? (
+              <ul className="feature-tree m-0 list-none p-0">
+                {node.children.map((child) => (
+                  <FeatureTreeRows
+                    key={child.feature.id}
+                    node={child}
+                    depth={0}
+                    latestFirst={latestFirst}
+                    orderIndex={orderIndex}
+                    orderLen={features.length}
+                    activeFeatureId={activeFeatureId}
+                    featureStatuses={featureStatuses}
+                    featuresById={doc.features ?? {}}
+                    onSelect={setActiveFeatureId}
+                    onReorder={reorderFeature}
+                    onDelete={deleteFeature}
+                    onToggleSuppress={(f) =>
+                      patchFeature({ ...f, suppressed: !f.suppressed })
+                    }
+                    onRollback={rollbackToFeatureId}
+                  />
+                ))}
+              </ul>
+            ) : null}
+          </LayerTreeRow>
         ))}
+        {forest.unassigned.length > 0 && (
+          <li className="layer-action-unassigned px-1.5 py-1">
+            <span className="text-[10px] uppercase tracking-wide text-[var(--muted)]">
+              {msg.ui.otherFeatures ?? "Other features"}
+            </span>
+            <ul className="feature-tree m-0 list-none p-0">
+              {forest.unassigned.map((child) => (
+                <FeatureTreeRows
+                  key={child.feature.id}
+                  node={child}
+                  depth={0}
+                  latestFirst={latestFirst}
+                  orderIndex={orderIndex}
+                  orderLen={features.length}
+                  activeFeatureId={activeFeatureId}
+                  featureStatuses={featureStatuses}
+                  featuresById={doc.features ?? {}}
+                  onSelect={setActiveFeatureId}
+                  onReorder={reorderFeature}
+                  onDelete={deleteFeature}
+                  onToggleSuppress={(f) =>
+                    patchFeature({ ...f, suppressed: !f.suppressed })
+                  }
+                  onRollback={rollbackToFeatureId}
+                />
+              ))}
+            </ul>
+          </li>
+        )}
       </ul>
       {activeFeatureId && featureStatuses[activeFeatureId]?.message && (
         <p
@@ -584,6 +728,25 @@ export function FeaturePanel() {
       </PanelBody>
         </>
       ))}
+      {planeDialogOpen && (
+        <NewLayerPlaneDialog
+          onClose={(result) => {
+            setPlaneDialogOpen(false);
+            const intent = intentFromNewLayerDialog(result);
+            if (intent.action === "none") return;
+            if (intent.action === "createPrincipal") {
+              addLayer({
+                plane: intent.plane,
+                offsetMm: intent.offsetMm,
+              });
+              return;
+            }
+            requestLayerCreatePick(
+              intent.action === "pickFace" ? "face" : "points",
+            );
+          }}
+        />
+      )}
     </Panel>
   );
 }
@@ -592,6 +755,28 @@ function featuresHaveSuppression(
   doc: ReturnType<typeof useCadStore.getState>["doc"],
 ): boolean {
   return Object.values(doc.features ?? {}).some((f) => f.suppressed);
+}
+
+function featureToolId(f: CadFeature): ToolId | null {
+  if (f.kind === "mirror") return "featureMirror";
+  if (f.kind === "boolean") return f.op;
+  if (f.kind === "sketch") return null;
+  const id = f.kind as ToolId;
+  return toolDef(id) ? id : null;
+}
+
+function FeatureKindIcon({ feature }: { feature: CadFeature }) {
+  const id = featureToolId(feature);
+  const def = id ? toolDef(id) : undefined;
+  if (!def) return null;
+  const Icon = def.icon;
+  return (
+    <Icon
+      size={12}
+      className="feat-kind-icon"
+      aria-hidden
+    />
+  );
 }
 
 function FeatureStatusBadge({
@@ -634,6 +819,8 @@ function FeatureTreeRows({
   onSelect,
   onReorder,
   onDelete,
+  onToggleSuppress,
+  onRollback,
 }: {
   node: FeatureTreeNode;
   depth: number;
@@ -646,6 +833,8 @@ function FeatureTreeRows({
   onSelect: (id: string) => void;
   onReorder: (id: string, delta: -1 | 1) => void;
   onDelete: (id: string) => void;
+  onToggleSuppress: (f: CadFeature) => void;
+  onRollback: (id: string) => void;
 }) {
   const f = node.feature;
   const i = orderIndex.get(f.id) ?? 0;
@@ -677,6 +866,7 @@ function FeatureTreeRows({
         <span className="name">
           {depth > 0 && <span className="feat-tree-branch" aria-hidden />}
           <FeatureStatusBadge status={st} />
+          <FeatureKindIcon feature={f} />
           <span className={f.suppressed ? "feat-suppressed" : undefined}>
             {featureLabel(f)}
             {depHint && <span className="feat-dep-hint"> · {depHint}</span>}
@@ -709,6 +899,28 @@ function FeatureTreeRows({
           </button>
           <button
             type="button"
+            className="icon-btn"
+            title={f.suppressed ? "Unsuppress" : "Suppress"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSuppress(f);
+            }}
+          >
+            <Ban size={12} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Rollback: keep through this feature, suppress later ones"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRollback(f.id);
+            }}
+          >
+            <SkipForward size={12} />
+          </button>
+          <button
+            type="button"
             className="icon-btn feat-delete"
             title="Delete feature"
             onClick={(e) => {
@@ -734,6 +946,8 @@ function FeatureTreeRows({
           onSelect={onSelect}
           onReorder={onReorder}
           onDelete={onDelete}
+          onToggleSuppress={onToggleSuppress}
+          onRollback={onRollback}
         />
       ))}
     </>
@@ -897,171 +1111,187 @@ function ExtrudeParams({
           <p className="muted">
             X and Y follow the sketch plane (Y = V axis).
           </p>
-          <label className="field">
-            <span>X count (plane U)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.countU}
-              onChange={(e) =>
+          <div className="param-pair">
+            <label className="field">
+              <span>X count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.countU}
+                title="X count (plane U)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      countU: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Y count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.countV ?? 1}
+                title="Y count (plane V)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      countV: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <label className="field">
+              <span>X space</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.spacingU}
+                disabled={!!feature.array.spacingUParamId}
+                title="X spacing (mm, plane U)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      spacingU: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Y space</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.spacingV ?? 0}
+                disabled={!!feature.array.spacingVParamId}
+                title="Y spacing (mm, plane V)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...linearArrayOf(feature),
+                      spacingV: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <ParamBindSelect
+              label="X param"
+              paramId={feature.array.spacingUParamId}
+              onChange={(spacingUParamId) =>
                 onChange({
                   ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    countU: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
+                  array: { ...linearArrayOf(feature), spacingUParamId },
                 })
               }
             />
-          </label>
-          <label className="field">
-            <span>X spacing (mm, plane U)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.spacingU}
-              disabled={!!feature.array.spacingUParamId}
-              onChange={(e) =>
+            <ParamBindSelect
+              label="Y param"
+              paramId={feature.array.spacingVParamId}
+              onChange={(spacingVParamId) =>
                 onChange({
                   ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    spacingU: Number(e.target.value) || 0,
-                  },
+                  array: { ...linearArrayOf(feature), spacingVParamId },
                 })
               }
             />
-          </label>
-          <ParamBindSelect
-            label="X spacing param"
-            paramId={feature.array.spacingUParamId}
-            onChange={(spacingUParamId) =>
-              onChange({
-                ...feature,
-                array: { ...linearArrayOf(feature), spacingUParamId },
-              })
-            }
-          />
-          <label className="field">
-            <span>Y count (plane V)</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.countV ?? 1}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    countV: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Y spacing (mm, plane V)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.spacingV ?? 0}
-              disabled={!!feature.array.spacingVParamId}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...linearArrayOf(feature),
-                    spacingV: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
-          <ParamBindSelect
-            label="Y spacing param"
-            paramId={feature.array.spacingVParamId}
-            onChange={(spacingVParamId) =>
-              onChange({
-                ...feature,
-                array: { ...linearArrayOf(feature), spacingVParamId },
-              })
-            }
-          />
+          </div>
         </>
       )}
       {feature.array?.kind === "circular" && (
         <>
-          <label className="field">
-            <span>Count</span>
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={feature.array.count}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    count: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Angle (°)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.angleDeg}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    angleDeg: Number(e.target.value) || 360,
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Center X (mm)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.centerU}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    centerU: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Center Y (mm)</span>
-            <input
-              type="number"
-              step={1}
-              value={feature.array.centerV}
-              onChange={(e) =>
-                onChange({
-                  ...feature,
-                  array: {
-                    ...circularArrayOf(feature),
-                    centerV: Number(e.target.value) || 0,
-                  },
-                })
-              }
-            />
-          </label>
+          <div className="param-pair">
+            <label className="field">
+              <span>Count</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={feature.array.count}
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      count: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Angle (°)</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.angleDeg}
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      angleDeg: Number(e.target.value) || 360,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
+          <div className="param-pair">
+            <label className="field">
+              <span>Center X</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.centerU}
+                title="Center X (mm)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      centerU: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              <span>Center Y</span>
+              <input
+                type="number"
+                step={1}
+                value={feature.array.centerV}
+                title="Center Y (mm)"
+                onChange={(e) =>
+                  onChange({
+                    ...feature,
+                    array: {
+                      ...circularArrayOf(feature),
+                      centerV: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+              />
+            </label>
+          </div>
         </>
       )}
       <label className="field">
@@ -1150,34 +1380,36 @@ function ExtrudeParams({
         paramId={feature.offsetParamId}
         onChange={(offsetParamId) => onChange({ ...feature, offsetParamId })}
       />
-      <label className="field">
-        <span>Combine</span>
-        <select
-          value={feature.combine}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              combine: e.target.value as ExtrudeFeature["combine"],
-            })
-          }
-        >
-          <option value="none">None</option>
-          <option value="union">Union</option>
-          <option value="difference">Difference</option>
-          <option value="intersect">Intersect</option>
-          <option value="xor">XOR</option>
-        </select>
-      </label>
-      <label className="field">
-        <span>Suppress</span>
-        <input
-          type="checkbox"
-          checked={!!feature.suppressed}
-          onChange={(e) =>
-            onChange({ ...feature, suppressed: e.target.checked })
-          }
-        />
-      </label>
+      <div className="param-pair">
+        <label className="field">
+          <span>Combine</span>
+          <select
+            value={feature.combine}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                combine: e.target.value as ExtrudeFeature["combine"],
+              })
+            }
+          >
+            <option value="none">None</option>
+            <option value="union">Union</option>
+            <option value="difference">Difference</option>
+            <option value="intersect">Intersect</option>
+            <option value="xor">XOR</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Suppress</span>
+          <input
+            type="checkbox"
+            checked={!!feature.suppressed}
+            onChange={(e) =>
+              onChange({ ...feature, suppressed: e.target.checked })
+            }
+          />
+        </label>
+      </div>
     </>
   );
 }
@@ -1553,19 +1785,24 @@ function ShellParams({
   feature: ShellFeature;
   onChange: (f: CadFeature) => void;
 }) {
+  const selectedFace = useCadStore((s) => s.selectedFace);
+  const openKeys = feature.openFaceKeys ?? [];
+  const openIndices = feature.faceIndices ?? [];
+
   return (
     <>
       <label className="field">
         <span>Thickness (mm)</span>
         <input
           type="number"
+          min={0.01}
           step={0.1}
           value={feature.thicknessMm}
           disabled={!!feature.thicknessParamId}
           onChange={(e) =>
             onChange({
               ...feature,
-              thicknessMm: Number(e.target.value) || 0.1,
+              thicknessMm: Math.abs(Number(e.target.value) || 0.1),
             })
           }
         />
@@ -1578,6 +1815,85 @@ function ShellParams({
         }
       />
       <label className="field">
+        <span>Direction</span>
+        <select
+          value={feature.direction === "outward" ? "outward" : "inward"}
+          onChange={(e) =>
+            onChange({
+              ...feature,
+              direction: e.target.value as ShellDirection,
+            })
+          }
+        >
+          <option value="inward">Inward</option>
+          <option value="outward">Outward</option>
+        </select>
+      </label>
+      <div className="field">
+        <span>Open faces</span>
+        <div className="edge-chips">
+          {openKeys.length === 0 && openIndices.length === 0 && (
+            <span className="muted">None (closed cavity)</span>
+          )}
+          {openKeys.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="edge-chip on"
+              title={`Remove opening ${key}`}
+              onClick={() =>
+                useCadStore.getState().toggleShellOpenFace(feature.id, key)
+              }
+            >
+              {key}
+            </button>
+          ))}
+          {openKeys.length === 0 &&
+            openIndices.map((i) => (
+              <span key={i} className="edge-chip on" title={`Face index ${i}`}>
+                #{i}
+              </span>
+            ))}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={!selectedFace}
+            title="Add the currently picked 3D face as an opening"
+            onClick={() => {
+              const face = useCadStore.getState().selectedFace;
+              if (!face) return;
+              useCadStore
+                .getState()
+                .toggleShellOpenFace(feature.id, face.faceKey, face.faceIndex);
+            }}
+          >
+            Add picked face
+          </Button>
+          {(openKeys.length > 0 || openIndices.length > 0) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                onChange({
+                  ...feature,
+                  openFaceKeys: undefined,
+                  faceIndices: undefined,
+                })
+              }
+            >
+              Clear openings
+            </Button>
+          )}
+        </div>
+      </div>
+      <p className="muted edge-pick-hint">
+        Tip: in 3D, click a face on the source solid to open or close it.
+      </p>
+      <label className="field">
         <span>Suppress</span>
         <input
           type="checkbox"
@@ -1587,6 +1903,35 @@ function ShellParams({
           }
         />
       </label>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          title="Finish editing this shell"
+          onClick={() => {
+            const store = useCadStore.getState();
+            store.setTool("select");
+            store.setSelectionFilter("body");
+          }}
+        >
+          Apply
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          title="Undo the last change and exit"
+          onClick={() => {
+            const store = useCadStore.getState();
+            store.undo();
+            store.setTool("select");
+            store.setSelectionFilter("body");
+          }}
+        >
+          Cancel
+        </Button>
+      </div>
     </>
   );
 }
@@ -2096,48 +2441,53 @@ function EdgeMoveParams({
 }) {
   return (
     <>
-      <label className="field">
-        <span>ΔX (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaXMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaXMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>ΔY (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaYMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaYMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>ΔZ (mm)</span>
-        <input
-          type="number"
-          step={0.1}
-          value={feature.deltaZMm}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              deltaZMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
+      <div className="param-triple">
+        <label className="field">
+          <span>ΔX</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaXMm}
+            title="ΔX (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaXMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>ΔY</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaYMm}
+            title="ΔY (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaYMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>ΔZ</span>
+          <input
+            type="number"
+            step={0.1}
+            value={feature.deltaZMm}
+            title="ΔZ (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                deltaZMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
       <label className="field">
         <span>Edge key</span>
         <input value={feature.edgeKey} readOnly title="Stable edge hash" />
@@ -2335,34 +2685,36 @@ function HoleParams({
         paramId={feature.depthParamId}
         onChange={(depthParamId) => onChange({ ...feature, depthParamId })}
       />
-      <label className="field">
-        <span>Center U</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.centerU}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              centerU: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <label className="field">
-        <span>Center V</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.centerV}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              centerV: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
+      <div className="param-pair">
+        <label className="field">
+          <span>Center U</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.centerU}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                centerU: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Center V</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.centerV}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                centerV: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
       {feature.frame ? (
         <p className="muted m-0 text-[11px]">Custom plane</p>
       ) : (
@@ -2449,7 +2801,8 @@ function PatternParams({
             <option value="z">Z</option>
           </select>
         </label>
-        <label className="check">
+        <label className="field">
+          <span>Suppress</span>
           <input
             type="checkbox"
             checked={!!feature.suppressed}
@@ -2457,87 +2810,94 @@ function PatternParams({
               onChange({ ...feature, suppressed: e.target.checked })
             }
           />
-          Suppressed
         </label>
       </>
     );
   }
   return (
     <>
-      <label className="field">
-        <span>Count X</span>
-        <input
-          type="number"
-          min={1}
-          step={1}
-          value={feature.countX}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              countX: Math.max(1, Math.round(Number(e.target.value) || 1)),
-            })
+      <div className="param-pair">
+        <label className="field">
+          <span>Count X</span>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={feature.countX}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                countX: Math.max(1, Math.round(Number(e.target.value) || 1)),
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Count Y</span>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={feature.countY}
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                countY: Math.max(1, Math.round(Number(e.target.value) || 1)),
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="param-pair">
+        <label className="field">
+          <span>Space X</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.spacingXMm}
+            disabled={!!feature.spacingXParamId}
+            title="Spacing X (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                spacingXMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Space Y</span>
+          <input
+            type="number"
+            step={1}
+            value={feature.spacingYMm}
+            disabled={!!feature.spacingYParamId}
+            title="Spacing Y (mm)"
+            onChange={(e) =>
+              onChange({
+                ...feature,
+                spacingYMm: Number(e.target.value) || 0,
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="param-pair">
+        <ParamBindSelect
+          label="X param"
+          paramId={feature.spacingXParamId}
+          onChange={(spacingXParamId) =>
+            onChange({ ...feature, spacingXParamId })
           }
         />
-      </label>
-      <label className="field">
-        <span>Count Y</span>
-        <input
-          type="number"
-          min={1}
-          step={1}
-          value={feature.countY}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              countY: Math.max(1, Math.round(Number(e.target.value) || 1)),
-            })
+        <ParamBindSelect
+          label="Y param"
+          paramId={feature.spacingYParamId}
+          onChange={(spacingYParamId) =>
+            onChange({ ...feature, spacingYParamId })
           }
         />
-      </label>
-      <label className="field">
-        <span>Spacing X (mm)</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.spacingXMm}
-          disabled={!!feature.spacingXParamId}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              spacingXMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <ParamBindSelect
-        label="Spacing X param"
-        paramId={feature.spacingXParamId}
-        onChange={(spacingXParamId) =>
-          onChange({ ...feature, spacingXParamId })
-        }
-      />
-      <label className="field">
-        <span>Spacing Y (mm)</span>
-        <input
-          type="number"
-          step={1}
-          value={feature.spacingYMm}
-          disabled={!!feature.spacingYParamId}
-          onChange={(e) =>
-            onChange({
-              ...feature,
-              spacingYMm: Number(e.target.value) || 0,
-            })
-          }
-        />
-      </label>
-      <ParamBindSelect
-        label="Spacing Y param"
-        paramId={feature.spacingYParamId}
-        onChange={(spacingYParamId) =>
-          onChange({ ...feature, spacingYParamId })
-        }
-      />
+      </div>
       <label className="field">
         <span>Suppress</span>
         <input

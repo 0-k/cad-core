@@ -594,15 +594,33 @@ export type MirrorFeature = {
   suppressed?: boolean;
 };
 
-/** Hollow a solid (OCCT shell). Optional face openings by index. */
+/** Wall offset for a shell: inward hollows inside; outward grows a new skin. */
+export type ShellDirection = "inward" | "outward";
+
+/**
+ * Hollow a solid (OCCT `BRepOffsetAPI_MakeThickSolid` / `MakeThickSolidByJoin`).
+ *
+ * Body reference matches fillet/chamfer: `sourceFeatureId` is the target solid.
+ * Saved docs may use aliases `targetBodyId` / `thickness`; migrate maps them.
+ * `openFaceKeys` is preferred (FaceRef keys); `faceIndices` is legacy.
+ */
 export type ShellFeature = {
   id: string;
   kind: "shell";
   name?: string;
+  /** Target solid (same role as fillet/chamfer `sourceFeatureId`). */
   sourceFeatureId: string;
+  /** Wall thickness in mm (positive). Default 2. */
   thicknessMm: number;
   thicknessParamId?: string;
-  /** Faces to open (getSubShapes face indices); omit/empty = closed hollow. */
+  /** Default `"inward"`. Omitted on older docs = inward. */
+  direction?: ShellDirection;
+  /**
+   * Faces to remove/open, by OCCT `FaceRef.faceKey`.
+   * Empty / omit = closed hollow cavity.
+   */
+  openFaceKeys?: string[];
+  /** Legacy: faces to open by `getSubShapes("face")` index. */
   faceIndices?: number[];
   suppressed?: boolean;
 };
@@ -885,13 +903,33 @@ export type SnapKind =
   | "endpoint"
   | "midpoint"
   | "center"
+  | "quadrant"
+  | "intersection"
   | "nearest"
+  | "perpendicular"
+  | "collinear"
+  | "alignment";
+
+/** Thin inference guide from a source reference to the snapped point. */
+export type SnapGuideKind =
+  | "collinear"
+  | "horizontal"
+  | "vertical"
   | "perpendicular";
+
+export type SnapGuide = {
+  from: Vec2;
+  to: Vec2;
+  kind: SnapGuideKind;
+  /** Reference point the guide is inferred from (defaults to `from`). */
+  sourcePoint?: Vec2;
+};
 
 export type SnapResult = {
   point: Vec2;
   kind: SnapKind;
   entityId?: string;
+  guides?: SnapGuide[];
 };
 
 export type Viewport2D = {

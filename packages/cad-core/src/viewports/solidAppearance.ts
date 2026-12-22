@@ -148,6 +148,27 @@ export function paintSolidMeshes(
   }
 }
 
+/**
+ * Subtle Instant3D hover glow. Skips meshes already painted as selected.
+ */
+export function applySolidHover(
+  meshes: THREE.Mesh[],
+  hoverFeatureId: string | null,
+  selectedFeatureIds: ReadonlySet<string>,
+): void {
+  for (const mesh of meshes) {
+    const id = mesh.userData.featureId as string | undefined;
+    if (!id || selectedFeatureIds.has(id)) continue;
+    const hovered = hoverFeatureId === id;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const m of mats) {
+      if (!(m instanceof THREE.MeshPhysicalMaterial)) continue;
+      m.emissive.setHex(hovered ? 0x0a2860 : 0x000000);
+      m.emissiveIntensity = hovered ? 0.18 : 0;
+    }
+  }
+}
+
 export function applyWireframe(meshes: THREE.Mesh[], on: boolean) {
   for (const mesh of meshes) {
     const mat = mesh.material;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { documentDrawingBounds } from "../domain/bounds";
@@ -50,7 +50,11 @@ import {
   regionDragShouldDrawOverlay,
   type RegionShape,
 } from "../domain/regionSelect";
-import { selectedSolidFeatureIds } from "../domain/sceneSelection";
+import {
+  bodyClickSelectsFace,
+  selectedSolidFeatureIds,
+  shouldHoverFace,
+} from "../domain/sceneSelection";
 import type { FaceRef } from "../domain/topology";
 import { pickItemsInRegion } from "./regionPick";
 import {
@@ -102,6 +106,8 @@ import {
 } from "./meshFromDocument";
 import { meshXyPlanProjection } from "./meshPlanProjection";
 import { rebuildFeatureSolids, terminalFeatureSolids } from "./rebuildFeatures";
+
+const EMPTY_SHELL_KEYS: string[] = [];
 import { triggerDownload } from "../io/json";
 import {
   disposeLineObjects,
@@ -110,7 +116,22 @@ import {
   setObjectsVisible,
   swapToLineViewMaterials,
 } from "./lineView";
+import { meshBoundsMm } from "../domain/inspectorSelection";
 import {
+  applyFeatureMeasurement,
+  formatFeatureCalloutText,
+  measurementsForBodies,
+  type BodyBounds,
+  type FeatureMeasurement,
+} from "../domain/featureMeasurements";
+import {
+  MeasurementCallouts,
+  nudgeCalloutScreens,
+  type CalloutItem,
+  type CalloutWorld,
+} from "../ui/MeasurementCallouts";
+import {
+  applySolidHover,
   applyWireframe,
   paintSolidMeshes,
   SOLID_COLOR,
@@ -403,17 +424,41 @@ function addMesh(
   return mesh;
 }
 
+const paintHoverRef = { current: null as string | null };
+
 function paintSelection(
   meshes: THREE.Mesh[],
   wireframe = false,
 ) {
   const store = useCadStore.getState();
-  paintSolidMeshes(
-    meshes,
-    store.doc,
-    new Set(selectedSolidFeatureIds(store.sceneSelection)),
-  );
+  const selected = new Set(selectedSolidFeatureIds(store.sceneSelection));
+  paintSolidMeshes(meshes, store.doc, selected);
   applyWireframe(meshes, wireframe);
+  applySolidHover(meshes, paintHoverRef.current, selected);
+}
+
+function boundsFromMesh(mesh: THREE.Mesh): BodyBounds | null {
+  const id = mesh.userData.featureId as string | undefined;
+  if (!id) return null;
+  const attr = mesh.geometry.getAttribute("position");
+  if (!attr) return null;
+  const b = meshBoundsMm({ positions: attr.array as ArrayLike<number> });
+  if (!b) return null;
+  return { featureId: id, min: b.min, max: b.max };
+}
+
+function projectWorldToViewport(
+  camera: THREE.Camera,
+  width: number,
+  height: number,
+  p: CalloutWorld,
+): { x: number; y: number } | null {
+  const v = new THREE.Vector3(p.x, p.y, p.z).project(camera);
+  if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) return null;
+  return {
+    x: (v.x * 0.5 + 0.5) * width,
+    y: (-v.y * 0.5 + 0.5) * height,
+  };
 }
 
 function disposeObject3D(obj: THREE.Object3D | null, scene: THREE.Scene | null) {
@@ -448,6 +493,7 @@ export function Viewport3D() {
   const setBodyColor = useCadStore((s) => s.setBodyColor);
   const setFaceColor = useCadStore((s) => s.setFaceColor);
   const resetAppearanceColor = useCadStore((s) => s.resetAppearanceColor);
+  const patchFeature = useCadStore((s) => s.patchFeature);
   const setViewportMode = useCadStore((s) => s.setMode);
   const setSelectionFilter = useCadStore((s) => s.setSelectionFilter);
   const simulation = useCadStore((s) => s.simulation);
@@ -493,6 +539,10 @@ export function Viewport3D() {
   const planePickMarkersRef = useRef<Map<number, THREE.Mesh>>(new Map());
   const selectionFilterRef = useRef(selectionFilter);
   selectionFilterRef.current = selectionFilter;
+  const sceneSelectionRef = useRef(sceneSelection);
+  sceneSelectionRef.current = sceneSelection;
+  const selectedFaceRef = useRef(selectedFace);
+  selectedFaceRef.current = selectedFace;
   const simulationPlacingGateRef = useRef(false);
   simulationPlacingGateRef.current = simulation.placingGate;
   const simulationPickingPullRef = useRef(false);
@@ -534,6 +584,15 @@ export function Viewport3D() {
   const [isoCorner, setIsoCorner] = useState(0);
   const [exportingSvg, setExportingSvg] = useState(false);
   const [hint, setHint] = useState("Select a closed profile, then extrude");
+  const [hoverFeatureId, setHoverFeatureId] = useState<string | null>(null);
+  const hoverFeatureIdRef = useRef<string | null>(null);
+  hoverFeatureIdRef.current = hoverFeatureId;
+  const [bodyBounds, setBodyBounds] = useState<BodyBounds[]>([]);
+  const setBodyBoundsRef = useRef(setBodyBounds);
+  setBodyBoundsRef.current = setBodyBounds;
+  useEffect(() => {
+    paintHoverRef.current = hoverFeatureId;
+  }, [hoverFeatureId]);
   const lookAtRef = useRef(new THREE.Vector3(0, 0, 0));
   const cameraRef = useRef<THREE.Camera | null>(null);
   const aspectRef = useRef(1);
@@ -549,6 +608,8 @@ export function Viewport3D() {
   const solidMeshesRef = useRef<THREE.Mesh[]>([]);
   const sketchLinesRef = useRef<THREE.Line[]>([]);
   const faceHighlightRef = useRef<THREE.Object3D | null>(null);
+  const faceHoverRef = useRef<THREE.Object3D | null>(null);
+  const hoveredFaceKeyRef = useRef<string | null>(null);
   const cvNetGroupRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const frameRadiusRef = useRef(60);
@@ -602,6 +663,14 @@ export function Viewport3D() {
   const filletFeatureId = edgePickActive ? activeFeature.id : null;
   const edgePickLabel =
     activeFeature?.kind === "chamfer" ? "chamfer" : "fillet";
+  const shellPickActive = activeFeature?.kind === "shell";
+  const shellPickSourceId = shellPickActive
+    ? activeFeature.sourceFeatureId
+    : null;
+  const shellOpenFaceKeys = shellPickActive
+    ? (activeFeature.openFaceKeys ?? EMPTY_SHELL_KEYS)
+    : EMPTY_SHELL_KEYS;
+  const shellFeatureId = shellPickActive ? activeFeature.id : null;
   const stepInputRef = useRef<HTMLInputElement>(null);
 
   /** Exclude brepCache so writing cache after rebuild does not remount WebGL. */
@@ -691,11 +760,14 @@ export function Viewport3D() {
     const meshes: THREE.Mesh[] = [];
     const edgeLines: THREE.Line[] = [];
     const sketchLines: THREE.Line[] = [];
+    const shellFaceOverlays: THREE.Mesh[] = [];
     let sheetMesh: THREE.Mesh | null = null;
     const layerPlaneObjs: THREE.Object3D[] = [];
     layerPlaneObjsRef.current = layerPlaneObjs;
     let pickEdges: OcctEdgePolyline[] | null = null;
     let pickFilletId: string | null = null;
+    let pickShellId: string | null = null;
+    let pickShellSourceId: string | null = null;
     let sketchDrag:
       | { startY: number; mode: "extrude" | "revolve"; previewId: string }
       | null = null;
@@ -759,6 +831,14 @@ export function Viewport3D() {
         (line.material as THREE.Material).dispose();
       }
       edgeLines.length = 0;
+      for (const overlay of shellFaceOverlays) {
+        scene.remove(overlay);
+        overlay.geometry.dispose();
+        (overlay.material as THREE.Material).dispose();
+      }
+      shellFaceOverlays.length = 0;
+      pickShellId = null;
+      pickShellSourceId = null;
       for (const line of sketchLines) {
         scene.remove(line);
         line.geometry.dispose();
@@ -1026,6 +1106,11 @@ export function Viewport3D() {
       applyLineViewNowRef.current();
       const sim = useCadStore.getState().simulation;
       if (sim.open) applySimOverlays(meshes, sim);
+      setBodyBoundsRef.current(
+        meshes
+          .map(boundsFromMesh)
+          .filter((b): b is BodyBounds => !!b),
+      );
     };
 
     const applySolid = async (token: number) => {
@@ -1104,6 +1189,45 @@ export function Viewport3D() {
           tris += s.mesh.indices.length / 3;
           if (s.engine !== "mesh") occtN += 1;
         }
+        if (shellFeatureId && shellPickSourceId) {
+          const srcSolid = solids.find(
+            (s) => s.featureId === shellPickSourceId,
+          );
+          if (srcSolid) {
+            let pickMesh = meshes.find(
+              (m) => m.userData.featureId === shellPickSourceId,
+            );
+            if (!pickMesh) {
+              pickMesh = addMesh(
+                scene,
+                srcSolid.mesh,
+                0x93c5fd,
+                srcSolid.featureId,
+              );
+              const mat = pickMesh.material as THREE.MeshPhysicalMaterial;
+              mat.transparent = true;
+              mat.opacity = 0.001;
+              mat.depthWrite = false;
+              pickMesh.renderOrder = 18;
+              pickMesh.userData.isShellPickOverlay = true;
+              meshes.push(pickMesh);
+            }
+            pickShellId = shellFeatureId;
+            pickShellSourceId = shellPickSourceId;
+            for (const key of shellOpenFaceKeys) {
+              const hl = buildFaceHighlightMesh(
+                pickMesh,
+                pickMesh.userData.faceGroups as Int32Array | undefined,
+                key,
+                false,
+              );
+              if (!hl) continue;
+              hl.userData.isShellOpenFace = true;
+              scene.add(hl);
+              shellFaceOverlays.push(hl);
+            }
+          }
+        }
         registerMeshes();
         paintSelection(meshes, wireframeRef.current);
         if (edges && edges.length > 0 && filletFeatureId) {
@@ -1118,6 +1242,10 @@ export function Viewport3D() {
           paintEdgeSelection(filletEdgeIndices);
           setHint(
             `${visible.length} feature(s) · ${tris} tris · click edges to ${edgePickLabel} (${edges.length})`,
+          );
+        } else if (pickShellId) {
+          setHint(
+            `Shell: click faces to open (${shellOpenFaceKeys.length} open)`,
           );
         } else {
           const failN = Object.values(statuses).filter(
@@ -1839,6 +1967,36 @@ export function Viewport3D() {
         const raycaster = new THREE.Raycaster();
         syncCamera();
         raycaster.setFromCamera(ndc, camera);
+        if (pickShellId && pickShellSourceId) {
+          const overlayMeshes = solidMeshesRef.current.filter(
+            (m) =>
+              m.userData.isShellPickOverlay === true ||
+              m.userData.featureId === pickShellSourceId,
+          );
+          const overlayHits = raycaster.intersectObjects(overlayMeshes, false);
+          const overlayHit = overlayHits.find(
+            (h) => typeof h.object.userData.featureId === "string",
+          );
+          if (overlayHit) {
+            const groups = overlayHit.object.userData.faceGroups as
+              | Int32Array
+              | undefined;
+            const faceRef = faceRefFromHit(
+              pickShellSourceId,
+              groups,
+              overlayHit.faceIndex ?? undefined,
+            );
+            if (faceRef) {
+              store.toggleShellOpenFace(
+                pickShellId,
+                faceRef.faceKey,
+                faceRef.faceIndex,
+              );
+              setHint(`Face ${faceRef.faceKey} toggled for shell`);
+              return;
+            }
+          }
+        }
         const solidHits = raycaster.intersectObjects(
           solidMeshesRef.current,
           false,
@@ -1894,14 +2052,22 @@ export function Viewport3D() {
         }
 
         const filter = selectionFilterRef.current;
+        const solidFid = solidHit
+          ? (solidHit.object.userData.featureId as string)
+          : "";
+        const pickAsFace =
+          !!solidHit &&
+          (filter === "face" ||
+            layerCreatePickRef.current === "face" ||
+            bodyClickSelectsFace(filter, store.sceneSelection, solidFid));
+        if (pickAsFace && filter === "body") {
+          store.setSelectionFilter("face");
+        }
 
         // Sketch filter: only profile lines; ignore solids.
         if (filter === "sketch") {
           // fall through to sketch pick below
-        } else if (
-          solidHit &&
-          (filter === "face" || layerCreatePickRef.current === "face")
-        ) {
+        } else if (solidHit && pickAsFace) {
           const fid = solidHit.object.userData.featureId as string;
           const groups = solidHit.object.userData.faceGroups as
             | Int32Array
@@ -1976,6 +2142,7 @@ export function Viewport3D() {
                   hitNormal: hitN,
                   continuityHint,
                   radiusMm: info?.radius,
+                  frame: info?.frame ?? undefined,
                 },
               );
             }
@@ -2138,8 +2305,127 @@ export function Viewport3D() {
         paintSelection(solidMeshesRef.current, wireframeRef.current);
       }
     };
+    const clearFaceHover = () => {
+      disposeObject3D(faceHoverRef.current, scene);
+      faceHoverRef.current = null;
+      hoveredFaceKeyRef.current = null;
+    };
+    const updateFaceHover = (clientX: number, clientY: number) => {
+      const filter = selectionFilterRef.current;
+      const items = sceneSelectionRef.current;
+      const allowFacePick = layerCreatePickRef.current === "face";
+      if (
+        filter !== "face" &&
+        filter !== "body" &&
+        !allowFacePick
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+        -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+      );
+      const raycaster = new THREE.Raycaster();
+      syncCamera();
+      raycaster.setFromCamera(ndc, camera);
+      const solidHits = raycaster.intersectObjects(
+        solidMeshesRef.current,
+        false,
+      );
+      const solidHit = solidHits.find(
+        (h) => typeof h.object.userData.featureId === "string",
+      );
+      if (!solidHit) {
+        clearFaceHover();
+        return;
+      }
+      const fid = solidHit.object.userData.featureId as string;
+      if (
+        !allowFacePick &&
+        !shouldHoverFace(filter, items, fid)
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const groups = solidHit.object.userData.faceGroups as
+        | Int32Array
+        | undefined;
+      const faceRef = faceRefFromHit(
+        fid,
+        groups,
+        solidHit.faceIndex ?? undefined,
+      );
+      if (!faceRef) {
+        clearFaceHover();
+        return;
+      }
+      const selected = selectedFaceRef.current;
+      if (
+        selected &&
+        selected.featureId === faceRef.featureId &&
+        selected.faceKey === faceRef.faceKey
+      ) {
+        clearFaceHover();
+        return;
+      }
+      const key = `${faceRef.featureId}:${faceRef.faceKey}`;
+      if (hoveredFaceKeyRef.current === key) return;
+      clearFaceHover();
+      const overlay = buildFaceHighlightMesh(
+        solidHit.object as THREE.Mesh,
+        groups,
+        faceRef.faceKey,
+        false,
+        "hover",
+      );
+      if (!overlay) return;
+      scene.add(overlay);
+      faceHoverRef.current = overlay;
+      hoveredFaceKeyRef.current = key;
+    };
     const onMove = (e: PointerEvent) => {
-      if (!dragging) return;
+      if (!dragging) {
+        const store = useCadStore.getState();
+        if (
+          planePickActiveRef.current ||
+          store.activeTool === "measure" ||
+          regionDragRef.current
+        ) {
+          if (hoverFeatureIdRef.current) {
+            hoverFeatureIdRef.current = null;
+            paintHoverRef.current = null;
+            setHoverFeatureId(null);
+            paintSelection(solidMeshesRef.current, wireframeRef.current);
+          }
+          clearFaceHover();
+          return;
+        }
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+          -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+        );
+        const raycaster = new THREE.Raycaster();
+        syncCamera();
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(solidMeshesRef.current, false);
+        const hit = hits.find(
+          (h) => typeof h.object.userData.featureId === "string",
+        );
+        const next = hit
+          ? (hit.object.userData.featureId as string)
+          : null;
+        if (hoverFeatureIdRef.current !== next) {
+          hoverFeatureIdRef.current = next;
+          paintHoverRef.current = next;
+          setHoverFeatureId(next);
+          paintSelection(solidMeshesRef.current, wireframeRef.current);
+        }
+        updateFaceHover(e.clientX, e.clientY);
+        return;
+      }
       const dx = e.clientX - lx;
       const dy = e.clientY - ly;
       if (
@@ -2349,9 +2635,18 @@ export function Viewport3D() {
       camera.lookAt(target);
     };
     const onContextMenu = (e: Event) => e.preventDefault();
+    const onLeave = () => {
+      if (!dragging) clearFaceHover();
+      if (!hoverFeatureIdRef.current) return;
+      hoverFeatureIdRef.current = null;
+      paintHoverRef.current = null;
+      setHoverFeatureId(null);
+      paintSelection(solidMeshesRef.current, wireframeRef.current);
+    };
     host.addEventListener("pointerdown", onDown);
     host.addEventListener("pointerup", onUp);
     host.addEventListener("pointermove", onMove);
+    host.addEventListener("pointerleave", onLeave);
     host.addEventListener("wheel", onWheel, { passive: false });
     host.addEventListener("contextmenu", onContextMenu);
 
@@ -2370,8 +2665,12 @@ export function Viewport3D() {
       host.removeEventListener("pointerdown", onDown);
       host.removeEventListener("pointerup", onUp);
       host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("wheel", onWheel);
       host.removeEventListener("contextmenu", onContextMenu);
+      disposeObject3D(faceHoverRef.current, scene);
+      faceHoverRef.current = null;
+      hoveredFaceKeyRef.current = null;
       scheduleRebuildRef.current = null;
       sketchLinesRef.current = [];
       disposeLineObjects(scene, lineViewLinesRef.current);
@@ -2400,6 +2699,9 @@ export function Viewport3D() {
     filletFeatureId,
     filletEdgeIndices,
     edgePickLabel,
+    shellPickSourceId,
+    shellFeatureId,
+    shellOpenFaceKeys,
   ]);
 
   // Update sketch selection colors in place (no camera move).
@@ -2664,6 +2966,9 @@ export function Viewport3D() {
   // Face highlight overlay for every selected face.
   useEffect(() => {
     const scene = sceneRef.current;
+    disposeObject3D(faceHoverRef.current, scene);
+    faceHoverRef.current = null;
+    hoveredFaceKeyRef.current = null;
     disposeObject3D(faceHighlightRef.current, scene);
     faceHighlightRef.current = null;
     if (!scene) return;
@@ -3175,6 +3480,103 @@ export function Viewport3D() {
     ? faceContextMenuSketchCaption(ctxMenu.kind)
     : null;
 
+  const projectWorld = useCallback((p: CalloutWorld) => {
+    const cam = cameraRef.current;
+    const renderer = rendererRef.current;
+    if (!cam || !renderer) return null;
+    return projectWorldToViewport(
+      cam,
+      renderer.domElement.clientWidth,
+      renderer.domElement.clientHeight,
+      p,
+    );
+  }, []);
+
+  const featureCalloutItems = useMemo(() => {
+    const selectedBodyIds = selectedSolidFeatureIds(sceneSelection);
+    let ids = selectedBodyIds;
+    if (ids.length === 0 && activeFeatureId) {
+      const af = doc.features?.[activeFeatureId];
+      if (af && isSolidFeature(af)) ids = [activeFeatureId];
+    }
+    const boundsOf = (id: string): BodyBounds | null =>
+      bodyBounds.find((b) => b.featureId === id) ?? null;
+    const selectedFeatures = ids
+      .map((id) => doc.features?.[id])
+      .filter((f): f is NonNullable<typeof f> => !!f);
+    const selectedBounds = ids
+      .map(boundsOf)
+      .filter((b): b is BodyBounds => !!b);
+    const selectedMs = measurementsForBodies(
+      selectedFeatures,
+      selectedBounds,
+      true,
+    );
+    if (
+      selectedFaceInfo?.radiusMm &&
+      selectedFace &&
+      ids.length === 1
+    ) {
+      const b = selectedBounds[0];
+      const at = b
+        ? {
+            x: (b.min.x + b.max.x) / 2,
+            y: (b.min.y + b.max.y) / 2,
+            z: b.max.z,
+          }
+        : { x: 0, y: 0, z: 0 };
+      selectedMs.push({
+        id: `${selectedFace.featureId}:faceRadius`,
+        featureId: selectedFace.featureId,
+        fieldId: "faceRadius",
+        kind: "length",
+        value: selectedFaceInfo.radiusMm,
+        label: "Radius",
+        editable: false,
+        at,
+      } satisfies FeatureMeasurement);
+    }
+    const hoverId =
+      hoverFeatureId && !ids.includes(hoverFeatureId)
+        ? hoverFeatureId
+        : null;
+    const hoverFeature = hoverId ? doc.features?.[hoverId] : undefined;
+    const hoverBounds = hoverId ? boundsOf(hoverId) : null;
+    const hoverMs =
+      hoverFeature || hoverBounds
+        ? measurementsForBodies(
+            hoverFeature ? [hoverFeature] : [],
+            hoverBounds ? [hoverBounds] : [],
+            false,
+          )
+        : [];
+    const toItem = (
+      m: FeatureMeasurement,
+      appearance: "hover" | "selected",
+    ): CalloutItem => ({
+      id: m.id,
+      text: formatFeatureCalloutText(m.value, m.kind, doc.unit, m.label),
+      kind: m.kind,
+      value: m.value,
+      editable: appearance === "selected" && m.editable,
+      appearance,
+      screen: { x: 0, y: 0 },
+      world: m.at,
+    });
+    return nudgeCalloutScreens([
+      ...hoverMs.map((m) => toItem(m, "hover")),
+      ...selectedMs.map((m) => toItem(m, "selected")),
+    ]);
+  }, [
+    sceneSelection,
+    activeFeatureId,
+    hoverFeatureId,
+    doc,
+    selectedFace,
+    selectedFaceInfo,
+    bodyBounds,
+  ]);
+
   return (
     <div className="viewport-3d">
       <div className="viewport-3d-stage">
@@ -3217,6 +3619,21 @@ export function Viewport3D() {
               )}
           </svg>
         )}
+        <MeasurementCallouts
+          items={featureCalloutItems}
+          unit={doc.unit}
+          projectWorld={projectWorld}
+          onCommit={(id, parsed) => {
+            const featureId = id.slice(0, id.lastIndexOf(":"));
+            const fieldId = id.slice(id.lastIndexOf(":") + 1);
+            const f = useCadStore.getState().doc.features?.[featureId];
+            if (!f) return false;
+            const next = applyFeatureMeasurement(f, fieldId, parsed);
+            if (!next) return false;
+            patchFeature(next);
+            return true;
+          }}
+        />
       </div>
       {ctxMenu && sketchMenuCaption && (
         <div

@@ -83,6 +83,49 @@ export function selectedSolidFeatureIds(
   return [...ids];
 }
 
+export function selectedBodyFeatureIds(
+  items: readonly SceneSelectionItem[],
+): string[] {
+  const ids: string[] = [];
+  for (const item of items) {
+    if (item.kind === "body") ids.push(item.featureId);
+  }
+  return ids;
+}
+
+/**
+ * After a body is selected, hover its faces (SolidWorks-style). Face filter
+ * hovers every solid. Edge/sketch filters do not.
+ */
+export function shouldHoverFace(
+  filter: SelectionFilter,
+  items: readonly SceneSelectionItem[],
+  hitFeatureId: string,
+): boolean {
+  if (filter === "face") return true;
+  if (filter === "body") {
+    return items.some(
+      (item) => item.kind === "body" && item.featureId === hitFeatureId,
+    );
+  }
+  return false;
+}
+
+/**
+ * Clicking a face of an already-selected body selects that face
+ * (then the host typically switches the filter to `face`).
+ */
+export function bodyClickSelectsFace(
+  filter: SelectionFilter,
+  items: readonly SceneSelectionItem[],
+  hitFeatureId: string,
+): boolean {
+  return (
+    filter === "body" &&
+    items.some((item) => item.kind === "body" && item.featureId === hitFeatureId)
+  );
+}
+
 /** Map a scene set onto the existing single-selection fields. */
 export function primaryFromSceneSelection(items: readonly SceneSelectionItem[]): {
   activeFeatureId: string | null;

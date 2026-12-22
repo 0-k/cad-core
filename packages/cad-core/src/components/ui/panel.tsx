@@ -98,14 +98,15 @@ export function PanelField({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1.5 px-3 py-2.5", className)}>
+    <div className={cn("inspector-field px-2", className)}>
       <label
         htmlFor={htmlFor}
-        className="text-xs font-medium text-[var(--muted)]"
+        className="inspector-field-label"
+        title={label}
       >
         {label}
       </label>
-      {children}
+      <div className="inspector-field-control">{children}</div>
     </div>
   );
 }
