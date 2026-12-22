@@ -8,6 +8,9 @@ import {
 
 const FACE_HIGHLIGHT = 0x3b82f6;
 const FACE_PLANAR = 0x22c55e;
+const FACE_HOVER = 0x38bdf8;
+
+export type FaceHighlightKind = "selected" | "hover";
 
 /** Resolve a raycast triangle hit to a FaceRef when the mesh carries faceGroups. */
 export function faceRefFromHit(
@@ -41,12 +44,13 @@ export function trianglesForFaceHash(
   return out;
 }
 
-/** Overlay mesh for the selected face (same positions, subset of triangles). */
+/** Overlay mesh for the selected or hovered face (same positions, subset of triangles). */
 export function buildFaceHighlightMesh(
   source: THREE.Mesh,
   faceGroups: Int32Array | undefined,
   faceKey: string,
   planar: boolean,
+  kind: FaceHighlightKind = "selected",
 ): THREE.Mesh | null {
   const hash = Number(faceKey);
   if (!Number.isFinite(hash)) return null;
@@ -72,19 +76,21 @@ export function buildFaceHighlightMesh(
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geo.computeVertexNormals();
+  const hover = kind === "hover";
   const mesh = new THREE.Mesh(
     geo,
     new THREE.MeshBasicMaterial({
-      color: planar ? FACE_PLANAR : FACE_HIGHLIGHT,
+      color: hover ? FACE_HOVER : planar ? FACE_PLANAR : FACE_HIGHLIGHT,
       transparent: true,
-      opacity: 0.45,
+      opacity: hover ? 0.28 : 0.45,
       side: THREE.DoubleSide,
       depthTest: true,
       depthWrite: false,
     }),
   );
-  mesh.renderOrder = 20;
-  mesh.userData.isFaceHighlight = true;
+  mesh.renderOrder = hover ? 19 : 20;
+  mesh.userData.isFaceHighlight = !hover;
+  mesh.userData.isFaceHover = hover;
   return mesh;
 }
 

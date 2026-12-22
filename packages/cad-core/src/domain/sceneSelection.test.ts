@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   applySceneClick,
+  bodyClickSelectsFace,
   itemMatchesFilter,
   retainSceneSelectionForFilter,
   sceneSelectionCounts,
   sceneSelectionKey,
+  selectedBodyFeatureIds,
   selectedSolidFeatureIds,
+  shouldHoverFace,
   type SceneSelectionItem,
 } from "./sceneSelection";
 
@@ -89,5 +92,22 @@ describe("3D scene selection store helpers", () => {
       sketchCount: 1,
     });
     expect(selectedSolidFeatureIds(items).sort()).toEqual(["ex-a", "ex-b"]);
+    expect(selectedBodyFeatureIds(items)).toEqual(["ex-a", "ex-b"]);
+  });
+
+  it("hovers faces of a selected body, or any face in face filter", () => {
+    expect(shouldHoverFace("face", [], "ex-a")).toBe(true);
+    expect(shouldHoverFace("body", [], "ex-a")).toBe(false);
+    expect(shouldHoverFace("body", [bodyA], "ex-a")).toBe(true);
+    expect(shouldHoverFace("body", [bodyA], "ex-b")).toBe(false);
+    expect(shouldHoverFace("edge", [bodyA], "ex-a")).toBe(false);
+    expect(shouldHoverFace("sketch", [bodyA], "ex-a")).toBe(false);
+  });
+
+  it("selects a face when clicking the already-selected body", () => {
+    expect(bodyClickSelectsFace("body", [bodyA], "ex-a")).toBe(true);
+    expect(bodyClickSelectsFace("body", [bodyA], "ex-b")).toBe(false);
+    expect(bodyClickSelectsFace("face", [bodyA], "ex-a")).toBe(false);
+    expect(bodyClickSelectsFace("body", [faceA], "ex-a")).toBe(false);
   });
 });

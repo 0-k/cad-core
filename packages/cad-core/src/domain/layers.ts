@@ -186,7 +186,8 @@ export function layerFrame(
   return principalPlaneFrame(layerPlaneId(doc, layerId), offset);
 }
 
-function firstSketchLayerId(
+/** Layer of the first profile entity on a sketch feature, if any. */
+export function sketchLayerId(
   doc: CadDocument,
   sketchId: string,
 ): string | undefined {
@@ -204,7 +205,7 @@ export function sketchCustomFrame(
   doc: CadDocument,
   sketchId: string,
 ): PlaneFrame | null {
-  const layerId = firstSketchLayerId(doc, sketchId);
+  const layerId = sketchLayerId(doc, sketchId);
   if (!layerIsCustom(doc, layerId)) return null;
   return layerFrame(doc, layerId);
 }
@@ -239,5 +240,5 @@ export function sketchCustomFrameHashKey(
   doc: CadDocument,
   sketchId: string,
 ): string {
-  return layerCustomFrameHashKey(doc, firstSketchLayerId(doc, sketchId));
+  return layerCustomFrameHashKey(doc, sketchLayerId(doc, sketchId));
 }

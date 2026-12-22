@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   defaultNurbsNet,
   resizeNurbsNet,
@@ -6,13 +6,22 @@ import {
 } from "../domain/nurbsNet";
 import {
   ArrowDownUp,
+  Ban,
   ChevronDown,
   ChevronUp,
+  PanelLeftClose,
   Plus,
   SkipForward,
   Trash2,
   UnfoldVertical,
 } from "lucide-react";
+import { intentFromNewLayerDialog } from "../domain/newLayerChoice";
+import {
+  buildLayerActionTree,
+  buildLayerActionTreeLatestFirst,
+} from "../domain/layerActionTree";
+import { LayerTreeRow } from "./LayerPanel";
+import { NewLayerPlaneDialog } from "./NewLayerPlaneDialog";
 import { Button } from "../components/ui/button";
 import {
   Panel,
@@ -21,11 +30,9 @@ import {
   PanelHeader,
 } from "../components/ui/panel";
 import {
-  buildFeatureTree,
   featureLabel,
   isSolidFeature,
   listFeatures,
-  reverseFeatureTreeRoots,
   type FeatureTreeNode,
 } from "../domain/features";
 import {
@@ -69,6 +76,27 @@ import type { FeatureRebuildStatus } from "../viewports/rebuildFeatures";
 import { useFeaturePanelTabs } from "../core";
 
 const FEATURES_COLLAPSED_KEY = "cad.featuresPanelCollapsed";
+const LAYER_DETAILS_KEY = "cad.layerDetailsExpanded";
+
+function loadExpandedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(LAYER_DETAILS_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw) as unknown;
+    if (!Array.isArray(arr)) return new Set();
+    return new Set(arr.filter((x): x is string => typeof x === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveExpandedIds(ids: Set<string>) {
+  try {
+    localStorage.setItem(LAYER_DETAILS_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* ignore */
+  }
+}
 
 function loadFeaturesCollapsed(): boolean {
   try {
@@ -85,9 +113,15 @@ export function FeaturePanel() {
   /** When true, newest features appear at the top of the tree. */
   const [latestFirst, setLatestFirst] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(loadFeaturesCollapsed);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(loadExpandedIds);
+  const [planeDialogOpen, setPlaneDialogOpen] = useState(false);
   const msg = useMessages();
   const doc = useCadStore((s) => s.doc);
   const activeLayerId = useCadStore((s) => s.activeLayerId);
+  const setActiveLayer = useCadStore((s) => s.setActiveLayer);
+  const addLayer = useCadStore((s) => s.addLayer);
+  const requestLayerCreatePick = useCadStore((s) => s.requestLayerCreatePick);
+  const toggleLeftRail = useCadStore((s) => s.toggleLeftRail);
   const activeFeatureId = useCadStore((s) => s.activeFeatureId);
   const featureStatuses = useCadStore((s) => s.featureStatuses);
   const setActiveFeatureId = useCadStore((s) => s.setActiveFeatureId);
@@ -123,10 +157,45 @@ export function FeaturePanel() {
     features.forEach((f, i) => m.set(f.id, i));
     return m;
   }, [features]);
-  const tree = useMemo(() => {
-    const nodes = buildFeatureTree(features);
-    return latestFirst ? reverseFeatureTreeRoots(nodes) : nodes;
-  }, [features, latestFirst]);
+  const forest = useMemo(
+    () =>
+      latestFirst
+        ? buildLayerActionTreeLatestFirst(doc)
+        : buildLayerActionTree(doc),
+    [doc, latestFirst],
+  );
+
+  const initializedExpand = useRef(false);
+  useEffect(() => {
+    if (!initializedExpand.current) {
+      initializedExpand.current = true;
+      setExpandedIds((prev) => {
+        const next = new Set(prev);
+        for (const n of forest.layers) next.add(n.layer.id);
+        saveExpandedIds(next);
+        return next;
+      });
+      return;
+    }
+    if (!activeLayerId) return;
+    setExpandedIds((prev) => {
+      if (prev.has(activeLayerId)) return prev;
+      const next = new Set(prev);
+      next.add(activeLayerId);
+      saveExpandedIds(next);
+      return next;
+    });
+  }, [activeLayerId, forest]);
+
+  const toggleDetails = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      saveExpandedIds(next);
+      return next;
+    });
+  };
   const solidCount = features.filter(
     (f) => isSolidFeature(f) && !f.suppressed && f.kind !== "boolean",
   ).length;
@@ -139,14 +208,14 @@ export function FeaturePanel() {
     <Panel
       className={
         panelCollapsed
-          ? "feature-panel feature-panel--collapsed min-h-0 border-r-0 border-t border-[var(--line)]"
-          : "feature-panel min-h-0 flex-1 border-r-0 border-t border-[var(--line)]"
+          ? "layer-panel feature-panel layer-action-panel layer-panel--collapsed feature-panel--collapsed min-h-0 border-r-0"
+          : "layer-panel feature-panel layer-action-panel min-h-0 flex-1 border-r-0"
       }
     >
       <PanelHeader
         title={
           tab === "features"
-            ? msg.ui.features
+            ? (msg.ui.layersAndActions ?? msg.ui.features)
             : (msg.ui[extraTabs.find((t) => t.id === tab)?.labelKey ?? ""] ??
               msg.ui.bom)
         }
@@ -163,12 +232,13 @@ export function FeaturePanel() {
           });
         }}
         actions={
-          extraTabs.length > 0 ? (
+          <>
+            {extraTabs.length > 0 ? (
           <div
             className="feature-tab-switch"
             role="tablist"
             aria-label={[
-              msg.ui.features,
+              msg.ui.layersAndActions ?? msg.ui.features,
               ...extraTabs.map((t) => msg.ui[t.labelKey] ?? t.id),
             ].join(" / ")}
           >
@@ -179,7 +249,7 @@ export function FeaturePanel() {
               className={tab === "features" ? "active" : ""}
               onClick={() => setTab("features")}
             >
-              {msg.ui.features}
+              {msg.ui.layersAndActions ?? msg.ui.features}
             </button>
             {extraTabs.map((t) => (
               <button
@@ -194,7 +264,30 @@ export function FeaturePanel() {
               </button>
             ))}
           </div>
-          ) : undefined
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[var(--muted)]"
+              onClick={() => setPlaneDialogOpen(true)}
+              title={msg.ui.addLayer}
+              aria-label={msg.ui.addLayer}
+            >
+              <Plus size={14} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[var(--muted)]"
+              onClick={toggleLeftRail}
+              title={msg.ui.hideLayers}
+              aria-label={msg.ui.hideLayers}
+            >
+              <PanelLeftClose size={14} />
+            </Button>
+          </>
         }
       />
       {!panelCollapsed && (tab !== "features" ? (
@@ -546,23 +639,71 @@ export function FeaturePanel() {
           Select profiles, then Extrude / Revolve.
         </p>
       )}
-      <ul className="feature-tree m-0 list-none p-0.5">
-        {tree.map((node) => (
-          <FeatureTreeRows
-            key={node.feature.id}
-            node={node}
-            depth={0}
-            latestFirst={latestFirst}
-            orderIndex={orderIndex}
-            orderLen={features.length}
-            activeFeatureId={activeFeatureId}
-            featureStatuses={featureStatuses}
-            featuresById={doc.features ?? {}}
-            onSelect={setActiveFeatureId}
-            onReorder={reorderFeature}
-            onDelete={deleteFeature}
-          />
+      <ul className="layer-action-tree m-0 list-none p-0.5">
+        {forest.layers.map((node) => (
+          <LayerTreeRow
+            key={node.layer.id}
+            layer={node.layer}
+            active={node.layer.id === activeLayerId}
+            detailsOpen={expandedIds.has(node.layer.id)}
+            onSelect={() => setActiveLayer(node.layer.id)}
+            onToggleDetails={() => toggleDetails(node.layer.id)}
+          >
+            {node.children.length > 0 ? (
+              <ul className="feature-tree m-0 list-none p-0">
+                {node.children.map((child) => (
+                  <FeatureTreeRows
+                    key={child.feature.id}
+                    node={child}
+                    depth={0}
+                    latestFirst={latestFirst}
+                    orderIndex={orderIndex}
+                    orderLen={features.length}
+                    activeFeatureId={activeFeatureId}
+                    featureStatuses={featureStatuses}
+                    featuresById={doc.features ?? {}}
+                    onSelect={setActiveFeatureId}
+                    onReorder={reorderFeature}
+                    onDelete={deleteFeature}
+                    onToggleSuppress={(f) =>
+                      patchFeature({ ...f, suppressed: !f.suppressed })
+                    }
+                    onRollback={rollbackToFeatureId}
+                  />
+                ))}
+              </ul>
+            ) : null}
+          </LayerTreeRow>
         ))}
+        {forest.unassigned.length > 0 && (
+          <li className="layer-action-unassigned px-1.5 py-1">
+            <span className="text-[10px] uppercase tracking-wide text-[var(--muted)]">
+              {msg.ui.otherFeatures ?? "Other features"}
+            </span>
+            <ul className="feature-tree m-0 list-none p-0">
+              {forest.unassigned.map((child) => (
+                <FeatureTreeRows
+                  key={child.feature.id}
+                  node={child}
+                  depth={0}
+                  latestFirst={latestFirst}
+                  orderIndex={orderIndex}
+                  orderLen={features.length}
+                  activeFeatureId={activeFeatureId}
+                  featureStatuses={featureStatuses}
+                  featuresById={doc.features ?? {}}
+                  onSelect={setActiveFeatureId}
+                  onReorder={reorderFeature}
+                  onDelete={deleteFeature}
+                  onToggleSuppress={(f) =>
+                    patchFeature({ ...f, suppressed: !f.suppressed })
+                  }
+                  onRollback={rollbackToFeatureId}
+                />
+              ))}
+            </ul>
+          </li>
+        )}
       </ul>
       {activeFeatureId && featureStatuses[activeFeatureId]?.message && (
         <p
@@ -584,6 +725,25 @@ export function FeaturePanel() {
       </PanelBody>
         </>
       ))}
+      {planeDialogOpen && (
+        <NewLayerPlaneDialog
+          onClose={(result) => {
+            setPlaneDialogOpen(false);
+            const intent = intentFromNewLayerDialog(result);
+            if (intent.action === "none") return;
+            if (intent.action === "createPrincipal") {
+              addLayer({
+                plane: intent.plane,
+                offsetMm: intent.offsetMm,
+              });
+              return;
+            }
+            requestLayerCreatePick(
+              intent.action === "pickFace" ? "face" : "points",
+            );
+          }}
+        />
+      )}
     </Panel>
   );
 }
@@ -634,6 +794,8 @@ function FeatureTreeRows({
   onSelect,
   onReorder,
   onDelete,
+  onToggleSuppress,
+  onRollback,
 }: {
   node: FeatureTreeNode;
   depth: number;
@@ -646,6 +808,8 @@ function FeatureTreeRows({
   onSelect: (id: string) => void;
   onReorder: (id: string, delta: -1 | 1) => void;
   onDelete: (id: string) => void;
+  onToggleSuppress: (f: CadFeature) => void;
+  onRollback: (id: string) => void;
 }) {
   const f = node.feature;
   const i = orderIndex.get(f.id) ?? 0;
@@ -709,6 +873,28 @@ function FeatureTreeRows({
           </button>
           <button
             type="button"
+            className="icon-btn"
+            title={f.suppressed ? "Unsuppress" : "Suppress"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSuppress(f);
+            }}
+          >
+            <Ban size={12} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Rollback: keep through this feature, suppress later ones"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRollback(f.id);
+            }}
+          >
+            <SkipForward size={12} />
+          </button>
+          <button
+            type="button"
             className="icon-btn feat-delete"
             title="Delete feature"
             onClick={(e) => {
@@ -734,6 +920,8 @@ function FeatureTreeRows({
           onSelect={onSelect}
           onReorder={onReorder}
           onDelete={onDelete}
+          onToggleSuppress={onToggleSuppress}
+          onRollback={onRollback}
         />
       ))}
     </>

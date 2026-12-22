@@ -1,6 +1,64 @@
 # HANDOFF
 
-## Bob-inspired cad-mcp upgrades (this PR)
+## Unified Layers & Actions + Sketch on 3D Face (this PR)
+
+### Goal
+
+Merge the separate Layers panel and Actions/Features panel into one
+unified tree in `packages/cad-core`, and add SolidWorks-style sketch-on-face:
+select a 3D body, hover/select a face with a clear highlight, then start a
+2D sketch to auto-create a sketch layer aligned to that face. Keep cad-core
+host-neutral. Review-only PR; do not merge or publish.
+
+### Done so far
+
+- **Unified Layers & Actions view** — one left-rail panel. Layers/sketch
+  planes are parent nodes; associated sketches and 3D features nest under
+  the layer they live on. Layer visibility/lock/hide-plane controls and
+  feature reorder / delete / rollback / suppress stay in the same tree.
+  Host `featurePanelTabs` still render as extra tabs.
+- **Layer↔action model** — `buildLayerActionTree(doc)` (pure) groups
+  feature trees by the sketch plane of each root. Join/cut stays under the
+  target body; the cut sketch stays on its own layer. Unassigned features
+  (no sketch/entities) list under “Other features”.
+- **Sketch on 3D face** — selecting a body, then hovering a face, shows a
+  cyan hover overlay (distinct from the blue/green selected-face overlay).
+  Clicking a face of the selected body selects that face. Starting 2D
+  sketch (toolbar 2D or Draw group) while a planar face is selected
+  auto-creates a custom sketch layer from the face origin/normal/basis and
+  switches to 2D. Existing XY/XZ/YZ sketching and saved documents are
+  unchanged when no planar face is selected.
+- Tests: `layerActionTree.test.ts`, `sketchOnFace.test.ts`, plus hover/
+  body-then-face selection helpers in `sceneSelection.test.ts`.
+
+### Files that matter
+
+- `packages/cad-core/src/domain/layerActionTree.ts` (+ `.test.ts`)
+- `packages/cad-core/src/domain/sketchOnFace.ts` (+ `.test.ts`)
+- `packages/cad-core/src/domain/sceneSelection.ts` (hover / body→face)
+- `packages/cad-core/src/ui/FeaturePanel.tsx`, `LayerPanel.tsx` (`LayerTreeRow`)
+- `packages/cad-core/src/App.tsx`, `ui/Toolbar.tsx`
+- `packages/cad-core/src/viewports/Viewport3D.tsx`, `facePick.ts`
+- `packages/cad-core/src/store/cadStore.ts` (`beginSketch`, `addLayerOnFace`)
+
+### Next 2 steps
+
+1. Click through 3D: select a body, hover faces (cyan), click a planar
+   face (green), press 2D — confirm a Face N layer appears under Layers &
+   Actions and the 2D canvas is on that plane.
+2. Confirm host `featurePanelTabs` (BOM, etc.) still switch in the unified
+   panel, and layer eye menu options are unchanged.
+
+### Open questions
+
+- Should clicking 2D with a *non-planar* face selected stay on the active
+  standard plane (current) or refuse with a hint?
+- Should a second sketch on the same face reuse the existing Face layer
+  or always create a new one (current: always new, like SolidWorks)?
+
+---
+
+## Bob-inspired cad-mcp upgrades (previous)
 
 ### Goal
 
