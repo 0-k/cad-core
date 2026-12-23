@@ -12,7 +12,8 @@ OCCT (via `occt-wasm`) remains LGPL-2.1; see [THIRD_PARTY_NOTICES](THIRD_PARTY_N
 | Path | Contents |
 |---|---|
 | `packages/cad-core` | The core library: document model, kernel bindings, tools, import/export, 2D/3D viewports, editor shell, plugin API |
-| `apps/demo` | Minimal standalone app that uses only `cad-core` (local files, self-hosted fonts, no server) |
+| `packages/cad-materials` | Optional Materials tab: mass, footprint by country and lower-footprint swaps |
+| `apps/demo` | Minimal standalone app that uses `cad-core` and `cad-materials` (local files, self-hosted fonts, no server) |
 | `crates/cad-kernel` | Rust 2D kernel (boolean / offset), compiled to WASM; the built output is committed in `packages/cad-core/src/kernel/pkg` |
 | `crates/cad-geom-curves` | Shared curve layer (lines, arcs, circles, ellipses, frames, tessellation) |
 | `crates/cad-kernel-3d` | Rust 3D B-rep kernel (Phase 0 foundations; no solid operations yet); WASM output in `packages/cad-core/src/kernel3d/pkg` |
