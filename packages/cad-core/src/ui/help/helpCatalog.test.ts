@@ -43,6 +43,12 @@ describe("help catalog", () => {
     expect(HELP_REF_ENTRIES.find((e) => e.id === "select")?.group).toBe(
       "navigate",
     );
+    expect(HELP_REF_ENTRIES.find((e) => e.id === "sectionSlice")?.group).toBe(
+      "view",
+    );
+    expect(HELP_REF_ENTRIES.find((e) => e.id === "explodedView")?.group).toBe(
+      "view",
+    );
     expect(HELP_REF_ENTRIES.find((e) => e.id === "line")?.group).toBe("draw");
     expect(HELP_REF_ENTRIES.find((e) => e.id === "move")?.group).toBe("modify");
     expect(HELP_REF_ENTRIES.find((e) => e.id === "coincident")?.group).toBe(
@@ -81,6 +87,7 @@ describe("help catalog", () => {
       "constraint",
       "solid",
       "boolean3d",
+      "view",
       "layers",
       "appbar",
     ]);

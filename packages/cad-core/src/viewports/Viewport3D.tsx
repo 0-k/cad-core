@@ -44,7 +44,7 @@ import {
   setLastOcctShape,
   type OcctEdgePolyline,
 } from "../kernel/occtClient";
-import { sketchOwningEntity } from "../domain/inspectorSelection";
+import { formatLengthMm, sketchOwningEntity } from "../domain/inspectorSelection";
 import {
   regionDragBlocksCamera,
   regionDragShouldDrawOverlay,
@@ -150,6 +150,22 @@ import {
   viewUp,
   type ViewPresetId,
 } from "./viewPresets";
+import {
+  explodedOffsets,
+  type Vec3 as ExplosionVec3,
+} from "./explodedView";
+import {
+  sectionOffset,
+  unionBoxes,
+  type Box3 as SectionBox,
+} from "./sectionSlice";
+import {
+  applyClippingToObject,
+  applyExplosionOffset,
+  clipPlaneFromBox,
+  createSliceIndicator,
+  disposeObjectTree,
+} from "./viewInspectionThree";
 
 const SKETCH_COLOR = 0x111827;
 const SKETCH_SELECTED = 0x0b5fff;
@@ -425,6 +441,18 @@ function addMesh(
 }
 
 const paintHoverRef = { current: null as string | null };
+const sectionClipPlaneRef = { current: null as THREE.Plane | null };
+const explosionOffsetRef = { current: {} as Record<string, ExplosionVec3> };
+
+function applyInspectionToObject(obj: THREE.Object3D) {
+  const id = obj.userData.featureId as string | undefined;
+  applyExplosionOffset(obj, id ? explosionOffsetRef.current[id] : undefined);
+  applyClippingToObject(obj, sectionClipPlaneRef.current);
+}
+
+function applyInspectionToMeshes(meshes: readonly THREE.Mesh[]) {
+  for (const mesh of meshes) applyInspectionToObject(mesh);
+}
 
 function paintSelection(
   meshes: THREE.Mesh[],
@@ -435,16 +463,23 @@ function paintSelection(
   paintSolidMeshes(meshes, store.doc, selected);
   applyWireframe(meshes, wireframe);
   applySolidHover(meshes, paintHoverRef.current, selected);
+  applyInspectionToMeshes(meshes);
+}
+
+function geometryBox(mesh: THREE.Mesh): SectionBox | null {
+  const attr = mesh.geometry.getAttribute("position");
+  if (!attr) return null;
+  const b = meshBoundsMm({ positions: attr.array as ArrayLike<number> });
+  if (!b) return null;
+  return { min: b.min, max: b.max };
 }
 
 function boundsFromMesh(mesh: THREE.Mesh): BodyBounds | null {
   const id = mesh.userData.featureId as string | undefined;
   if (!id) return null;
-  const attr = mesh.geometry.getAttribute("position");
-  if (!attr) return null;
-  const b = meshBoundsMm({ positions: attr.array as ArrayLike<number> });
-  if (!b) return null;
-  return { featureId: id, min: b.min, max: b.max };
+  const box = geometryBox(mesh);
+  if (!box) return null;
+  return { featureId: id, min: box.min, max: box.max };
 }
 
 function projectWorldToViewport(
@@ -485,6 +520,11 @@ export function Viewport3D() {
   const activeLayerIdRef = useRef(activeLayerId);
   activeLayerIdRef.current = activeLayerId;
   const viewFocusNonce = useCadStore((s) => s.viewFocusNonce);
+  const sectionSlice = useCadStore((s) => s.sectionSlice);
+  const explodedView = useCadStore((s) => s.explodedView);
+  const patchSectionSlice = useCadStore((s) => s.patchSectionSlice);
+  const resetSectionSlice = useCadStore((s) => s.resetSectionSlice);
+  const patchExplodedView = useCadStore((s) => s.patchExplodedView);
   const selectionFilter = useCadStore((s) => s.selectionFilter);
   const sceneSelection = useCadStore((s) => s.sceneSelection);
   const selectedFace = useCadStore((s) => s.selectedFace);
@@ -645,6 +685,7 @@ export function Viewport3D() {
   const lineViewLinesRef = useRef<THREE.Line[]>([]);
   const applyLineViewNowRef = useRef<() => void>(() => {});
   const lineViewTokenRef = useRef(0);
+  const sliceIndicatorRef = useRef<THREE.Group | null>(null);
 
   const hasSolidFeatures = listFeatures(doc).some(
     (f) => isSolidFeature(f) && !f.suppressed,
@@ -734,6 +775,7 @@ export function Viewport3D() {
       powerPreference: "high-performance",
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.localClippingEnabled = true;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -1106,6 +1148,7 @@ export function Viewport3D() {
       applyLineViewNowRef.current();
       const sim = useCadStore.getState().simulation;
       if (sim.open) applySimOverlays(meshes, sim);
+      applyInspectionToMeshes(meshes);
       setBodyBoundsRef.current(
         meshes
           .map(boundsFromMesh)
@@ -1223,6 +1266,8 @@ export function Viewport3D() {
               );
               if (!hl) continue;
               hl.userData.isShellOpenFace = true;
+              hl.userData.featureId = pickMesh.userData.featureId;
+              applyInspectionToObject(hl);
               scene.add(hl);
               shellFaceOverlays.push(hl);
             }
@@ -1236,6 +1281,10 @@ export function Viewport3D() {
           for (const e of edges) {
             const line = buildEdgeLine(e.points, EDGE_COLOR_DIM);
             line.userData.edgeIndex = e.index;
+            if (filletPickSourceId) {
+              line.userData.featureId = filletPickSourceId;
+            }
+            applyInspectionToObject(line);
             scene.add(line);
             edgeLines.push(line);
           }
@@ -1454,6 +1503,8 @@ export function Viewport3D() {
               store.selectedFace.faceKey,
             );
             if (ghost) {
+              ghost.userData.featureId = store.selectedFace.featureId;
+              applyInspectionToObject(ghost);
               scene.add(ghost);
               faceOffsetGhost = ghost;
             }
@@ -2381,6 +2432,8 @@ export function Viewport3D() {
         "hover",
       );
       if (!overlay) return;
+      overlay.userData.featureId = faceRef.featureId;
+      applyInspectionToObject(overlay);
       scene.add(overlay);
       faceHoverRef.current = overlay;
       hoveredFaceKeyRef.current = key;
@@ -2675,6 +2728,8 @@ export function Viewport3D() {
       sketchLinesRef.current = [];
       disposeLineObjects(scene, lineViewLinesRef.current);
       disposeFaceOffsetGhost();
+      disposeObjectTree(sliceIndicatorRef.current, scene);
+      sliceIndicatorRef.current = null;
       disposeMeshes();
       cameraRef.current = null;
       perspCamRef.current = null;
@@ -2736,6 +2791,69 @@ export function Viewport3D() {
     paintSelection(solidMeshesRef.current, wireframe);
   }, [sceneSelection, appearanceSig, wireframe]);
 
+  // Non-destructive section plane + exploded offsets (visual only).
+  useEffect(() => {
+    const meshes = solidMeshesRef.current;
+    const scene = sceneRef.current;
+    const unique = new Map<string, SectionBox>();
+    const boxes: SectionBox[] = [];
+    for (const mesh of meshes) {
+      const box = geometryBox(mesh);
+      if (!box) continue;
+      boxes.push(box);
+      const id = mesh.userData.featureId as string | undefined;
+      if (id && !unique.has(id)) unique.set(id, box);
+    }
+    const sceneBox = unionBoxes(boxes);
+    const explodeOn = explodedView.enabled && explodedView.percent > 0;
+    const bodies = [...unique.entries()].map(([id, box]) => ({
+      id,
+      min: box.min,
+      max: box.max,
+    }));
+    explosionOffsetRef.current = explodeOn
+      ? explodedOffsets(bodies, explodedView.percent)
+      : {};
+    sectionClipPlaneRef.current =
+      sectionSlice.enabled && sceneBox
+        ? clipPlaneFromBox(
+            sceneBox,
+            sectionSlice.axis,
+            sectionSlice.t,
+            sectionSlice.flipped,
+          )
+        : null;
+
+    applyInspectionToMeshes(meshes);
+    if (scene) {
+      scene.traverse((obj) => {
+        if (obj.userData.skipSectionClip) return;
+        if (
+          typeof obj.userData.featureId === "string" ||
+          obj.userData.isFaceHighlight ||
+          obj.userData.isFaceHover ||
+          obj.userData.isShellOpenFace ||
+          typeof obj.userData.edgeIndex === "number"
+        ) {
+          applyInspectionToObject(obj);
+        }
+      });
+    }
+
+    disposeObjectTree(sliceIndicatorRef.current, scene);
+    sliceIndicatorRef.current = null;
+    if (scene && sectionSlice.enabled && sceneBox) {
+      const indicator = createSliceIndicator(
+        sceneBox,
+        sectionSlice.axis,
+        sectionSlice.t,
+        sectionSlice.flipped,
+      );
+      scene.add(indicator);
+      sliceIndicatorRef.current = indicator;
+    }
+  }, [sectionSlice, explodedView, bodyBounds, docRebuildSig]);
+
   // Simulation overlays + markers. Restored when leaving Simulation mode.
   useEffect(() => {
     const meshes = solidMeshesRef.current;
@@ -2765,6 +2883,7 @@ export function Viewport3D() {
       return;
     }
     applySimOverlays(meshes, simulation);
+    applyInspectionToMeshes(meshes);
     disposeMarkers();
     if (!scene) return;
     const group = new THREE.Group();
@@ -2826,24 +2945,31 @@ export function Viewport3D() {
       if (!scene || !lineViewRef.current) return;
       const token = ++lineViewTokenRef.current;
       disposeLineObjects(scene, lineViewLinesRef.current);
-      const shapes: Parameters<typeof occtEdgePolylines>[0][] = [];
+      const shapes: Array<{
+        id?: string;
+        shape: Parameters<typeof occtEdgePolylines>[0];
+      }> = [];
       const seen = new Set<string>();
       for (const mesh of solidMeshesRef.current) {
         const id = mesh.userData.featureId as string | undefined;
         if (!id || seen.has(id)) continue;
         seen.add(id);
         const shape = getFeatureShape(id);
-        if (shape) shapes.push(shape);
+        if (shape) shapes.push({ id, shape });
       }
       if (shapes.length === 0) {
-        for (const s of getLastOcctSolids()) shapes.push(s.shape);
+        for (const s of getLastOcctSolids()) {
+          shapes.push({ id: s.featureId, shape: s.shape });
+        }
       }
-      for (const shape of shapes) {
-        const polylines = await occtEdgePolylines(shape);
+      for (const item of shapes) {
+        const polylines = await occtEdgePolylines(item.shape);
         if (token !== lineViewTokenRef.current || !lineViewRef.current) return;
         if (!polylines) continue;
         for (const e of polylines) {
           const line = makeLineViewEdgeObject(e.points);
+          if (item.id) line.userData.featureId = item.id;
+          applyInspectionToObject(line);
           scene.add(line);
           lineViewLinesRef.current.push(line);
         }
@@ -2867,6 +2993,7 @@ export function Viewport3D() {
         scene.background = new THREE.Color(0xffffff);
         if (renderer) renderer.toneMapping = THREE.NoToneMapping;
         swapToLineViewMaterials(solidMeshesRef.current);
+        applyInspectionToMeshes(solidMeshesRef.current);
         void loadEdges();
       } else {
         if (viewportBgRef.current) scene.background = viewportBgRef.current;
@@ -2881,6 +3008,7 @@ export function Viewport3D() {
         } else {
           applyWireframe(solidMeshesRef.current, wireframeRef.current);
         }
+        applyInspectionToMeshes(solidMeshesRef.current);
         disposeLineObjects(scene, lineViewLinesRef.current);
       }
     };
@@ -2996,7 +3124,10 @@ export function Viewport3D() {
         face.faceKey,
         planar,
       );
-      if (overlay) group.add(overlay);
+      if (!overlay) continue;
+      overlay.userData.featureId = face.featureId;
+      applyInspectionToObject(overlay);
+      group.add(overlay);
     }
     if (group.children.length === 0) return;
     scene.add(group);
@@ -3550,19 +3681,35 @@ export function Viewport3D() {
             false,
           )
         : [];
+    const explodeOffsets =
+      explodedView.enabled && explodedView.percent > 0
+        ? explodedOffsets(
+            bodyBounds.map((b) => ({
+              id: b.featureId,
+              min: b.min,
+              max: b.max,
+            })),
+            explodedView.percent,
+          )
+        : {};
     const toItem = (
       m: FeatureMeasurement,
       appearance: "hover" | "selected",
-    ): CalloutItem => ({
-      id: m.id,
-      text: formatFeatureCalloutText(m.value, m.kind, doc.unit, m.label),
-      kind: m.kind,
-      value: m.value,
-      editable: appearance === "selected" && m.editable,
-      appearance,
-      screen: { x: 0, y: 0 },
-      world: m.at,
-    });
+    ): CalloutItem => {
+      const off = explodeOffsets[m.featureId];
+      return {
+        id: m.id,
+        text: formatFeatureCalloutText(m.value, m.kind, doc.unit, m.label),
+        kind: m.kind,
+        value: m.value,
+        editable: appearance === "selected" && m.editable,
+        appearance,
+        screen: { x: 0, y: 0 },
+        world: off
+          ? { x: m.at.x + off.x, y: m.at.y + off.y, z: m.at.z + off.z }
+          : m.at,
+      };
+    };
     return nudgeCalloutScreens([
       ...hoverMs.map((m) => toItem(m, "hover")),
       ...selectedMs.map((m) => toItem(m, "selected")),
@@ -3575,7 +3722,23 @@ export function Viewport3D() {
     selectedFace,
     selectedFaceInfo,
     bodyBounds,
+    explodedView,
   ]);
+
+  const explodedBodyCount = useMemo(
+    () => new Set(bodyBounds.map((b) => b.featureId)).size,
+    [bodyBounds],
+  );
+  const sectionOffsetLabel = useMemo(() => {
+    const box = unionBoxes(
+      bodyBounds.map((b) => ({ min: b.min, max: b.max })),
+    );
+    if (!box) return "—";
+    return formatLengthMm(
+      sectionOffset(box, sectionSlice.axis, sectionSlice.t),
+      doc.unit,
+    );
+  }, [bodyBounds, sectionSlice.axis, sectionSlice.t, doc.unit]);
 
   return (
     <div className="viewport-3d">
@@ -3767,6 +3930,13 @@ export function Viewport3D() {
             selectedIds={selectedIds}
             hint={hint}
             setHint={setHint}
+            sectionSlice={sectionSlice}
+            patchSectionSlice={patchSectionSlice}
+            resetSectionSlice={resetSectionSlice}
+            sectionOffsetLabel={sectionOffsetLabel}
+            explodedView={explodedView}
+            patchExplodedView={patchExplodedView}
+            explodedBodyCount={explodedBodyCount}
           />,
           chromeHost,
         )}

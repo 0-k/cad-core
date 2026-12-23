@@ -844,6 +844,8 @@ export type ToolId =
   | "zoom"
   | "focus"
   | "measure"
+  | "sectionSlice"
+  | "explodedView"
   | "line"
   | "rect"
   | "circle"

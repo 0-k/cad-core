@@ -1,5 +1,63 @@
 # HANDOFF
 
+## Section Slice View + Exploded View (this PR)
+
+### Goal
+
+Add two non-destructive 3D viewport inspection features to `packages/cad-core`:
+a Section Slice clipping plane and an Exploded View for multi-body separation.
+Visual only — never mutate B-Rep, mesh geometry, features, exports, or undo
+history. Keep cad-core host-neutral. Review-only PR; do not merge or publish.
+Do not touch `crates/` or `packages/cad-mcp`.
+
+### Done so far
+
+- **Section Slice** — View menu + Navigate toolbar / command palette toggle.
+  Three.js `renderer.localClippingEnabled = true` and per-material clipping
+  planes. Axis X/Y/Z, offset slider across the scene AABB (numeric readout in
+  document units), flip-side, Reset/Off. Semi-transparent slice rectangle +
+  outline. Model-space plane; does not write geometry or history.
+- **Exploded View** — toggle + 0–100% slider. Bodies with 2+ unique feature
+  ids offset radially from the assembly centroid, scaled by scene bounding
+  radius × percent. Coincident centroids spread along +Z. 0–1 bodies: control
+  disabled with “Needs 2+ bodies”. Offsets are `Object3D.position` only.
+  Selection, hover, face overlays, line-view edges, and Instant3D callouts
+  follow the visual offset.
+- Catalog: `sectionSlice` and `explodedView` in `TOOL_CATALOG` (Navigate).
+  Help lists them under a **3D View** group. i18n for en / de / sv / fi / fr.
+- Tests: `sectionSlice.test.ts` (bounds, offset, flip, clip half-space,
+  indicator size) and `explodedView.test.ts` (0–1 bodies, radial, coincident,
+  centroid fallback).
+
+### Files that matter
+
+- `packages/cad-core/src/viewports/sectionSlice.ts` (+ `.test.ts`)
+- `packages/cad-core/src/viewports/explodedView.ts` (+ `.test.ts`)
+- `packages/cad-core/src/viewports/viewInspectionThree.ts`
+- `packages/cad-core/src/viewports/Viewport3D.tsx`
+- `packages/cad-core/src/viewports/Viewport3DChrome.tsx`
+- `packages/cad-core/src/store/cadStore.ts`
+- `packages/cad-core/src/tools/catalog.ts`, `domain/types.ts`
+- `packages/cad-core/src/i18n/messages.ts`, `i18n/helpMessages.ts`
+- `packages/cad-core/src/ui/help/helpCatalog.ts`
+- `HANDOFF.md`
+
+### Next 2 steps
+
+1. Click through 3D: extrude two bodies, turn on Section Slice, sweep the
+   offset, flip, confirm the plane outline tracks the cut and Undo is empty.
+2. Set Exploded View to 100%, confirm bodies separate, selection/hover still
+   hit the moved meshes, then combine with Section Slice.
+
+### Open questions
+
+- Should the clip plane follow exploded (world) bounds, or stay on the
+  unexploded model AABB (current)?
+- Toolbar Navigate still hosts the toggles (like Focus). Move them to a 3D-only
+  chrome-only control and keep Help as the catalog, or leave both?
+
+---
+
 ## Integration of today's 7 feature branches (this PR)
 
 ### Goal
