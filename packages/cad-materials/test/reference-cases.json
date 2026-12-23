@@ -2072,31 +2072,31 @@
     "id": "pvc-rigid",
     "distance": 0.5032657865153791,
     "massRatio": 1.2850652884472795,
-    "footprintRatio": 0.9495936991745196
+    "footprintRatio": 0.7833386015659081
    },
    {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2621247547892587,
-    "footprintRatio": 0.2654614004944086
+    "footprintRatio": 0.21898435342798164
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.0811380347303672,
-    "footprintRatio": 0.3304220948026308
+    "footprintRatio": 0.2725717134540523
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 0.8687159795031909,
-    "footprintRatio": 0.10014663520342763
+    "footprintRatio": 0.08261293776483511
    },
    {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 0.9096170290078286,
-    "footprintRatio": 0.11441804581364835
+    "id": "pet",
+    "distance": 0.778112796920539,
+    "massRatio": 1.2621247547892587,
+    "footprintRatio": 0.9148286813237579
    }
   ]
  },
@@ -2109,31 +2109,31 @@
     "id": "pvc-rigid",
     "distance": 0.5032657865153791,
     "massRatio": 1.1155841088458553,
-    "footprintRatio": 0.8243562799359716
+    "footprintRatio": 0.6800277803848823
    },
    {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2198022931695938,
-    "footprintRatio": 0.2565597607069828
+    "footprintRatio": 0.21164121491644014
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 0.9714180490608532,
-    "footprintRatio": 0.2968889969538653
+    "footprintRatio": 0.24490959859602482
+   },
+   {
+    "id": "pom",
+    "distance": 0.6329946492302265,
+    "massRatio": 1.1576073171702352,
+    "footprintRatio": 0.9201407446663907
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.5388441587219466,
-    "footprintRatio": 0.17739982714095595
-   },
-   {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 2.117636157472819,
-    "footprintRatio": 0.266371212450419
+    "footprintRatio": 0.14634062192223007
    }
   ]
  },
@@ -2146,31 +2146,31 @@
     "id": "pvc-rigid",
     "distance": 0.5032657865153791,
     "massRatio": 1.1973297017201237,
-    "footprintRatio": 0.8847618489187614
+    "footprintRatio": 0.7298575275440147
    },
    {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2407830874726045,
-    "footprintRatio": 0.26097262957594997
+    "footprintRatio": 0.2152814776221799
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.0248107144557272,
-    "footprintRatio": 0.3132070949026347
+    "footprintRatio": 0.2583707199561565
+   },
+   {
+    "id": "pom",
+    "distance": 0.6329946492302265,
+    "massRatio": 1.2469095103233823,
+    "footprintRatio": 0.9911238710594962
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.1562086795414137,
-    "footprintRatio": 0.13328914349577176
-   },
-   {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 1.3878897326805109,
-    "footprintRatio": 0.1745785599367491
+    "footprintRatio": 0.10995284758171776
    }
   ]
  },
@@ -2183,31 +2183,31 @@
     "id": "pvc-rigid",
     "distance": 0.5032657865153791,
     "massRatio": 1.2258883042324817,
-    "footprintRatio": 0.9058651105559443
+    "footprintRatio": 0.7472660249610897
    },
    {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2478565752313127,
-    "footprintRatio": 0.2624603889750755
+    "footprintRatio": 0.21650875974103834
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.043252626964423,
-    "footprintRatio": 0.31884339218155694
+    "footprintRatio": 0.26302021292595895
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.051114644549497,
-    "footprintRatio": 0.1211737752595264
+    "footprintRatio": 0.09995864098590053
    },
    {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 1.2055618678541211,
-    "footprintRatio": 0.1516440750650603
+    "id": "pet",
+    "distance": 0.778112796920539,
+    "massRatio": 1.232379031768785,
+    "footprintRatio": 0.8932680230270388
    }
   ]
  },
@@ -2217,34 +2217,34 @@
   "basis": "volume",
   "matches": [
    {
+    "id": "pvc-rigid",
+    "distance": 0.5032657865153791,
+    "massRatio": 1.2850652884472795,
+    "footprintRatio": 0.9230291285040104
+   },
+   {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2621247547892587,
-    "footprintRatio": 0.40131032622341095
+    "footprintRatio": 0.3401970785751758
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.0811380347303672,
-    "footprintRatio": 0.42727610953415707
+    "footprintRatio": 0.36220868168631587
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 0.8687159795031909,
-    "footprintRatio": 0.16333941171497124
+    "footprintRatio": 0.13846538962639693
    },
    {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 0.9096170290078286,
-    "footprintRatio": 0.17756595895601923
-   },
-   {
-    "id": "pp",
-    "distance": 1.0315801110388148,
-    "massRatio": 0.8620480021480476,
-    "footprintRatio": 0.4955485521330094
+    "id": "pet",
+    "distance": 0.778112796920539,
+    "massRatio": 1.2621247547892587,
+    "footprintRatio": 0.9417885226092437
    }
   ]
  },
@@ -2257,31 +2257,31 @@
     "id": "pvc-rigid",
     "distance": 0.5032657865153791,
     "massRatio": 1.1155841088458553,
-    "footprintRatio": 0.9452404275550211
+    "footprintRatio": 0.8012951847801448
    },
    {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2198022931695938,
-    "footprintRatio": 0.38785330399584084
+    "footprintRatio": 0.3287893490726163
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 0.9714180490608532,
-    "footprintRatio": 0.38391371998812157
+    "footprintRatio": 0.3254497017158188
+   },
+   {
+    "id": "pom",
+    "distance": 0.6329946492302265,
+    "massRatio": 1.1576073171702352,
+    "footprintRatio": 0.9343125047211545
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.5388441587219466,
-    "footprintRatio": 0.28933956038244985
-   },
-   {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 2.117636157472819,
-    "footprintRatio": 0.41338286666834667
+    "footprintRatio": 0.24527769839527472
    }
   ]
  },
@@ -2291,34 +2291,34 @@
   "basis": "beam",
   "matches": [
    {
+    "id": "pvc-rigid",
+    "distance": 0.5032657865153791,
+    "massRatio": 1.1973297017201237,
+    "footprintRatio": 0.8600109278852665
+   },
+   {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2407830874726045,
-    "footprintRatio": 0.39452444278320536
+    "footprintRatio": 0.3344445783999761
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.0248107144557272,
-    "footprintRatio": 0.40501501289867065
+    "footprintRatio": 0.3433375997668934
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.1562086795414137,
-    "footprintRatio": 0.21739492537485264
+    "footprintRatio": 0.1842890991756365
    },
    {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 1.3878897326805109,
-    "footprintRatio": 0.2709293729663752
-   },
-   {
-    "id": "pp",
-    "distance": 1.0315801110388148,
-    "massRatio": 1.0559158053689237,
-    "footprintRatio": 0.6069935168587826
+    "id": "pet",
+    "distance": 0.778112796920539,
+    "massRatio": 1.2177701045409106,
+    "footprintRatio": 0.9086913978046389
    }
   ]
  },
@@ -2328,34 +2328,34 @@
   "basis": "panel",
   "matches": [
    {
+    "id": "pvc-rigid",
+    "distance": 0.5032657865153791,
+    "massRatio": 1.2258883042324817,
+    "footprintRatio": 0.8805238327355136
+   },
+   {
     "id": "pet-rec",
     "distance": 0.5376676234230658,
     "massRatio": 1.2478565752313127,
-    "footprintRatio": 0.3967735577531898
+    "footprintRatio": 0.3363511885521964
    },
    {
     "id": "pa6-rec",
     "distance": 0.6137520109182317,
     "massRatio": 1.043252626964423,
-    "footprintRatio": 0.4123034334110892
+    "footprintRatio": 0.3495161085261518
    },
    {
     "id": "pp-rec",
     "distance": 0.7711010998672221,
     "massRatio": 1.051114644549497,
-    "footprintRatio": 0.1976347295739773
+    "footprintRatio": 0.1675380702479909
    },
    {
-    "id": "hdpe-rec",
-    "distance": 1.0227757091809515,
-    "massRatio": 1.2055618678541211,
-    "footprintRatio": 0.2353372268984692
-   },
-   {
-    "id": "pp",
-    "distance": 1.0315801110388148,
-    "massRatio": 0.9868777184091213,
-    "footprintRatio": 0.5673069518998543
+    "id": "pet",
+    "distance": 0.778112796920539,
+    "massRatio": 1.232379031768785,
+    "footprintRatio": 0.9195924754822914
    }
   ]
  },
@@ -2368,179 +2368,179 @@
     "id": "pa6-rec",
     "distance": 0.3825659365377786,
     "massRatio": 0.9458241556089236,
-    "footprintRatio": 0.2774845740054703
+    "footprintRatio": 0.11566766743752442
    },
    {
     "id": "pc-abs",
     "distance": 0.4465315510925614,
     "massRatio": 0.9332961302109136,
-    "footprintRatio": 0.9313946779931666
+    "footprintRatio": 0.7647347909116743
    },
    {
     "id": "pet-rec",
     "distance": 0.5579178754229402,
     "massRatio": 1.104158805003459,
-    "footprintRatio": 0.22293134989984947
+    "footprintRatio": 0.09292750537226563
    },
    {
     "id": "abs",
     "distance": 0.824627293959502,
     "massRatio": 0.8748412554413642,
-    "footprintRatio": 0.8397881932539003
-   },
-   {
-    "id": "pet",
-    "distance": 0.971173722644622,
-    "massRatio": 1.104158805003459,
-    "footprintRatio": 0.9313176474120857
-   }
-  ]
- },
- {
-  "materialId": "pc",
-  "gco2ePerKwh": 30.0,
-  "basis": "tie",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3825659365377786,
-    "massRatio": 0.8740073734751264,
-    "footprintRatio": 0.25641506644567374
-   },
-   {
-    "id": "pc-abs",
-    "distance": 0.4465315510925614,
-    "massRatio": 0.9418981197036306,
-    "footprintRatio": 0.9399791422101768
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.5579178754229402,
-    "massRatio": 1.0974844449748402,
-    "footprintRatio": 0.22158378641155854
-   },
-   {
-    "id": "abs",
-    "distance": 0.824627293959502,
-    "massRatio": 0.8997232183611356,
-    "footprintRatio": 0.8636731878801122
-   },
-   {
-    "id": "pom",
-    "distance": 0.8369435891674821,
-    "massRatio": 1.041526181002804,
-    "footprintRatio": 0.9633675100345123
-   }
-  ]
- },
- {
-  "materialId": "pc",
-  "gco2ePerKwh": 30.0,
-  "basis": "beam",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3825659365377786,
-    "massRatio": 0.9092069544460626,
-    "footprintRatio": 0.266741870506417
-   },
-   {
-    "id": "pc-abs",
-    "distance": 0.4465315510925614,
-    "massRatio": 0.9375872600309447,
-    "footprintRatio": 0.9356770652736662
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.5579178754229402,
-    "massRatio": 1.1008165665874148,
-    "footprintRatio": 0.2222565468566644
-   },
-   {
-    "id": "abs",
-    "distance": 0.824627293959502,
-    "massRatio": 0.8871950123286313,
-    "footprintRatio": 0.8516469609008628
-   },
-   {
-    "id": "pet",
-    "distance": 0.971173722644622,
-    "massRatio": 1.080399562911612,
-    "footprintRatio": 0.9112775939804566
-   }
-  ]
- },
- {
-  "materialId": "pc",
-  "gco2ePerKwh": 30.0,
-  "basis": "panel",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3825659365377786,
-    "massRatio": 0.9212524017285122,
-    "footprintRatio": 0.270275747060589
-   },
-   {
-    "id": "pc-abs",
-    "distance": 0.4465315510925614,
-    "massRatio": 0.9361546956861603,
-    "footprintRatio": 0.934247419565917
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.5579178754229402,
-    "massRatio": 1.1019295204552273,
-    "footprintRatio": 0.22248125394318444
-   },
-   {
-    "id": "abs",
-    "distance": 0.824627293959502,
-    "massRatio": 0.8830578307855331,
-    "footprintRatio": 0.8476755475825815
-   },
-   {
-    "id": "pet",
-    "distance": 0.971173722644622,
-    "massRatio": 1.088261954499319,
-    "footprintRatio": 0.9179092342873714
-   }
-  ]
- },
- {
-  "materialId": "pc",
-  "gco2ePerKwh": 600.0,
-  "basis": "volume",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3825659365377786,
-    "massRatio": 0.9458241556089236,
-    "footprintRatio": 0.3285494435273103
-   },
-   {
-    "id": "pc-abs",
-    "distance": 0.4465315510925614,
-    "massRatio": 0.9332961302109136,
-    "footprintRatio": 0.9038236208358321
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.5579178754229402,
-    "massRatio": 1.104158805003459,
-    "footprintRatio": 0.3085833291878088
-   },
-   {
-    "id": "abs",
-    "distance": 0.824627293959502,
-    "massRatio": 0.8748412554413642,
-    "footprintRatio": 0.7689394192563569
+    "footprintRatio": 0.4243568269494063
    },
    {
     "id": "pom",
     "distance": 0.8369435891674821,
     "massRatio": 1.175,
-    "footprintRatio": 0.9832894736842107
+    "footprintRatio": 0.4530360934182591
+   }
+  ]
+ },
+ {
+  "materialId": "pc",
+  "gco2ePerKwh": 30.0,
+  "basis": "tie",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3825659365377786,
+    "massRatio": 0.8740073734751264,
+    "footprintRatio": 0.10688497815746768
+   },
+   {
+    "id": "pc-abs",
+    "distance": 0.4465315510925614,
+    "massRatio": 0.9418981197036306,
+    "footprintRatio": 0.7717831868314675
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.5579178754229402,
+    "massRatio": 1.0974844449748402,
+    "footprintRatio": 0.09236578216306297
+   },
+   {
+    "id": "abs",
+    "distance": 0.824627293959502,
+    "massRatio": 0.8997232183611356,
+    "footprintRatio": 0.43642625185047584
+   },
+   {
+    "id": "pom",
+    "distance": 0.8369435891674821,
+    "massRatio": 1.041526181002804,
+    "footprintRatio": 0.4015735763696587
+   }
+  ]
+ },
+ {
+  "materialId": "pc",
+  "gco2ePerKwh": 30.0,
+  "basis": "beam",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3825659365377786,
+    "massRatio": 0.9092069544460626,
+    "footprintRatio": 0.11118964028894524
+   },
+   {
+    "id": "pc-abs",
+    "distance": 0.4465315510925614,
+    "massRatio": 0.9375872600309447,
+    "footprintRatio": 0.7682509056361131
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.5579178754229402,
+    "massRatio": 1.1008165665874148,
+    "footprintRatio": 0.09264621804570088
+   },
+   {
+    "id": "abs",
+    "distance": 0.824627293959502,
+    "massRatio": 0.8871950123286313,
+    "footprintRatio": 0.43034922961786554
+   },
+   {
+    "id": "pom",
+    "distance": 0.8369435891674821,
+    "massRatio": 1.106251898384041,
+    "footprintRatio": 0.42652939436633097
+   }
+  ]
+ },
+ {
+  "materialId": "pc",
+  "gco2ePerKwh": 30.0,
+  "basis": "panel",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3825659365377786,
+    "massRatio": 0.9212524017285122,
+    "footprintRatio": 0.11266271409673526
+   },
+   {
+    "id": "pc-abs",
+    "distance": 0.4465315510925614,
+    "massRatio": 0.9361546956861603,
+    "footprintRatio": 0.7670770747809175
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.5579178754229402,
+    "massRatio": 1.1019295204552273,
+    "footprintRatio": 0.09273988575551
+   },
+   {
+    "id": "abs",
+    "distance": 0.824627293959502,
+    "massRatio": 0.8830578307855331,
+    "footprintRatio": 0.4283424184150067
+   },
+   {
+    "id": "pom",
+    "distance": 0.8369435891674821,
+    "massRatio": 1.128708965842085,
+    "footprintRatio": 0.43518800041809486
+   }
+  ]
+ },
+ {
+  "materialId": "pc",
+  "gco2ePerKwh": 600.0,
+  "basis": "volume",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3825659365377786,
+    "massRatio": 0.9458241556089236,
+    "footprintRatio": 0.15763735926815392
+   },
+   {
+    "id": "pc-abs",
+    "distance": 0.4465315510925614,
+    "massRatio": 0.9332961302109136,
+    "footprintRatio": 0.7694979457420791
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.5579178754229402,
+    "massRatio": 1.104158805003459,
+    "footprintRatio": 0.14805765794364562
+   },
+   {
+    "id": "abs",
+    "distance": 0.824627293959502,
+    "massRatio": 0.8748412554413642,
+    "footprintRatio": 0.43521143263118367
+   },
+   {
+    "id": "pom",
+    "distance": 0.8369435891674821,
+    "massRatio": 1.175,
+    "footprintRatio": 0.4717803030303031
    }
   ]
  },
@@ -2553,31 +2553,31 @@
     "id": "pa6-rec",
     "distance": 0.3825659365377786,
     "massRatio": 0.8740073734751264,
-    "footprintRatio": 0.3036025613124123
+    "footprintRatio": 0.14566789557918772
    },
    {
     "id": "pc-abs",
     "distance": 0.4465315510925614,
     "massRatio": 0.9418981197036306,
-    "footprintRatio": 0.9121539685550949
+    "footprintRatio": 0.7765902426344329
    },
    {
     "id": "pet-rec",
     "distance": 0.5579178754229402,
     "massRatio": 1.0974844449748402,
-    "footprintRatio": 0.3067180212008632
+    "footprintRatio": 0.1471626869398081
    },
    {
     "id": "abs",
     "distance": 0.824627293959502,
     "massRatio": 0.8997232183611356,
-    "footprintRatio": 0.7908093550858403
+    "footprintRatio": 0.44758958085137296
    },
    {
     "id": "pom",
     "distance": 0.8369435891674821,
     "massRatio": 1.041526181002804,
-    "footprintRatio": 0.8715929619970835
+    "footprintRatio": 0.418188542372338
    }
   ]
  },
@@ -2590,31 +2590,31 @@
     "id": "pa6-rec",
     "distance": 0.3825659365377786,
     "massRatio": 0.9092069544460626,
-    "footprintRatio": 0.31582978417600066
+    "footprintRatio": 0.15153449240767708
    },
    {
     "id": "pc-abs",
     "distance": 0.4465315510925614,
     "massRatio": 0.9375872600309447,
-    "footprintRatio": 0.9079792412931253
+    "footprintRatio": 0.773035960606322
    },
    {
     "id": "pet-rec",
     "distance": 0.5579178754229402,
     "massRatio": 1.1008165665874148,
-    "footprintRatio": 0.30764926150416694
+    "footprintRatio": 0.1476094941560397
    },
    {
     "id": "abs",
     "distance": 0.824627293959502,
     "massRatio": 0.8871950123286313,
-    "footprintRatio": 0.7797977213625338
+    "footprintRatio": 0.4413571147190413
    },
    {
     "id": "pom",
     "distance": 0.8369435891674821,
     "massRatio": 1.106251898384041,
-    "footprintRatio": 0.925758167595066
+    "footprintRatio": 0.4441768985935922
    }
   ]
  },
@@ -2627,31 +2627,31 @@
     "id": "pa6-rec",
     "distance": 0.3825659365377786,
     "massRatio": 0.9212524017285122,
-    "footprintRatio": 0.32001399217937787
+    "footprintRatio": 0.153542066954752
    },
    {
     "id": "pc-abs",
     "distance": 0.4465315510925614,
     "massRatio": 0.9361546956861603,
-    "footprintRatio": 0.9065919158223867
+    "footprintRatio": 0.7718548185392206
    },
    {
     "id": "pet-rec",
     "distance": 0.5579178754229402,
     "massRatio": 1.1019295204552273,
-    "footprintRatio": 0.30796030282196085
+    "footprintRatio": 0.1477587311519509
    },
    {
     "id": "abs",
     "distance": 0.824627293959502,
     "massRatio": 0.8830578307855331,
-    "footprintRatio": 0.7761613565325475
+    "footprintRatio": 0.43929897137563134
    },
    {
     "id": "pom",
     "distance": 0.8369435891674821,
     "massRatio": 1.128708965842085,
-    "footprintRatio": 0.9445511872046923
+    "footprintRatio": 0.45319375143659474
    }
   ]
  },
@@ -2664,31 +2664,31 @@
     "id": "pa6-rec",
     "distance": 0.3386952638062146,
     "massRatio": 1.0134234194190634,
-    "footprintRatio": 0.2979237272467066
+    "footprintRatio": 0.15125200110175693
    },
    {
     "id": "abs",
     "distance": 0.4567620552566863,
     "massRatio": 0.9373672804618408,
-    "footprintRatio": 0.9016459006007567
+    "footprintRatio": 0.5549071808849073
    },
    {
     "id": "pet-rec",
     "distance": 0.500622522675107,
     "massRatio": 1.183074449000375,
-    "footprintRatio": 0.2393521835235192
+    "footprintRatio": 0.1215159902186255
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.258978754936511,
+    "footprintRatio": 0.5924094193206179
    },
    {
     "id": "pvc-rigid",
     "distance": 0.7337158264587798,
     "massRatio": 1.2045781546477374,
-    "footprintRatio": 0.8561972660970137
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 0.8143059352006502,
-    "footprintRatio": 0.09029680309012994
+    "footprintRatio": 0.43468021507326365
    }
   ]
  },
@@ -2701,179 +2701,179 @@
     "id": "pa6-rec",
     "distance": 0.3386952638062146,
     "massRatio": 0.9279213485956782,
-    "footprintRatio": 0.27278803851196526
+    "footprintRatio": 0.13849093888178718
    },
    {
     "id": "abs",
     "distance": 0.4567620552566863,
     "massRatio": 0.9552234998029666,
-    "footprintRatio": 0.9188216515627718
+    "footprintRatio": 0.5654777912981114
    },
    {
     "id": "pet-rec",
     "distance": 0.500622522675107,
     "massRatio": 1.1651838155491436,
-    "footprintRatio": 0.23573266305733945
-   },
-   {
-    "id": "pvc-rigid",
-    "distance": 0.7337158264587798,
-    "massRatio": 1.0656321567763116,
-    "footprintRatio": 0.7574363986069123
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 1.4699401029457295,
-    "footprintRatio": 0.16299880216060336
-   }
-  ]
- },
- {
-  "materialId": "pc-abs",
-  "gco2ePerKwh": 30.0,
-  "basis": "beam",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3386952638062146,
-    "massRatio": 0.9697304914489289,
-    "footprintRatio": 0.2850789876188753
-   },
-   {
-    "id": "abs",
-    "distance": 0.4567620552566863,
-    "massRatio": 0.9462532717214502,
-    "footprintRatio": 0.910193262727642
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.500622522675107,
-    "massRatio": 1.1740950560175942,
-    "footprintRatio": 0.23753552919634616
-   },
-   {
-    "id": "pvc-rigid",
-    "distance": 0.7337158264587798,
-    "massRatio": 1.1329771475819352,
-    "footprintRatio": 0.8053042740043084
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 1.0940662458088004,
-    "footprintRatio": 0.12131888040458934
-   }
-  ]
- },
- {
-  "materialId": "pc-abs",
-  "gco2ePerKwh": 30.0,
-  "basis": "panel",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3386952638062146,
-    "massRatio": 0.9840813766930632,
-    "footprintRatio": 0.28929782560830436
-   },
-   {
-    "id": "abs",
-    "distance": 0.4567620552566863,
-    "massRatio": 0.9432819542055391,
-    "footprintRatio": 0.9073351767740928
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.500622522675107,
-    "massRatio": 1.177080588852424,
-    "footprintRatio": 0.2381395434268973
-   },
-   {
-    "id": "pvc-rigid",
-    "distance": 0.7337158264587798,
-    "massRatio": 1.15635831525413,
-    "footprintRatio": 0.8219232802197609
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 0.9914974760047102,
-    "footprintRatio": 0.10994522879548657
-   }
-  ]
- },
- {
-  "materialId": "pc-abs",
-  "gco2ePerKwh": 600.0,
-  "basis": "volume",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3386952638062146,
-    "massRatio": 1.0134234194190634,
-    "footprintRatio": 0.3635105743568379
-   },
-   {
-    "id": "abs",
-    "distance": 0.4567620552566863,
-    "massRatio": 0.9373672804618408,
-    "footprintRatio": 0.8507626947669968
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.500622522675107,
-    "massRatio": 1.183074449000375,
-    "footprintRatio": 0.34141985457565166
-   },
-   {
-    "id": "pvc-rigid",
-    "distance": 0.7337158264587798,
-    "massRatio": 1.2045781546477374,
-    "footprintRatio": 0.926346787405733
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 0.8143059352006502,
-    "footprintRatio": 0.1389630780722849
-   }
-  ]
- },
- {
-  "materialId": "pc-abs",
-  "gco2ePerKwh": 600.0,
-  "basis": "tie",
-  "matches": [
-   {
-    "id": "pa6-rec",
-    "distance": 0.3386952638062146,
-    "massRatio": 0.9279213485956782,
-    "footprintRatio": 0.3328413533006237
-   },
-   {
-    "id": "abs",
-    "distance": 0.4567620552566863,
-    "massRatio": 0.9552234998029666,
-    "footprintRatio": 0.8669691547124752
-   },
-   {
-    "id": "pet-rec",
-    "distance": 0.500622522675107,
-    "massRatio": 1.1651838155491436,
-    "footprintRatio": 0.3362568511177148
+    "footprintRatio": 0.11967840675859746
    },
    {
     "id": "pom",
     "distance": 0.6793487965501537,
     "massRatio": 1.105773712904875,
-    "footprintRatio": 0.9555327193036693
+    "footprintRatio": 0.5203191559773501
    },
    {
     "id": "pvc-rigid",
     "distance": 0.7337158264587798,
     "massRatio": 1.0656321567763116,
-    "footprintRatio": 0.8194942944774354
+    "footprintRatio": 0.38454060727340045
+   }
+  ]
+ },
+ {
+  "materialId": "pc-abs",
+  "gco2ePerKwh": 30.0,
+  "basis": "beam",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3386952638062146,
+    "massRatio": 0.9697304914489289,
+    "footprintRatio": 0.14473089386973131
+   },
+   {
+    "id": "abs",
+    "distance": 0.4567620552566863,
+    "massRatio": 0.9462532717214502,
+    "footprintRatio": 0.5601675526324772
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.500622522675107,
+    "massRatio": 1.1740950560175942,
+    "footprintRatio": 0.12059369844671988
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.179892203684092,
+    "footprintRatio": 0.5551954332070248
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 0.7337158264587798,
+    "massRatio": 1.1329771475819352,
+    "footprintRatio": 0.40884250497472147
+   }
+  ]
+ },
+ {
+  "materialId": "pc-abs",
+  "gco2ePerKwh": 30.0,
+  "basis": "panel",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3386952638062146,
+    "massRatio": 0.9840813766930632,
+    "footprintRatio": 0.14687274304073356
+   },
+   {
+    "id": "abs",
+    "distance": 0.4567620552566863,
+    "massRatio": 0.9432819542055391,
+    "footprintRatio": 0.5584085778307795
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.500622522675107,
+    "massRatio": 1.177080588852424,
+    "footprintRatio": 0.12090034861489916
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.205686379658429,
+    "footprintRatio": 0.567332820554424
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 0.7337158264587798,
+    "massRatio": 1.15635831525413,
+    "footprintRatio": 0.4172797582597819
+   }
+  ]
+ },
+ {
+  "materialId": "pc-abs",
+  "gco2ePerKwh": 600.0,
+  "basis": "volume",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3386952638062146,
+    "massRatio": 1.0134234194190634,
+    "footprintRatio": 0.2048574140326437
+   },
+   {
+    "id": "abs",
+    "distance": 0.4567620552566863,
+    "massRatio": 0.9373672804618408,
+    "footprintRatio": 0.5655784203705441
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.500622522675107,
+    "massRatio": 1.183074449000375,
+    "footprintRatio": 0.19240812631522175
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.258978754936511,
+    "footprintRatio": 0.6131014457424357
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 0.7337158264587798,
+    "massRatio": 1.2045781546477374,
+    "footprintRatio": 0.5220453564552981
+   }
+  ]
+ },
+ {
+  "materialId": "pc-abs",
+  "gco2ePerKwh": 600.0,
+  "basis": "tie",
+  "matches": [
+   {
+    "id": "pa6-rec",
+    "distance": 0.3386952638062146,
+    "massRatio": 0.9279213485956782,
+    "footprintRatio": 0.18757368761811563
+   },
+   {
+    "id": "abs",
+    "distance": 0.4567620552566863,
+    "massRatio": 0.9552234998029666,
+    "footprintRatio": 0.5763523107540104
+   },
+   {
+    "id": "pet-rec",
+    "distance": 0.500622522675107,
+    "massRatio": 1.1651838155491436,
+    "footprintRatio": 0.18949850108930938
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.105773712904875,
+    "footprintRatio": 0.5384931710624047
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 0.7337158264587798,
+    "massRatio": 1.0656321567763116,
+    "footprintRatio": 0.4618283313440983
    }
   ]
  },
@@ -2886,31 +2886,31 @@
     "id": "pa6-rec",
     "distance": 0.3386952638062146,
     "massRatio": 0.9697304914489289,
-    "footprintRatio": 0.3478381110632028
+    "footprintRatio": 0.19602515294220307
    },
    {
     "id": "abs",
     "distance": 0.4567620552566863,
     "massRatio": 0.9462532717214502,
-    "footprintRatio": 0.8588276977037076
+    "footprintRatio": 0.5709399526160052
    },
    {
     "id": "pet-rec",
     "distance": 0.500622522675107,
     "massRatio": 1.1740950560175942,
-    "footprintRatio": 0.3388285188833383
+    "footprintRatio": 0.19094777174436217
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.179892203684092,
+    "footprintRatio": 0.5745876275215027
    },
    {
     "id": "pvc-rigid",
     "distance": 0.7337158264587798,
     "massRatio": 1.1329771475819352,
-    "footprintRatio": 0.8712840564284992
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 1.0940662458088004,
-    "footprintRatio": 0.186704783252154
+    "footprintRatio": 0.49101459841606077
    }
   ]
  },
@@ -2923,31 +2923,31 @@
     "id": "pa6-rec",
     "distance": 0.3386952638062146,
     "massRatio": 0.9840813766930632,
-    "footprintRatio": 0.35298571120512046
+    "footprintRatio": 0.198926097585734
    },
    {
     "id": "abs",
     "distance": 0.4567620552566863,
     "massRatio": 0.9432819542055391,
-    "footprintRatio": 0.856130904088723
+    "footprintRatio": 0.5691471515420864
    },
    {
     "id": "pet-rec",
     "distance": 0.500622522675107,
     "massRatio": 1.177080588852424,
-    "footprintRatio": 0.3396901047177376
+    "footprintRatio": 0.19143332088227782
+   },
+   {
+    "id": "pom",
+    "distance": 0.6793487965501537,
+    "massRatio": 1.205686379658429,
+    "footprintRatio": 0.5871489567096178
    },
    {
     "id": "pvc-rigid",
     "distance": 0.7337158264587798,
     "massRatio": 1.15635831525413,
-    "footprintRatio": 0.8892646826546706
-   },
-   {
-    "id": "pp-rec",
-    "distance": 0.8516964007110094,
-    "massRatio": 0.9914974760047102,
-    "footprintRatio": 0.16920119970949948
+    "footprintRatio": 0.5011476312663381
    }
   ]
  },
@@ -3018,10 +3018,10 @@
     "footprintRatio": 0.38352388912279706
    },
    {
-    "id": "ps",
-    "distance": 1.4636474106858541,
-    "massRatio": 0.548231969409328,
-    "footprintRatio": 0.7491207525262212
+    "id": "pla",
+    "distance": 1.6267301712452151,
+    "massRatio": 0.5659311023311098,
+    "footprintRatio": 0.7411289223080811
    }
   ]
  },
@@ -3166,10 +3166,10 @@
     "footprintRatio": 0.5163589861366824
    },
    {
-    "id": "ps",
-    "distance": 1.4636474106858541,
-    "massRatio": 0.548231969409328,
-    "footprintRatio": 0.7252652095310901
+    "id": "pla",
+    "distance": 1.6267301712452151,
+    "massRatio": 0.5659311023311098,
+    "footprintRatio": 0.9656199433524562
    }
   ]
  },
@@ -3448,10 +3448,10 @@
     "footprintRatio": 0.8773742367794429
    },
    {
-    "id": "abs",
-    "distance": 1.037586605680533,
-    "massRatio": 0.5292257706682804,
-    "footprintRatio": 0.8498274658785735
+    "id": "pvc-rigid",
+    "distance": 1.110624429664231,
+    "massRatio": 0.5903958597492345,
+    "footprintRatio": 0.7005606083590745
    }
   ]
  },
@@ -3596,10 +3596,10 @@
     "footprintRatio": 0.9327399419385322
    },
    {
-    "id": "abs",
-    "distance": 1.037586605680533,
-    "massRatio": 0.5292257706682804,
-    "footprintRatio": 0.9018439153224778
+    "id": "pvc-rigid",
+    "distance": 1.110624429664231,
+    "massRatio": 0.5903958597492345,
+    "footprintRatio": 0.8524593281073131
    }
   ]
  },
@@ -4113,10 +4113,10 @@
     "footprintRatio": 0.4652409479942712
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.7923147028100034,
-    "footprintRatio": 0.9017204769902898
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.6882964431263717,
+    "footprintRatio": 0.0903042716646073
    }
   ]
  },
@@ -4150,10 +4150,10 @@
     "footprintRatio": 0.7498036793974427
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.8510825154035643,
-    "footprintRatio": 0.9686031686980178
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 1.309683357419156,
+    "footprintRatio": 0.17183003469521052
    }
   ]
  },
@@ -4187,10 +4187,10 @@
     "footprintRatio": 0.5906262562843433
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.821173057435986,
-    "footprintRatio": 0.9345637010352384
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.949447416413047,
+    "footprintRatio": 0.12456719525322546
    }
   ]
  },
@@ -4224,10 +4224,10 @@
     "footprintRatio": 0.5454661571154122
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.8114386679922161,
-    "footprintRatio": 0.9234851507302717
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.8529150670803556,
+    "footprintRatio": 0.11190218211009981
    }
   ]
  },
@@ -4261,10 +4261,10 @@
     "footprintRatio": 0.44604950637053875
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.7923147028100034,
-    "footprintRatio": 0.9001126215596637
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.6882964431263717,
+    "footprintRatio": 0.147023866082776
    }
   ]
  },
@@ -4298,10 +4298,10 @@
     "footprintRatio": 0.7188738706511304
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.8510825154035643,
-    "footprintRatio": 0.9668760549142533
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 1.309683357419156,
+    "footprintRatio": 0.2797554926732075
    }
   ]
  },
@@ -4335,10 +4335,10 @@
     "footprintRatio": 0.566262602638224
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.821173057435986,
-    "footprintRatio": 0.9328972829374808
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.949447416413047,
+    "footprintRatio": 0.20280713520659643
    }
   ]
  },
@@ -4372,10 +4372,10 @@
     "footprintRatio": 0.522965382071572
    },
    {
-    "id": "abs",
-    "distance": 0.778112796920539,
-    "massRatio": 0.8114386679922161,
-    "footprintRatio": 0.9218384867666672
+    "id": "pp-rec",
+    "distance": 0.8762700154855902,
+    "massRatio": 0.8529150670803556,
+    "footprintRatio": 0.18218730004301473
    }
   ]
  },
@@ -4681,34 +4681,34 @@
   "basis": "volume",
   "matches": [
    {
+    "id": "pla",
+    "distance": 0.5825192289133398,
+    "massRatio": 1.1971057305758397,
+    "footprintRatio": 0.8082105051218603
+   },
+   {
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7896918169010448,
-    "footprintRatio": 0.20384432367065033
+    "footprintRatio": 0.14359782947182925
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.2740293903886066,
-    "footprintRatio": 0.3276547904520179
+    "footprintRatio": 0.23081592794791753
    },
    {
-    "id": "pa6-rec",
-    "distance": 1.0754518562584634,
-    "massRatio": 1.0913355641641427,
-    "footprintRatio": 0.40783474370147893
+    "id": "pvc-rigid",
+    "distance": 1.0524833535421998,
+    "massRatio": 1.2971863041569272,
+    "footprintRatio": 0.825661849294278
    },
    {
-    "id": "plywood",
-    "distance": 1.121833856892373,
-    "massRatio": 0.46483199866430075,
-    "footprintRatio": 0.031484727937209994
-   },
-   {
-    "id": "bamboo-lam",
-    "distance": 1.3421555150511377,
-    "massRatio": 0.6713576944119684,
-    "footprintRatio": 0.17858346975058847
+    "id": "pet",
+    "distance": 1.0752471297456982,
+    "massRatio": 1.2740293903886066,
+    "footprintRatio": 0.964256247935801
    }
   ]
  },
@@ -4721,31 +4721,31 @@
     "id": "pla",
     "distance": 0.5825192289133398,
     "massRatio": 1.0322840219275267,
-    "footprintRatio": 0.9893317196310614
+    "footprintRatio": 0.6969332528296812
    },
    {
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.6963786880896051,
-    "footprintRatio": 0.17975726689094998
+    "footprintRatio": 0.12662973828515428
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.7202753117520533,
-    "footprintRatio": 0.4424202856261984
+    "footprintRatio": 0.31166230967939385
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.3699814277668279,
-    "footprintRatio": 0.5119653778505794
+    "footprintRatio": 0.3606532460665872
    },
    {
     "id": "plywood",
     "distance": 1.121833856892373,
     "massRatio": 0.19197353446652146,
-    "footprintRatio": 0.01300305168575141
+    "footprintRatio": 0.009159980346574424
    }
   ]
  },
@@ -4755,34 +4755,34 @@
   "basis": "beam",
   "matches": [
    {
+    "id": "pla",
+    "distance": 0.5825192289133398,
+    "massRatio": 1.1116443308141852,
+    "footprintRatio": 0.7505123425405459
+   },
+   {
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7415689795620137,
-    "footprintRatio": 0.19142230406687277
+    "footprintRatio": 0.134847156307925
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.4804328106104778,
-    "footprintRatio": 0.38073760778070503
+    "footprintRatio": 0.26821003936288546
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 1.0524833535421998,
+    "massRatio": 1.4285866671148229,
+    "footprintRatio": 0.9092984605736943
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.2227466844634292,
-    "footprintRatio": 0.45694339765415354
-   },
-   {
-    "id": "plywood",
-    "distance": 1.121833856892373,
-    "massRatio": 0.2987230183911565,
-    "footprintRatio": 0.020233574688605153
-   },
-   {
-    "id": "bamboo-lam",
-    "distance": 1.3421555150511377,
-    "massRatio": 0.38822496731297446,
-    "footprintRatio": 0.10326918464423845
+    "footprintRatio": 0.3218930942645956
    }
   ]
  },
@@ -4792,34 +4792,34 @@
   "basis": "panel",
   "matches": [
    {
+    "id": "pla",
+    "distance": 0.5825192289133398,
+    "massRatio": 1.1394311154155916,
+    "footprintRatio": 0.7692722320346947
+   },
+   {
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7572749348997615,
-    "footprintRatio": 0.19547650568692806
+    "footprintRatio": 0.13770313258628206
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.4081609071293324,
-    "footprintRatio": 0.36215072464493986
+    "footprintRatio": 0.2551165372879649
+   },
+   {
+    "id": "pvc-rigid",
+    "distance": 1.0524833535421998,
+    "massRatio": 1.3833705097136337,
+    "footprintRatio": 0.880518279948745
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.1772727689309666,
-    "footprintRatio": 0.43994968527524014
-   },
-   {
-    "id": "plywood",
-    "distance": 1.121833856892373,
-    "massRatio": 0.3461607301303373,
-    "footprintRatio": 0.023446699973361084
-   },
-   {
-    "id": "bamboo-lam",
-    "distance": 1.3421555150511377,
-    "massRatio": 0.46598681824221566,
-    "footprintRatio": 0.12395410606356515
+    "footprintRatio": 0.30992189895074806
    }
   ]
  },
@@ -4832,31 +4832,31 @@
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7896918169010448,
-    "footprintRatio": 0.2847864977485658
+    "footprintRatio": 0.2060848160345747
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.2740293903886066,
-    "footprintRatio": 0.5326847293672048
+    "footprintRatio": 0.3854755591432194
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.0913355641641427,
-    "footprintRatio": 0.5671507656286094
+    "footprintRatio": 0.4104167933608741
    },
    {
     "id": "plywood",
     "distance": 1.121833856892373,
     "massRatio": 0.46483199866430075,
-    "footprintRatio": 0.051607332135170395
+    "footprintRatio": 0.037345476815764334
    },
    {
     "id": "bamboo-lam",
     "distance": 1.3421555150511377,
     "massRatio": 0.6713576944119684,
-    "footprintRatio": 0.23788264762628797
+    "footprintRatio": 0.17214299856717136
    }
   ]
  },
@@ -4866,34 +4866,34 @@
   "basis": "tie",
   "matches": [
    {
+    "id": "pla",
+    "distance": 0.5825192289133398,
+    "massRatio": 1.0322840219275267,
+    "footprintRatio": 0.9634650871323585
+   },
+   {
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.6963786880896051,
-    "footprintRatio": 0.2511349914527867
+    "footprintRatio": 0.18173301375785708
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.7202753117520533,
-    "footprintRatio": 0.7192647169608978
+    "footprintRatio": 0.5204935558634417
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.3699814277668279,
-    "footprintRatio": 0.7119588522252805
+    "footprintRatio": 0.5152066907841062
    },
    {
     "id": "plywood",
     "distance": 1.121833856892373,
     "massRatio": 0.19197353446652146,
-    "footprintRatio": 0.021313597133684668
-   },
-   {
-    "id": "bamboo-lam",
-    "distance": 1.3421555150511377,
-    "massRatio": 0.2244982466122953,
-    "footprintRatio": 0.07954662281538022
+    "footprintRatio": 0.01542351473491711
    }
   ]
  },
@@ -4906,31 +4906,31 @@
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7415689795620137,
-    "footprintRatio": 0.2674319627081908
+    "footprintRatio": 0.19352626361219508
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.4804328106104778,
-    "footprintRatio": 0.6189841121528847
+    "footprintRatio": 0.4479258247488112
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.2227466844634292,
-    "footprintRatio": 0.6354431588550103
+    "footprintRatio": 0.45983635996915284
    },
    {
     "id": "plywood",
     "distance": 1.121833856892373,
     "massRatio": 0.2987230183911565,
-    "footprintRatio": 0.033165311490671714
+    "footprintRatio": 0.023999968998947623
    },
    {
     "id": "bamboo-lam",
     "distance": 1.3421555150511377,
     "massRatio": 0.38822496731297446,
-    "footprintRatio": 0.13756002778806178
+    "footprintRatio": 0.09954486341358318
    }
   ]
  },
@@ -4943,31 +4943,31 @@
     "id": "mdf",
     "distance": 0.6716131908427438,
     "massRatio": 0.7572749348997615,
-    "footprintRatio": 0.27309600014495333
+    "footprintRatio": 0.19762502574592067
    },
    {
     "id": "pet-rec",
     "distance": 0.9473617079940724,
     "massRatio": 1.4081609071293324,
-    "footprintRatio": 0.5887664895162797
+    "footprintRatio": 0.426058941131439
    },
    {
     "id": "pa6-rec",
     "distance": 1.0754518562584634,
     "massRatio": 1.1772727689309666,
-    "footprintRatio": 0.6118110452712109
+    "footprintRatio": 0.4427350584013891
    },
    {
     "id": "plywood",
     "distance": 1.121833856892373,
     "massRatio": 0.3461607301303373,
-    "footprintRatio": 0.03843201806958863
+    "footprintRatio": 0.0278112039591895
    },
    {
     "id": "bamboo-lam",
     "distance": 1.3421555150511377,
     "massRatio": 0.46598681824221566,
-    "footprintRatio": 0.16511343953464333
+    "footprintRatio": 0.11948379954928606
    }
   ]
  },
@@ -5001,10 +5001,10 @@
     "footprintRatio": 0.9788638118773032
    },
    {
-    "id": "ps",
-    "distance": 1.0524833535421998,
-    "massRatio": 0.7708992893275453,
-    "footprintRatio": 0.8531925116923335
+    "id": "pp",
+    "distance": 1.0711502629990526,
+    "massRatio": 0.6708203932499368,
+    "footprintRatio": 0.54333561770172
    }
   ]
  },
@@ -5041,7 +5041,7 @@
     "id": "ps",
     "distance": 1.0524833535421998,
     "massRatio": 0.6356077289342296,
-    "footprintRatio": 0.703458625799875
+    "footprintRatio": 0.9985948139598572
    }
   ]
  },
@@ -5075,10 +5075,10 @@
     "footprintRatio": 0.8253751381774397
    },
    {
-    "id": "ps",
-    "distance": 1.0524833535421998,
-    "massRatio": 0.6999925331933853,
-    "footprintRatio": 0.7747164847980406
+    "id": "pp",
+    "distance": 1.0711502629990526,
+    "massRatio": 0.8818922673111341,
+    "footprintRatio": 0.714294742120842
    }
   ]
  },
@@ -5112,10 +5112,10 @@
     "footprintRatio": 0.8736584458865232
    },
    {
-    "id": "ps",
-    "distance": 1.0524833535421998,
-    "massRatio": 0.7228721394436884,
-    "footprintRatio": 0.8000384808012482
+    "id": "pp",
+    "distance": 1.0711502629990526,
+    "massRatio": 0.8050306989648595,
+    "footprintRatio": 0.6520401831730696
    }
   ]
  },
@@ -5124,12 +5124,6 @@
   "gco2ePerKwh": 600.0,
   "basis": "volume",
   "matches": [
-   {
-    "id": "abs",
-    "distance": 0.5032657865153791,
-    "massRatio": 0.7781705793394212,
-    "footprintRatio": 0.9184062667822145
-   },
    {
     "id": "pet-rec",
     "distance": 0.6786776569584667,
@@ -5152,7 +5146,13 @@
     "id": "ps",
     "distance": 1.0524833535421998,
     "massRatio": 0.7708992893275453,
-    "footprintRatio": 0.6919025423646519
+    "footprintRatio": 0.9561330408267433
+   },
+   {
+    "id": "pp",
+    "distance": 1.0711502629990526,
+    "massRatio": 0.6708203932499368,
+    "footprintRatio": 0.45511489577380865
    }
   ]
  },
@@ -5189,7 +5189,7 @@
     "id": "ps",
     "distance": 1.0524833535421998,
     "massRatio": 0.6356077289342296,
-    "footprintRatio": 0.5704747814462696
+    "footprintRatio": 0.7883332609749631
    }
   ]
  },
@@ -5198,12 +5198,6 @@
   "gco2ePerKwh": 600.0,
   "basis": "beam",
   "matches": [
-   {
-    "id": "abs",
-    "distance": 0.5032657865153791,
-    "massRatio": 0.8351918427842947,
-    "footprintRatio": 0.9857034469609697
-   },
    {
     "id": "pet-rec",
     "distance": 0.6786776569584667,
@@ -5227,6 +5221,12 @@
     "distance": 1.0382328688669582,
     "massRatio": 0.7781427311366871,
     "footprintRatio": 0.9007758258670625
+   },
+   {
+    "id": "ps",
+    "distance": 1.0524833535421998,
+    "massRatio": 0.6999925331933853,
+    "footprintRatio": 0.8681886189076968
    }
   ]
  },
@@ -5235,12 +5235,6 @@
   "gco2ePerKwh": 600.0,
   "basis": "panel",
   "matches": [
-   {
-    "id": "abs",
-    "distance": 0.5032657865153791,
-    "massRatio": 0.8157350033827849,
-    "footprintRatio": 0.9627402513422266
-   },
    {
     "id": "pet-rec",
     "distance": 0.6786776569584667,
@@ -5264,6 +5258,12 @@
     "distance": 1.0382328688669582,
     "massRatio": 0.8236630081491771,
     "footprintRatio": 0.9534699698574928
+   },
+   {
+    "id": "ps",
+    "distance": 1.0524833535421998,
+    "massRatio": 0.7228721394436884,
+    "footprintRatio": 0.8965657983912884
    }
   ]
  },
@@ -5276,7 +5276,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8739495798319328,
-    "footprintRatio": 0.5782974895739634
+    "footprintRatio": 0.8209223013761887
    },
    {
     "id": "pla",
@@ -5313,7 +5313,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8486123066835574,
-    "footprintRatio": 0.5615316694483069
+    "footprintRatio": 0.797122378516152
    },
    {
     "id": "pla",
@@ -5350,7 +5350,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8611877663241057,
-    "footprintRatio": 0.5698529237954585
+    "footprintRatio": 0.8089348165643143
    },
    {
     "id": "pla",
@@ -5387,7 +5387,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8654208626373842,
-    "footprintRatio": 0.5726539880989215
+    "footprintRatio": 0.8129110678809086
    },
    {
     "id": "pla",
@@ -5424,7 +5424,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8739495798319328,
-    "footprintRatio": 0.5619827677906605
+    "footprintRatio": 0.776598234230401
    },
    {
     "id": "pla",
@@ -5461,7 +5461,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8486123066835574,
-    "footprintRatio": 0.5456899389813255
+    "footprintRatio": 0.7540833408757687
    },
    {
     "id": "pla",
@@ -5498,7 +5498,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8611877663241057,
-    "footprintRatio": 0.5537764370792984
+    "footprintRatio": 0.7652579898221799
    },
    {
     "id": "pla",
@@ -5535,7 +5535,7 @@
     "id": "ps",
     "distance": 0.5584938670177285,
     "massRatio": 0.8654208626373842,
-    "footprintRatio": 0.5564984787592293
+    "footprintRatio": 0.7690195513562577
    },
    {
     "id": "pla",
@@ -6478,7 +6478,7 @@
     "id": "abs",
     "distance": 0.6329946492302264,
     "massRatio": 0.7445457493117993,
-    "footprintRatio": 0.7726985437975245
+    "footprintRatio": 0.9366954048794186
    },
    {
     "id": "pvc-rigid",
@@ -6512,16 +6512,16 @@
     "footprintRatio": 0.9255748738425346
    },
    {
-    "id": "abs",
-    "distance": 0.6329946492302264,
-    "massRatio": 0.8638507939328636,
-    "footprintRatio": 0.8965147556711472
-   },
-   {
     "id": "pvc-rigid",
     "distance": 0.6640011853574698,
     "massRatio": 0.963698218125378,
     "footprintRatio": 0.7390475688927733
+   },
+   {
+    "id": "pmma",
+    "distance": 0.7566859449610376,
+    "massRatio": 0.7218066848387641,
+    "footprintRatio": 0.9258416141066966
    }
   ]
  },
@@ -6549,16 +6549,16 @@
     "footprintRatio": 0.8905839398314016
    },
    {
-    "id": "abs",
-    "distance": 0.6329946492302264,
-    "massRatio": 0.801982815690172,
-    "footprintRatio": 0.8323074228913789
-   },
-   {
     "id": "pvc-rigid",
     "distance": 0.6640011853574698,
     "massRatio": 0.9602378454949787,
     "footprintRatio": 0.7363938543461859
+   },
+   {
+    "id": "pp",
+    "distance": 0.9768375008080257,
+    "massRatio": 0.8468263307215254,
+    "footprintRatio": 0.5260022582895818
    }
   ]
  },
@@ -6589,7 +6589,7 @@
     "id": "abs",
     "distance": 0.6329946492302264,
     "massRatio": 0.7823609606278965,
-    "footprintRatio": 0.8119436254387163
+    "footprintRatio": 0.9842698282201913
    },
    {
     "id": "pvc-rigid",
@@ -6626,7 +6626,7 @@
     "id": "abs",
     "distance": 0.6329946492302264,
     "massRatio": 0.7445457493117993,
-    "footprintRatio": 0.7820071706608206
+    "footprintRatio": 0.9224875007196507
    },
    {
     "id": "pvc-rigid",
@@ -6660,16 +6660,16 @@
     "footprintRatio": 0.938398443327911
    },
    {
-    "id": "abs",
-    "distance": 0.6329946492302264,
-    "massRatio": 0.8638507939328636,
-    "footprintRatio": 0.9073149848225673
-   },
-   {
     "id": "pvc-rigid",
     "distance": 0.6640011853574698,
     "massRatio": 0.963698218125378,
     "footprintRatio": 0.857630804180761
+   },
+   {
+    "id": "pmma",
+    "distance": 0.7566859449610376,
+    "massRatio": 0.7218066848387641,
+    "footprintRatio": 0.8965837751928045
    }
   ]
  },
@@ -6700,7 +6700,7 @@
     "id": "abs",
     "distance": 0.6329946492302264,
     "massRatio": 0.801982815690172,
-    "footprintRatio": 0.8423341523286713
+    "footprintRatio": 0.9936516647230433
    },
    {
     "id": "pvc-rigid",
@@ -6737,7 +6737,7 @@
     "id": "abs",
     "distance": 0.6329946492302264,
     "massRatio": 0.7823609606278965,
-    "footprintRatio": 0.8217250341186082
+    "footprintRatio": 0.9693403097087773
    },
    {
     "id": "pvc-rigid",
@@ -6756,7 +6756,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 0.9230769230769231,
-    "footprintRatio": 0.18930790657810156
+    "footprintRatio": 0.45414613241911295
    },
    {
     "id": "epoxy",
@@ -6793,7 +6793,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.5121669008014642,
-    "footprintRatio": 0.3101205795863727
+    "footprintRatio": 0.7439734787021132
    },
    {
     "id": "epoxy",
@@ -6830,7 +6830,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.1814594237512275,
-    "footprintRatio": 0.242297911068758
+    "footprintRatio": 0.5812681635656283
    },
    {
     "id": "epoxy",
@@ -6867,7 +6867,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.0881576971333342,
-    "footprintRatio": 0.22316326031042266
+    "footprintRatio": 0.5353644937497914
    },
    {
     "id": "epoxy",
@@ -6904,7 +6904,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 0.9230769230769231,
-    "footprintRatio": 0.16545718432510886
+    "footprintRatio": 0.3448476052249637
    },
    {
     "id": "epoxy",
@@ -6941,7 +6941,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.5121669008014642,
-    "footprintRatio": 0.2710487841059228
+    "footprintRatio": 0.5649227289786602
    },
    {
     "id": "epoxy",
@@ -6978,7 +6978,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.1814594237512275,
-    "footprintRatio": 0.21177102878559736
+    "footprintRatio": 0.4413754073636661
    },
    {
     "id": "epoxy",
@@ -7015,7 +7015,7 @@
     "id": "pc",
     "distance": 1.7173057337938609,
     "massRatio": 1.0881576971333342,
-    "footprintRatio": 0.19504713439182406
+    "footprintRatio": 0.4065192906271702
    },
    {
     "id": "epoxy",
@@ -7049,12 +7049,6 @@
   "basis": "volume",
   "matches": [
    {
-    "id": "ps",
-    "distance": 0.5825192289133398,
-    "massRatio": 0.8353481020585988,
-    "footprintRatio": 0.8716151331164725
-   },
-   {
     "id": "pa6-rec",
     "distance": 1.127931782648625,
     "massRatio": 0.9116450922335667,
@@ -7077,6 +7071,12 @@
     "distance": 1.500617668862994,
     "massRatio": 0.5608173758294744,
     "footprintRatio": 0.15565605475906072
+   },
+   {
+    "id": "plywood",
+    "distance": 1.5108203338322943,
+    "massRatio": 0.38829652786032876,
+    "footprintRatio": 0.02744256533212721
    }
   ]
  },
@@ -7123,12 +7123,6 @@
   "basis": "beam",
   "matches": [
    {
-    "id": "ps",
-    "distance": 0.5825192289133398,
-    "massRatio": 0.899568299212739,
-    "footprintRatio": 0.9386234803591715
-   },
-   {
     "id": "pa6-rec",
     "distance": 1.127931782648625,
     "massRatio": 1.0999441553107825,
@@ -7151,6 +7145,12 @@
     "distance": 1.4860718585608974,
     "massRatio": 0.7720209204793554,
     "footprintRatio": 0.9912444799908683
+   },
+   {
+    "id": "bamboo-lam",
+    "distance": 1.500617668862994,
+    "massRatio": 0.34923487355765354,
+    "footprintRatio": 0.09693088150462897
    }
   ]
  },
@@ -7159,12 +7159,6 @@
   "gco2ePerKwh": 30.0,
   "basis": "panel",
   "matches": [
-   {
-    "id": "ps",
-    "distance": 0.5825192289133398,
-    "massRatio": 0.8776309392211602,
-    "footprintRatio": 0.9157336995574159
-   },
    {
     "id": "pa6-rec",
     "distance": 1.127931782648625,
@@ -7188,6 +7182,12 @@
     "distance": 1.500617668862994,
     "massRatio": 0.40896444895859574,
     "footprintRatio": 0.11350895212092081
+   },
+   {
+    "id": "plywood",
+    "distance": 1.5108203338322943,
+    "massRatio": 0.3038013667057705,
+    "footprintRatio": 0.021470933309018708
    }
   ]
  },
@@ -7200,7 +7200,7 @@
     "id": "ps",
     "distance": 0.5825192289133398,
     "massRatio": 0.8353481020585988,
-    "footprintRatio": 0.6476752683848721
+    "footprintRatio": 0.8950158236342128
    },
    {
     "id": "pvc-rigid",
@@ -7221,10 +7221,10 @@
     "footprintRatio": 0.3450067250574272
    },
    {
-    "id": "abs",
-    "distance": 1.1672161161989507,
-    "massRatio": 0.8432272873101985,
-    "footprintRatio": 0.8597005920683951
+    "id": "pet",
+    "distance": 1.2233339311912053,
+    "massRatio": 1.064258033227996,
+    "footprintRatio": 0.9551033631533297
    }
   ]
  },
@@ -7233,12 +7233,6 @@
   "gco2ePerKwh": 600.0,
   "basis": "tie",
   "matches": [
-   {
-    "id": "ps",
-    "distance": 0.5825192289133398,
-    "massRatio": 0.9687256401903379,
-    "footprintRatio": 0.7510876453246209
-   },
    {
     "id": "pa6-rec",
     "distance": 1.127931782648625,
@@ -7262,6 +7256,12 @@
     "distance": 1.4860718585608974,
     "massRatio": 0.46467991064262576,
     "footprintRatio": 0.5248216328991804
+   },
+   {
+    "id": "bamboo-lam",
+    "distance": 1.500617668862994,
+    "massRatio": 0.2174772076711041,
+    "footprintRatio": 0.05974648562392969
    }
   ]
  },
@@ -7274,7 +7274,7 @@
     "id": "ps",
     "distance": 0.5825192289133398,
     "massRatio": 0.899568299212739,
-    "footprintRatio": 0.6974674847375937
+    "footprintRatio": 0.9638231777279345
    },
    {
     "id": "pa6-rec",
@@ -7311,7 +7311,7 @@
     "id": "ps",
     "distance": 0.5825192289133398,
     "massRatio": 0.8776309392211602,
-    "footprintRatio": 0.680458664719703
+    "footprintRatio": 0.9403188634512429
    },
    {
     "id": "pa6-rec",
@@ -8234,7 +8234,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8696916904073744,
-    "footprintRatio": 0.4533770435674971
+    "footprintRatio": 0.6435914606351754
    },
    {
     "id": "pet-rec",
@@ -8271,7 +8271,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8234798857634916,
-    "footprintRatio": 0.429286470323606
+    "footprintRatio": 0.6093936832188905
    },
    {
     "id": "pet-rec",
@@ -8308,7 +8308,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8462704141503014,
-    "footprintRatio": 0.441167350059864
+    "footprintRatio": 0.6262591881040112
    },
    {
     "id": "pet-rec",
@@ -8345,7 +8345,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8540065708864049,
-    "footprintRatio": 0.44520026874619345
+    "footprintRatio": 0.631984118522927
    },
    {
     "id": "pet-rec",
@@ -8382,7 +8382,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8696916904073744,
-    "footprintRatio": 0.4175835337683801
+    "footprintRatio": 0.5770544108374072
    },
    {
     "id": "pet-rec",
@@ -8419,7 +8419,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8234798857634916,
-    "footprintRatio": 0.3953948789866293
+    "footprintRatio": 0.5463921359224679
    },
    {
     "id": "pet-rec",
@@ -8456,7 +8456,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8462704141503014,
-    "footprintRatio": 0.4063377791950407
+    "footprintRatio": 0.5615140177065326
    },
    {
     "id": "pet-rec",
@@ -8493,7 +8493,7 @@
     "id": "ps",
     "distance": 0.8465008964812535,
     "massRatio": 0.8540065708864049,
-    "footprintRatio": 0.4100523043575554
+    "footprintRatio": 0.5666470820059132
    },
    {
     "id": "pet-rec",
@@ -8735,10 +8735,10 @@
     "footprintRatio": 0.43268619487014703
    },
    {
-    "id": "ps",
-    "distance": 1.519083167298544,
-    "massRatio": 1.1652123347307584,
-    "footprintRatio": 0.9469142066423598
+    "id": "spruce",
+    "distance": 1.521816587530398,
+    "massRatio": 0.2790428909031746,
+    "footprintRatio": 0.01019070522489977
    }
   ]
  },
@@ -8883,10 +8883,10 @@
     "footprintRatio": 0.5082925851524492
    },
    {
-    "id": "ps",
-    "distance": 1.519083167298544,
-    "massRatio": 1.1652123347307584,
-    "footprintRatio": 0.7999025216800342
+    "id": "spruce",
+    "distance": 1.521816587530398,
+    "massRatio": 0.2790428909031746,
+    "footprintRatio": 0.01342422556236894
    }
   ]
  },
@@ -10379,12 +10379,6 @@
     "distance": 1.1048108195746174,
     "massRatio": 0.9802861627917436,
     "footprintRatio": 0.3383092847529401
-   },
-   {
-    "id": "porcelain",
-    "distance": 1.12592862909592,
-    "massRatio": 1.07291712221921,
-    "footprintRatio": 0.982566206663908
    }
   ]
  },
@@ -10409,7 +10403,7 @@
     "id": "porcelain",
     "distance": 1.12592862909592,
     "massRatio": 0.9410279920544223,
-    "footprintRatio": 0.8617835295656289
+    "footprintRatio": 0.9820653029861189
    }
   ]
  },
@@ -10429,12 +10423,6 @@
     "distance": 1.1048108195746174,
     "massRatio": 1.2082348804184588,
     "footprintRatio": 0.41697730083614476
-   },
-   {
-    "id": "porcelain",
-    "distance": 1.12592862909592,
-    "massRatio": 1.0048109499616096,
-    "footprintRatio": 0.920195291017474
    }
   ]
  },
@@ -10454,12 +10442,6 @@
     "distance": 1.1048108195746174,
     "massRatio": 1.1268995451334403,
     "footprintRatio": 0.38890743700469854
-   },
-   {
-    "id": "porcelain",
-    "distance": 1.12592862909592,
-    "massRatio": 1.0270185742043534,
-    "footprintRatio": 0.940532799534513
    }
   ]
  },
@@ -10484,7 +10466,7 @@
     "id": "porcelain",
     "distance": 1.12592862909592,
     "massRatio": 1.07291712221921,
-    "footprintRatio": 0.8809214266641935
+    "footprintRatio": 0.9769192744417018
    }
   ]
  },
@@ -10509,7 +10491,7 @@
     "id": "porcelain",
     "distance": 1.12592862909592,
     "massRatio": 0.9410279920544223,
-    "footprintRatio": 0.7726335092657363
+    "footprintRatio": 0.8568307506600793
    }
   ]
  },
@@ -10534,7 +10516,7 @@
     "id": "porcelain",
     "distance": 1.12592862909592,
     "massRatio": 1.0048109499616096,
-    "footprintRatio": 0.8250026747053216
+    "footprintRatio": 0.9149068123334656
    }
   ]
  },
@@ -10559,7 +10541,7 @@
     "id": "porcelain",
     "distance": 1.12592862909592,
     "massRatio": 1.0270185742043534,
-    "footprintRatio": 0.8432363030309428
+    "footprintRatio": 0.9351274386176481
    }
   ]
  },
@@ -10572,13 +10554,19 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 0.9136643851522572,
-    "footprintRatio": 0.3443119480992497
+    "footprintRatio": 0.3021411763579871
+   },
+   {
+    "id": "glass-boro",
+    "distance": 1.12592862909592,
+    "massRatio": 0.9320384392147746,
+    "footprintRatio": 0.8930915880083935
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0383264126133143,
-    "footprintRatio": 0.8129294475107196
+    "footprintRatio": 0.7133631607118562
    }
   ]
  },
@@ -10591,13 +10579,13 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.582513136149889,
-    "footprintRatio": 0.5963657877609189
+    "footprintRatio": 0.5233238685106621
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0750899599282493,
-    "footprintRatio": 0.8417124678058937
+    "footprintRatio": 0.738620883132261
    }
   ]
  },
@@ -10610,13 +10598,19 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.202449953859103,
-    "footprintRatio": 0.45314000724246983
+    "footprintRatio": 0.3976401504476428
+   },
+   {
+    "id": "glass-boro",
+    "distance": 1.12592862909592,
+    "massRatio": 0.9952120844604714,
+    "footprintRatio": 0.953625412343247
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0565482957862793,
-    "footprintRatio": 0.8271957757486009
+    "footprintRatio": 0.725882172090631
    }
   ]
  },
@@ -10629,13 +10623,19 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.0972533247575065,
-    "footprintRatio": 0.4134969425810308
+    "footprintRatio": 0.3628525043686567
+   },
+   {
+    "id": "glass-boro",
+    "distance": 1.12592862909592,
+    "massRatio": 0.9736922243832979,
+    "footprintRatio": 0.9330047971396154
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0504390778377684,
-    "footprintRatio": 0.8224127295780754
+    "footprintRatio": 0.7216849456960345
    }
   ]
  },
@@ -10648,13 +10648,13 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 0.9136643851522572,
-    "footprintRatio": 0.36897984784995
+    "footprintRatio": 0.3327217125120937
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0383264126133143,
-    "footprintRatio": 0.6802369190325687
+    "footprintRatio": 0.6133928287230099
    }
   ]
  },
@@ -10667,13 +10667,13 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.582513136149889,
-    "footprintRatio": 0.6390918434451475
+    "footprintRatio": 0.5762909108522717
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0750899599282493,
-    "footprintRatio": 0.7043217557991479
+    "footprintRatio": 0.6351109474258213
    }
   ]
  },
@@ -10686,13 +10686,13 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.202449953859103,
-    "footprintRatio": 0.48560478905848387
+    "footprintRatio": 0.4378863993822167
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0565482957862793,
-    "footprintRatio": 0.6921745886497291
+    "footprintRatio": 0.6241574325396402
    }
   ]
  },
@@ -10705,13 +10705,13 @@
     "id": "stoneware",
     "distance": 0.7845373604522761,
     "massRatio": 1.0972533247575065,
-    "footprintRatio": 0.4431215349982237
+    "footprintRatio": 0.3995778003452191
    },
    {
     "id": "glass-soda",
     "distance": 1.7538780953856419,
     "massRatio": 1.0504390778377684,
-    "footprintRatio": 0.6881722676603842
+    "footprintRatio": 0.6205484032082077
    }
   ]
  },

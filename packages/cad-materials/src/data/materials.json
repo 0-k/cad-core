@@ -1439,13 +1439,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 0.9,
-    "fossilFuelMjPerKg": 35.0,
+    "fossilFuelMjPerKg": 38.6,
     "biomassFuelMjPerKg": 0.0,
-    "feedstockMjPerKg": 45.0,
-    "fixedKgco2ePerKg": 2.8,
-    "quality": "estimate",
-    "source": "",
-    "note": ""
+    "feedstockMjPerKg": 48.6,
+    "fixedKgco2ePerKg": 3.4,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "ICE v2 3.76 kg CO2e/kg, 95.3 MJ/kg including 48.6 feedstock. Electricity share estimated."
    },
    "shaping": {
     "injection": {
@@ -1597,13 +1597,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 1.5,
-    "fossilFuelMjPerKg": 45.0,
+    "fossilFuelMjPerKg": 62.7,
     "biomassFuelMjPerKg": 0.0,
-    "feedstockMjPerKg": 35.0,
-    "fixedKgco2ePerKg": 2.9,
-    "quality": "estimate",
-    "source": "",
-    "note": "Chlorine route electricity included."
+    "feedstockMjPerKg": 36.7,
+    "fixedKgco2ePerKg": 7.02,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "ICE v2 7.62 kg CO2e/kg, 112.9 MJ/kg including 36.7 feedstock. Data from before 2011; newer plants may be lower. Electricity share estimated."
    },
    "shaping": {
     "injection": {
@@ -1755,13 +1755,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 1.3,
-    "fossilFuelMjPerKg": 42.0,
+    "fossilFuelMjPerKg": 54.0,
     "biomassFuelMjPerKg": 0.0,
-    "feedstockMjPerKg": 38.0,
-    "fixedKgco2ePerKg": 2.9,
-    "quality": "estimate",
-    "source": "",
-    "note": "65/35 mix of PC and ABS plus compounding."
+    "feedstockMjPerKg": 40.9,
+    "fixedKgco2ePerKg": 5.75,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "65% PC at 7.62 plus 35% ABS at 3.76 kg CO2e/kg (ICE v2); compounding not included. Electricity share estimated."
    },
    "shaping": {
     "injection": {
@@ -2910,13 +2910,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 0.4,
-    "fossilFuelMjPerKg": 34.0,
+    "fossilFuelMjPerKg": 36.5,
     "biomassFuelMjPerKg": 0.0,
-    "feedstockMjPerKg": 46.0,
-    "fixedKgco2ePerKg": 2.3,
-    "quality": "estimate",
-    "source": "https://www.estem-projekt.de/wp-content/uploads/2025/03/ESTEM_Datengrundlage_Version-1.0_C1-1.pdf https://www.aipe.biz/mondo-eps/wp-content/uploads/sites/2/2015/10/PlasticsEurope_Eco-profile_EPS_2015-02.pdf",
-    "note": "Published totals disagree: 3.75 (BAFA list), 3.68 (ETC/WMGE), and 2.37 for expandable polystyrene, made from the same monomer. Set near the lower value."
+    "feedstockMjPerKg": 46.3,
+    "fixedKgco2ePerKg": 3.27,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf https://www.estem-projekt.de/wp-content/uploads/2025/03/ESTEM_Datengrundlage_Version-1.0_C1-1.pdf https://www.aipe.biz/mondo-eps/wp-content/uploads/sites/2/2015/10/PlasticsEurope_Eco-profile_EPS_2015-02.pdf",
+    "note": "ICE v2 3.43 kg CO2e/kg, 86.4 MJ/kg including 46.3 feedstock. BAFA list 3.75, ETC/WMGE 3.68. A 2015 eco-profile for expandable polystyrene is lower, 2.37. Electricity share estimated."
    },
    "shaping": {
     "injection": {
@@ -6386,13 +6386,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 0.3,
-    "fossilFuelMjPerKg": 2.0,
-    "biomassFuelMjPerKg": 5.0,
-    "feedstockMjPerKg": 1.0,
-    "fixedKgco2ePerKg": 0.25,
-    "quality": "estimate",
-    "source": "",
-    "note": "Biogenic carbon excluded."
+    "fossilFuelMjPerKg": 1.3,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.07,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "ICE v2 0.19 kg CO2/kg and 4 MJ/kg, from one reference for cork insulation. Biogenic carbon excluded. Electricity share estimated."
    },
    "shaping": {
     "cutting": {
@@ -6987,13 +6987,13 @@
    },
    "energy": {
     "electricityKwhPerKg": 0.6,
-    "fossilFuelMjPerKg": 18.0,
+    "fossilFuelMjPerKg": 23.6,
     "biomassFuelMjPerKg": 0.0,
     "feedstockMjPerKg": 0.0,
-    "fixedKgco2ePerKg": 1.2,
-    "quality": "estimate",
-    "source": "",
-    "note": "Two firings."
+    "fixedKgco2ePerKg": 1.37,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "ICE v2 sanitary ware, 1.61 kg CO2e/kg and 29 MJ/kg, used as a stand-in for tableware. Firing included. Electricity share estimated."
    },
    "shaping": {
     "slip-casting": {
