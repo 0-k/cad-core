@@ -1,0 +1,3114 @@
+{
+ "settings": {
+  "stepRatio": {
+   "density_kg_m3": 1.5,
+   "youngs_modulus_gpa": 2.0,
+   "tensile_strength_mpa": 1.6,
+   "max_service_temp_c": 1.4,
+   "elongation_pct": 4.0,
+   "price_eur_kg": 2.0
+  },
+  "weights": {
+   "density_kg_m3": 1.0,
+   "youngs_modulus_gpa": 1.5,
+   "tensile_strength_mpa": 1.0,
+   "max_service_temp_c": 1.0,
+   "elongation_pct": 0.75,
+   "price_eur_kg": 0.5
+  },
+  "minSharedProperties": 3,
+  "maxDistance": 2.0,
+  "stiffnessExponent": {
+   "tie": 1.0,
+   "beam": 0.5,
+   "panel": 0.3333333333333333
+  }
+ },
+ "materials": [
+  {
+   "id": "al-6061",
+   "name": "Aluminium 6061-T6, primary",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "extrusion",
+    "sheet",
+    "cnc",
+    "forging"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     2690.0,
+     2710.0
+    ],
+    "youngs_modulus_gpa": [
+     68.0,
+     70.0
+    ],
+    "tensile_strength_mpa": [
+     290.0,
+     320.0
+    ],
+    "max_service_temp_c": [
+     150.0,
+     170.0
+    ],
+    "elongation_pct": [
+     8.0,
+     17.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 15.0,
+    "fossilFuelMjPerKg": 26.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 4.6,
+    "quality": "derived",
+    "source": "https://www.ega.ae/media/brpdkqkj/life-cycle-assessment-of-ega-s-primary-aluminium-ingot-production.pdf https://missionpossiblepartnership.org/wp-content/uploads/2026/10/MPP-Aluminium-Technical-Appendix.pdf",
+    "note": "Smelting 13.5-17.2 kWh/kg (MPP); fixed part is EGA's 10.5 kg total less the 56% from smelter electricity."
+   }
+  },
+  {
+   "id": "al-6061-rec",
+   "name": "Aluminium 6061-T6, recycled",
+   "family": "metal",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "extrusion",
+    "sheet",
+    "cnc",
+    "forging"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     2690.0,
+     2710.0
+    ],
+    "youngs_modulus_gpa": [
+     68.0,
+     70.0
+    ],
+    "tensile_strength_mpa": [
+     280.0,
+     320.0
+    ],
+    "max_service_temp_c": [
+     150.0,
+     170.0
+    ],
+    "elongation_pct": [
+     8.0,
+     17.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.6,
+    "fossilFuelMjPerKg": 6.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.5,
+    "quality": "estimate",
+    "source": "",
+    "note": "Remelting and casting; scrap burden-free (cut-off)."
+   }
+  },
+  {
+   "id": "steel-mild",
+   "name": "Mild steel, blast furnace",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "sheet",
+    "cnc",
+    "forging",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     7800.0,
+     7870.0
+    ],
+    "youngs_modulus_gpa": [
+     200.0,
+     215.0
+    ],
+    "tensile_strength_mpa": [
+     370.0,
+     510.0
+    ],
+    "max_service_temp_c": [
+     350.0,
+     400.0
+    ],
+    "elongation_pct": [
+     20.0,
+     30.0
+    ],
+    "price_eur_kg": [
+     0.7,
+     1.3
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.35,
+    "fossilFuelMjPerKg": 22.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 2.5,
+    "quality": "derived",
+    "source": "https://worldsteel.org/wp-content/uploads/Sustainability-Indicators-2025.pdf",
+    "note": "worldsteel 2024 BF-BOF 2.66 kg CO2e/kg less estimated electricity at 0.47 kg/kWh."
+   }
+  },
+  {
+   "id": "steel-mild-eaf",
+   "name": "Mild steel, scrap (electric arc)",
+   "family": "metal",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "sheet",
+    "cnc",
+    "forging",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     7800.0,
+     7870.0
+    ],
+    "youngs_modulus_gpa": [
+     200.0,
+     215.0
+    ],
+    "tensile_strength_mpa": [
+     370.0,
+     510.0
+    ],
+    "max_service_temp_c": [
+     350.0,
+     400.0
+    ],
+    "elongation_pct": [
+     20.0,
+     30.0
+    ],
+    "price_eur_kg": [
+     0.7,
+     1.4
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.6,
+    "fossilFuelMjPerKg": 2.5,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.43,
+    "quality": "derived",
+    "source": "https://worldsteel.org/wp-content/uploads/Sustainability-Indicators-2025.pdf https://teriin.org/files/Energy-Efficiency-options-in-Electric-Arc-Furnaces-Best-Practices-and-Technologies.pdf",
+    "note": "Furnace 0.40-0.50 kWh/kg (TERI) plus estimated rolling; worldsteel 2024 scrap-EAF 0.71 kg CO2e/kg."
+   }
+  },
+  {
+   "id": "stainless-304",
+   "name": "Stainless steel 304, 75% scrap",
+   "family": "metal",
+   "origin": "mixed",
+   "endOfLife": "recyclable",
+   "processes": [
+    "sheet",
+    "cnc",
+    "forging"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     7900.0,
+     8000.0
+    ],
+    "youngs_modulus_gpa": [
+     190.0,
+     203.0
+    ],
+    "tensile_strength_mpa": [
+     515.0,
+     720.0
+    ],
+    "max_service_temp_c": [
+     750.0,
+     925.0
+    ],
+    "elongation_pct": [
+     40.0,
+     60.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     5.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.83,
+    "fossilFuelMjPerKg": 25.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 2.06,
+    "quality": "derived",
+    "source": "https://worldstainless.org/wp-content/uploads/2025/02/worldstainless_CO2_Emissions_Report.pdf",
+    "note": "75% scrap total 2.45 kg CO2/kg; electricity back-calculated from Scope 2 (0.39 kg) at 0.47 kg/kWh. Ferro-alloy electricity stays in the fixed part."
+   }
+  },
+  {
+   "id": "copper",
+   "name": "Copper (ETP)",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "sheet",
+    "cnc",
+    "extrusion",
+    "forging"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     8890.0,
+     8940.0
+    ],
+    "youngs_modulus_gpa": [
+     115.0,
+     130.0
+    ],
+    "tensile_strength_mpa": [
+     200.0,
+     360.0
+    ],
+    "max_service_temp_c": [
+     150.0,
+     200.0
+    ],
+    "elongation_pct": [
+     10.0,
+     45.0
+    ],
+    "price_eur_kg": [
+     8.0,
+     11.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 2.3,
+    "fossilFuelMjPerKg": 18.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 2.55,
+    "quality": "derived",
+    "source": "https://internationalcopper.org/wp-content/uploads/2026/10/ICA-LCA-Global-Summary-2026.pdf",
+    "note": "ICA 3.64 kg CO2e/kg total, electricity taken as 30% (source says 'more than 30%')."
+   }
+  },
+  {
+   "id": "brass",
+   "name": "Brass CuZn39Pb3",
+   "family": "metal",
+   "origin": "mixed",
+   "endOfLife": "recyclable",
+   "processes": [
+    "cnc",
+    "forging",
+    "casting",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     8400.0,
+     8500.0
+    ],
+    "youngs_modulus_gpa": [
+     96.0,
+     105.0
+    ],
+    "tensile_strength_mpa": [
+     360.0,
+     500.0
+    ],
+    "max_service_temp_c": [
+     150.0,
+     200.0
+    ],
+    "elongation_pct": [
+     10.0,
+     30.0
+    ],
+    "price_eur_kg": [
+     6.0,
+     9.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.0,
+    "fossilFuelMjPerKg": 9.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 1.2,
+    "quality": "estimate",
+    "source": "",
+    "note": "Assumes a high scrap share."
+   }
+  },
+  {
+   "id": "zinc-zamak3",
+   "name": "Zinc die-cast alloy (Zamak 3)",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "casting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     6600.0,
+     6700.0
+    ],
+    "youngs_modulus_gpa": [
+     83.0,
+     88.0
+    ],
+    "tensile_strength_mpa": [
+     270.0,
+     300.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     100.0
+    ],
+    "elongation_pct": [
+     6.0,
+     12.0
+    ],
+    "price_eur_kg": [
+     2.5,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 4.4,
+    "fossilFuelMjPerKg": 14.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 1.5,
+    "quality": "estimate",
+    "source": "",
+    "note": "Electrowinning dominates electricity."
+   }
+  },
+  {
+   "id": "magnesium-az91",
+   "name": "Magnesium AZ91D",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "casting",
+    "cnc"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1800.0,
+     1830.0
+    ],
+    "youngs_modulus_gpa": [
+     44.0,
+     46.0
+    ],
+    "tensile_strength_mpa": [
+     220.0,
+     240.0
+    ],
+    "max_service_temp_c": [
+     120.0,
+     150.0
+    ],
+    "elongation_pct": [
+     3.0,
+     7.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 10.2,
+    "fossilFuelMjPerKg": 155.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 18.0,
+    "quality": "estimate",
+    "source": "https://publications.anl.gov/anlpubs/2014/09/107574.pdf",
+    "note": "Pidgeon route electricity from ANL; fuel and fixed part estimated. Coal-based, very site dependent."
+   }
+  },
+  {
+   "id": "titanium-gr5",
+   "name": "Titanium Ti-6Al-4V",
+   "family": "metal",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "cnc",
+    "forging",
+    "sheet"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     4420.0,
+     4450.0
+    ],
+    "youngs_modulus_gpa": [
+     110.0,
+     119.0
+    ],
+    "tensile_strength_mpa": [
+     900.0,
+     1000.0
+    ],
+    "max_service_temp_c": [
+     350.0,
+     420.0
+    ],
+    "elongation_pct": [
+     10.0,
+     15.0
+    ],
+    "price_eur_kg": [
+     25.0,
+     60.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 35.0,
+    "fossilFuelMjPerKg": 120.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 12.0,
+    "quality": "estimate",
+    "source": "https://www.energy.gov/sites/prod/files/2016/04/f30/Titanium%20Report%20031816.pdf",
+    "note": "DOE reports about 100 kWh/kg for the whole Kroll chain; electricity share estimated."
+   }
+  },
+  {
+   "id": "abs",
+   "name": "ABS",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "printing"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1030.0,
+     1070.0
+    ],
+    "youngs_modulus_gpa": [
+     2.0,
+     2.6
+    ],
+    "tensile_strength_mpa": [
+     38.0,
+     50.0
+    ],
+    "max_service_temp_c": [
+     70.0,
+     90.0
+    ],
+    "elongation_pct": [
+     10.0,
+     50.0
+    ],
+    "price_eur_kg": [
+     1.8,
+     3.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.9,
+    "fossilFuelMjPerKg": 35.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 45.0,
+    "fixedKgco2ePerKg": 2.8,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "pc",
+   "name": "Polycarbonate (PC)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "printing"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1190.0,
+     1220.0
+    ],
+    "youngs_modulus_gpa": [
+     2.2,
+     2.4
+    ],
+    "tensile_strength_mpa": [
+     60.0,
+     70.0
+    ],
+    "max_service_temp_c": [
+     115.0,
+     130.0
+    ],
+    "elongation_pct": [
+     80.0,
+     120.0
+    ],
+    "price_eur_kg": [
+     2.8,
+     4.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.5,
+    "fossilFuelMjPerKg": 45.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 35.0,
+    "fixedKgco2ePerKg": 2.9,
+    "quality": "estimate",
+    "source": "",
+    "note": "Chlorine route electricity included."
+   }
+  },
+  {
+   "id": "pc-abs",
+   "name": "PC/ABS blend",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1100.0,
+     1150.0
+    ],
+    "youngs_modulus_gpa": [
+     2.2,
+     2.6
+    ],
+    "tensile_strength_mpa": [
+     50.0,
+     60.0
+    ],
+    "max_service_temp_c": [
+     90.0,
+     110.0
+    ],
+    "elongation_pct": [
+     50.0,
+     110.0
+    ],
+    "price_eur_kg": [
+     2.6,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.3,
+    "fossilFuelMjPerKg": 42.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 38.0,
+    "fixedKgco2ePerKg": 2.9,
+    "quality": "estimate",
+    "source": "",
+    "note": "65/35 mix of PC and ABS plus compounding."
+   }
+  },
+  {
+   "id": "pp",
+   "name": "Polypropylene (PP)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "blow",
+    "printing"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     895.0,
+     915.0
+    ],
+    "youngs_modulus_gpa": [
+     1.1,
+     1.6
+    ],
+    "tensile_strength_mpa": [
+     28.0,
+     38.0
+    ],
+    "max_service_temp_c": [
+     90.0,
+     110.0
+    ],
+    "elongation_pct": [
+     100.0,
+     600.0
+    ],
+    "price_eur_kg": [
+     1.1,
+     1.8
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.4,
+    "fossilFuelMjPerKg": 21.5,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 49.3,
+    "fixedKgco2ePerKg": 1.68,
+    "quality": "derived",
+    "source": "https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "APR virgin 1.84 kg CO2e/kg; electricity estimated from PE."
+   }
+  },
+  {
+   "id": "pp-rec",
+   "name": "Polypropylene (PP), recycled",
+   "family": "polymer",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     895.0,
+     930.0
+    ],
+    "youngs_modulus_gpa": [
+     0.9,
+     1.4
+    ],
+    "tensile_strength_mpa": [
+     22.0,
+     32.0
+    ],
+    "max_service_temp_c": [
+     85.0,
+     105.0
+    ],
+    "elongation_pct": [
+     20.0,
+     300.0
+    ],
+    "price_eur_kg": [
+     0.9,
+     1.7
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.53,
+    "fossilFuelMjPerKg": 3.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.31,
+    "quality": "derived",
+    "source": "https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "Reclaimer 0.53 kWh/kg; APR 0.53 kg CO2e/kg, cut-off."
+   }
+  },
+  {
+   "id": "hdpe",
+   "name": "HDPE",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "blow"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     940.0,
+     965.0
+    ],
+    "youngs_modulus_gpa": [
+     0.8,
+     1.2
+    ],
+    "tensile_strength_mpa": [
+     22.0,
+     32.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     100.0
+    ],
+    "elongation_pct": [
+     100.0,
+     900.0
+    ],
+    "price_eur_kg": [
+     1.1,
+     1.7
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.35,
+    "fossilFuelMjPerKg": 21.8,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 50.3,
+    "fixedKgco2ePerKg": 1.75,
+    "quality": "derived",
+    "source": "https://www.osti.gov/servlets/purl/1797915 https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "Electricity 1.27 MJ/kg (ANL); APR virgin 1.89 kg CO2e/kg."
+   }
+  },
+  {
+   "id": "hdpe-rec",
+   "name": "HDPE, recycled",
+   "family": "polymer",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "blow"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     940.0,
+     970.0
+    ],
+    "youngs_modulus_gpa": [
+     0.7,
+     1.1
+    ],
+    "tensile_strength_mpa": [
+     20.0,
+     28.0
+    ],
+    "max_service_temp_c": [
+     75.0,
+     95.0
+    ],
+    "elongation_pct": [
+     50.0,
+     600.0
+    ],
+    "price_eur_kg": [
+     0.9,
+     1.6
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.52,
+    "fossilFuelMjPerKg": 2.4,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.34,
+    "quality": "derived",
+    "source": "https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "Reclaimer 0.19 + 0.33 kWh/kg; APR 0.56 kg CO2e/kg, cut-off."
+   }
+  },
+  {
+   "id": "ldpe",
+   "name": "LDPE",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "extrusion",
+    "blow",
+    "injection"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     915.0,
+     930.0
+    ],
+    "youngs_modulus_gpa": [
+     0.15,
+     0.3
+    ],
+    "tensile_strength_mpa": [
+     9.0,
+     17.0
+    ],
+    "max_service_temp_c": [
+     65.0,
+     85.0
+    ],
+    "elongation_pct": [
+     200.0,
+     650.0
+    ],
+    "price_eur_kg": [
+     1.1,
+     1.8
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.37,
+    "fossilFuelMjPerKg": 24.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 50.0,
+    "fixedKgco2ePerKg": 1.85,
+    "quality": "derived",
+    "source": "https://www.osti.gov/servlets/purl/1797915 https://www.eionet.europa.eu/etcs/etc-wmge/products/etc-wmge-reports/greenhouse-gas-emissions-and-natural-capital-implications-of-plastics-including-biobased-plastics/",
+    "note": "Electricity 1.32 MJ/kg (ANL); ETC/WMGE 1.98 kg CO2e/kg."
+   }
+  },
+  {
+   "id": "pet",
+   "name": "PET",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "blow"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1330.0,
+     1390.0
+    ],
+    "youngs_modulus_gpa": [
+     2.4,
+     3.1
+    ],
+    "tensile_strength_mpa": [
+     50.0,
+     75.0
+    ],
+    "max_service_temp_c": [
+     65.0,
+     80.0
+    ],
+    "elongation_pct": [
+     50.0,
+     250.0
+    ],
+    "price_eur_kg": [
+     1.0,
+     1.7
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 26.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 36.5,
+    "fixedKgco2ePerKg": 2.46,
+    "quality": "derived",
+    "source": "https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "APR virgin 2.78 kg CO2e/kg; electricity estimated."
+   }
+  },
+  {
+   "id": "pet-rec",
+   "name": "PET, recycled",
+   "family": "polymer",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "blow"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1330.0,
+     1390.0
+    ],
+    "youngs_modulus_gpa": [
+     2.3,
+     3.0
+    ],
+    "tensile_strength_mpa": [
+     48.0,
+     70.0
+    ],
+    "max_service_temp_c": [
+     65.0,
+     80.0
+    ],
+    "elongation_pct": [
+     20.0,
+     150.0
+    ],
+    "price_eur_kg": [
+     1.1,
+     1.9
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.82,
+    "fossilFuelMjPerKg": 5.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.57,
+    "quality": "derived",
+    "source": "https://plasticsrecycling.org/wp-content/uploads/2024/08/2018-APR-LCI-report.pdf",
+    "note": "Reclaimer 0.34 + 0.48 kWh/kg; APR 0.91 kg CO2e/kg, cut-off."
+   }
+  },
+  {
+   "id": "ps",
+   "name": "Polystyrene, general purpose (PS)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1040.0,
+     1060.0
+    ],
+    "youngs_modulus_gpa": [
+     3.0,
+     3.4
+    ],
+    "tensile_strength_mpa": [
+     35.0,
+     55.0
+    ],
+    "max_service_temp_c": [
+     65.0,
+     80.0
+    ],
+    "elongation_pct": [
+     1.0,
+     4.0
+    ],
+    "price_eur_kg": [
+     1.3,
+     2.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.4,
+    "fossilFuelMjPerKg": 34.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 46.0,
+    "fixedKgco2ePerKg": 2.3,
+    "quality": "estimate",
+    "source": "https://www.eionet.europa.eu/etcs/etc-wmge/products/etc-wmge-reports/greenhouse-gas-emissions-and-natural-capital-implications-of-plastics-including-biobased-plastics/",
+    "note": "ETC/WMGE reports 3.68, well above common industry values near 2.3-2.5; estimate used."
+   }
+  },
+  {
+   "id": "pvc-rigid",
+   "name": "PVC, rigid",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "extrusion",
+    "injection",
+    "sheet"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1350.0,
+     1450.0
+    ],
+    "youngs_modulus_gpa": [
+     2.4,
+     3.4
+    ],
+    "tensile_strength_mpa": [
+     40.0,
+     60.0
+    ],
+    "max_service_temp_c": [
+     50.0,
+     65.0
+    ],
+    "elongation_pct": [
+     20.0,
+     80.0
+    ],
+    "price_eur_kg": [
+     0.9,
+     1.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.3,
+    "fossilFuelMjPerKg": 25.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 18.0,
+    "fixedKgco2ePerKg": 2.05,
+    "quality": "derived",
+    "source": "https://www.eionet.europa.eu/etcs/etc-wmge/products/etc-wmge-reports/greenhouse-gas-emissions-and-natural-capital-implications-of-plastics-including-biobased-plastics/",
+    "note": "ETC/WMGE 2.51 kg CO2e/kg; electricity estimated from chlorine use."
+   }
+  },
+  {
+   "id": "pmma",
+   "name": "PMMA (acrylic)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "casting"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1170.0,
+     1200.0
+    ],
+    "youngs_modulus_gpa": [
+     2.8,
+     3.3
+    ],
+    "tensile_strength_mpa": [
+     60.0,
+     77.0
+    ],
+    "max_service_temp_c": [
+     70.0,
+     90.0
+    ],
+    "elongation_pct": [
+     2.0,
+     6.0
+    ],
+    "price_eur_kg": [
+     2.5,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 60.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 36.0,
+    "fixedKgco2ePerKg": 3.47,
+    "quality": "derived",
+    "source": "https://www.petrochemistry.eu/wp-content/uploads/2018/01/PMMA-Eco-profile-EPD-1-15-1.pdf",
+    "note": "Eco-profile resin 3.75 kg CO2e/kg, 36 MJ/kg feedstock; electricity estimated."
+   }
+  },
+  {
+   "id": "pa6",
+   "name": "Polyamide 6 (nylon)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "cnc",
+    "printing"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1120.0,
+     1150.0
+    ],
+    "youngs_modulus_gpa": [
+     1.0,
+     2.8
+    ],
+    "tensile_strength_mpa": [
+     45.0,
+     80.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     110.0
+    ],
+    "elongation_pct": [
+     30.0,
+     200.0
+    ],
+    "price_eur_kg": [
+     2.3,
+     3.8
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.2,
+    "fossilFuelMjPerKg": 70.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 39.0,
+    "fixedKgco2ePerKg": 5.9,
+    "quality": "estimate",
+    "source": "",
+    "note": "Older data includes N2O; modern plants can be far lower."
+   }
+  },
+  {
+   "id": "pa6-rec",
+   "name": "Polyamide 6 (nylon), recycled",
+   "family": "polymer",
+   "origin": "recycled",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1120.0,
+     1150.0
+    ],
+    "youngs_modulus_gpa": [
+     1.0,
+     2.7
+    ],
+    "tensile_strength_mpa": [
+     42.0,
+     75.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     110.0
+    ],
+    "elongation_pct": [
+     20.0,
+     150.0
+    ],
+    "price_eur_kg": [
+     2.2,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 6.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.5,
+    "quality": "estimate",
+    "source": "",
+    "note": "Mechanical recycling, cut-off."
+   }
+  },
+  {
+   "id": "pa66-gf30",
+   "name": "PA66, 30% glass fibre",
+   "family": "composite",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "injection"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1350.0,
+     1390.0
+    ],
+    "youngs_modulus_gpa": [
+     6.0,
+     9.5
+    ],
+    "tensile_strength_mpa": [
+     110.0,
+     185.0
+    ],
+    "max_service_temp_c": [
+     110.0,
+     140.0
+    ],
+    "elongation_pct": [
+     2.0,
+     6.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     5.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.5,
+    "fossilFuelMjPerKg": 60.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 28.0,
+    "fixedKgco2ePerKg": 4.6,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "pom",
+   "name": "POM (acetal)",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "injection",
+    "cnc",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1400.0,
+     1430.0
+    ],
+    "youngs_modulus_gpa": [
+     2.6,
+     3.1
+    ],
+    "tensile_strength_mpa": [
+     60.0,
+     72.0
+    ],
+    "max_service_temp_c": [
+     85.0,
+     105.0
+    ],
+    "elongation_pct": [
+     20.0,
+     70.0
+    ],
+    "price_eur_kg": [
+     2.2,
+     3.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 38.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 17.0,
+    "fixedKgco2ePerKg": 2.7,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "peek",
+   "name": "PEEK",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "injection",
+    "cnc",
+    "extrusion",
+    "printing"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1290.0,
+     1320.0
+    ],
+    "youngs_modulus_gpa": [
+     3.6,
+     4.1
+    ],
+    "tensile_strength_mpa": [
+     90.0,
+     105.0
+    ],
+    "max_service_temp_c": [
+     240.0,
+     260.0
+    ],
+    "elongation_pct": [
+     20.0,
+     50.0
+    ],
+    "price_eur_kg": [
+     60.0,
+     100.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 12.0,
+    "fossilFuelMjPerKg": 180.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 40.0,
+    "fixedKgco2ePerKg": 14.0,
+    "quality": "estimate",
+    "source": "",
+    "note": "Public data is scarce; low confidence."
+   }
+  },
+  {
+   "id": "pla",
+   "name": "PLA",
+   "family": "polymer",
+   "origin": "bio-based",
+   "endOfLife": "industrial-compost",
+   "processes": [
+    "injection",
+    "extrusion",
+    "sheet",
+    "printing"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1230.0,
+     1260.0
+    ],
+    "youngs_modulus_gpa": [
+     3.0,
+     3.8
+    ],
+    "tensile_strength_mpa": [
+     48.0,
+     65.0
+    ],
+    "max_service_temp_c": [
+     45.0,
+     55.0
+    ],
+    "elongation_pct": [
+     2.0,
+     8.0
+    ],
+    "price_eur_kg": [
+     1.9,
+     3.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.86,
+    "fossilFuelMjPerKg": 23.1,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 2.16,
+    "quality": "derived",
+    "source": "https://www.osti.gov/servlets/purl/1797915",
+    "note": "Electricity 6.68 MJ/kg and about 3.0 kg CO2e/kg before biogenic credit (ANL)."
+   }
+  },
+  {
+   "id": "tpu",
+   "name": "TPU, 85-95 Shore A",
+   "family": "elastomer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion",
+    "printing"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1110.0,
+     1220.0
+    ],
+    "youngs_modulus_gpa": [
+     0.02,
+     0.08
+    ],
+    "tensile_strength_mpa": [
+     30.0,
+     55.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     100.0
+    ],
+    "elongation_pct": [
+     350.0,
+     650.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.2,
+    "fossilFuelMjPerKg": 45.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 35.0,
+    "fixedKgco2ePerKg": 4.0,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "tpe-s",
+   "name": "TPE-S, soft touch",
+   "family": "elastomer",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "injection",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     890.0,
+     1150.0
+    ],
+    "youngs_modulus_gpa": [
+     0.002,
+     0.03
+    ],
+    "tensile_strength_mpa": [
+     4.0,
+     20.0
+    ],
+    "max_service_temp_c": [
+     70.0,
+     100.0
+    ],
+    "elongation_pct": [
+     300.0,
+     900.0
+    ],
+    "price_eur_kg": [
+     2.2,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.6,
+    "fossilFuelMjPerKg": 38.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 45.0,
+    "fixedKgco2ePerKg": 2.8,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "silicone",
+   "name": "Silicone rubber (VMQ)",
+   "family": "elastomer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "compression",
+    "injection",
+    "casting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1100.0,
+     1250.0
+    ],
+    "youngs_modulus_gpa": [
+     0.001,
+     0.01
+    ],
+    "tensile_strength_mpa": [
+     5.0,
+     11.0
+    ],
+    "max_service_temp_c": [
+     200.0,
+     230.0
+    ],
+    "elongation_pct": [
+     200.0,
+     800.0
+    ],
+    "price_eur_kg": [
+     5.0,
+     10.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 6.3,
+    "fossilFuelMjPerKg": 40.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 15.0,
+    "fixedKgco2ePerKg": 3.0,
+    "quality": "derived",
+    "source": "https://www.silicones.eu/wp-content/uploads/2024/10/240718-GSC-Summary-Report-4.pdf",
+    "note": "PDMS 5.97 kg CO2e/kg and 12.5 kWh/kg silicon (GSC); silicon per kg silicone and split estimated."
+   }
+  },
+  {
+   "id": "epdm",
+   "name": "EPDM rubber",
+   "family": "elastomer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "compression",
+    "extrusion"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1050.0,
+     1250.0
+    ],
+    "youngs_modulus_gpa": [
+     0.002,
+     0.01
+    ],
+    "tensile_strength_mpa": [
+     7.0,
+     17.0
+    ],
+    "max_service_temp_c": [
+     120.0,
+     140.0
+    ],
+    "elongation_pct": [
+     150.0,
+     500.0
+    ],
+    "price_eur_kg": [
+     2.0,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 38.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 38.0,
+    "fixedKgco2ePerKg": 2.6,
+    "quality": "estimate",
+    "source": "",
+    "note": "Compound with carbon black and oil."
+   }
+  },
+  {
+   "id": "natural-rubber",
+   "name": "Natural rubber, vulcanised",
+   "family": "elastomer",
+   "origin": "bio-based",
+   "endOfLife": "limited",
+   "processes": [
+    "compression",
+    "casting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     930.0,
+     1150.0
+    ],
+    "youngs_modulus_gpa": [
+     0.001,
+     0.005
+    ],
+    "tensile_strength_mpa": [
+     15.0,
+     28.0
+    ],
+    "max_service_temp_c": [
+     70.0,
+     90.0
+    ],
+    "elongation_pct": [
+     400.0,
+     750.0
+    ],
+    "price_eur_kg": [
+     2.0,
+     3.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.6,
+    "fossilFuelMjPerKg": 14.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 8.0,
+    "fixedKgco2ePerKg": 1.4,
+    "quality": "estimate",
+    "source": "",
+    "note": "Excludes land-use change and biogenic uptake."
+   }
+  },
+  {
+   "id": "pu-rigid-foam",
+   "name": "PU rigid foam, 40 kg/m3",
+   "family": "foam",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "foaming",
+    "cnc"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     35.0,
+     45.0
+    ],
+    "youngs_modulus_gpa": [
+     0.005,
+     0.012
+    ],
+    "tensile_strength_mpa": [
+     0.2,
+     0.4
+    ],
+    "max_service_temp_c": [
+     90.0,
+     110.0
+    ],
+    "elongation_pct": [
+     4.0,
+     10.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.0,
+    "fossilFuelMjPerKg": 55.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 30.0,
+    "fixedKgco2ePerKg": 5.35,
+    "quality": "derived",
+    "source": "https://www.eionet.europa.eu/etcs/etc-wmge/products/etc-wmge-reports/greenhouse-gas-emissions-and-natural-capital-implications-of-plastics-including-biobased-plastics/",
+    "note": "ETC/WMGE 5.70 kg CO2e/kg; electricity estimated."
+   }
+  },
+  {
+   "id": "pu-flex-foam",
+   "name": "PU flexible foam, 30 kg/m3",
+   "family": "foam",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "foaming",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     25.0,
+     35.0
+    ],
+    "youngs_modulus_gpa": [
+     4e-05,
+     0.0002
+    ],
+    "tensile_strength_mpa": [
+     0.08,
+     0.18
+    ],
+    "max_service_temp_c": [
+     80.0,
+     100.0
+    ],
+    "elongation_pct": [
+     100.0,
+     250.0
+    ],
+    "price_eur_kg": [
+     3.0,
+     6.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.9,
+    "fossilFuelMjPerKg": 45.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 32.0,
+    "fixedKgco2ePerKg": 3.3,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "eps",
+   "name": "EPS foam, 25 kg/m3",
+   "family": "foam",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "foaming",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     20.0,
+     30.0
+    ],
+    "youngs_modulus_gpa": [
+     0.005,
+     0.009
+    ],
+    "tensile_strength_mpa": [
+     0.25,
+     0.45
+    ],
+    "max_service_temp_c": [
+     70.0,
+     85.0
+    ],
+    "elongation_pct": [
+     2.0,
+     6.0
+    ],
+    "price_eur_kg": [
+     1.6,
+     2.8
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.5,
+    "fossilFuelMjPerKg": 38.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 46.0,
+    "fixedKgco2ePerKg": 2.7,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "epoxy",
+   "name": "Epoxy resin",
+   "family": "polymer",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "casting"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     1100.0,
+     1250.0
+    ],
+    "youngs_modulus_gpa": [
+     2.6,
+     3.5
+    ],
+    "tensile_strength_mpa": [
+     50.0,
+     85.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     140.0
+    ],
+    "elongation_pct": [
+     2.0,
+     6.0
+    ],
+    "price_eur_kg": [
+     4.0,
+     9.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.5,
+    "fossilFuelMjPerKg": 65.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 40.0,
+    "fixedKgco2ePerKg": 5.0,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "cfrp",
+   "name": "CFRP, woven epoxy, 60 wt% fibre",
+   "family": "composite",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "lamination"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1500.0,
+     1600.0
+    ],
+    "youngs_modulus_gpa": [
+     55.0,
+     75.0
+    ],
+    "tensile_strength_mpa": [
+     550.0,
+     850.0
+    ],
+    "max_service_temp_c": [
+     110.0,
+     150.0
+    ],
+    "elongation_pct": [
+     0.8,
+     1.5
+    ],
+    "price_eur_kg": [
+     35.0,
+     80.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 17.0,
+    "fossilFuelMjPerKg": 95.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 60.0,
+    "fixedKgco2ePerKg": 9.2,
+    "quality": "estimate",
+    "source": "https://publications.anl.gov/anlpubs/2014/09/107574.pdf",
+    "note": "Fibre electricity 20.1 + 2.08 x 1.84 kWh/kg from ANL; resin, lay-up and curing estimated."
+   }
+  },
+  {
+   "id": "gfrp",
+   "name": "GFRP, polyester, 35 wt% fibre",
+   "family": "composite",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "lamination",
+    "compression"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     1500.0,
+     1700.0
+    ],
+    "youngs_modulus_gpa": [
+     8.0,
+     13.0
+    ],
+    "tensile_strength_mpa": [
+     90.0,
+     180.0
+    ],
+    "max_service_temp_c": [
+     90.0,
+     130.0
+    ],
+    "elongation_pct": [
+     1.0,
+     2.5
+    ],
+    "price_eur_kg": [
+     3.0,
+     7.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.5,
+    "fossilFuelMjPerKg": 30.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 20.0,
+    "fixedKgco2ePerKg": 2.8,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "spruce",
+   "name": "Spruce / pine, solid",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "biodegradable",
+   "processes": [
+    "cnc",
+    "lamination",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     420.0,
+     520.0
+    ],
+    "youngs_modulus_gpa": [
+     9.0,
+     13.0
+    ],
+    "tensile_strength_mpa": [
+     70.0,
+     100.0
+    ],
+    "max_service_temp_c": [
+     100.0,
+     120.0
+    ],
+    "elongation_pct": [
+     0.5,
+     1.5
+    ],
+    "price_eur_kg": [
+     0.6,
+     1.4
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.13,
+    "fossilFuelMjPerKg": 2.2,
+    "biomassFuelMjPerKg": 6.6,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.1,
+    "quality": "derived",
+    "source": "https://corrim.org/wp-content/uploads/2018/03/lca-cradle-to-gate-softwood-lumber-pnw-se.pdf",
+    "note": "CORRIM 58.7-81.4 kg CO2e/m3; electricity estimated. Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "oak",
+   "name": "Oak, solid",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "biodegradable",
+   "processes": [
+    "cnc",
+    "lamination",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     650.0,
+     750.0
+    ],
+    "youngs_modulus_gpa": [
+     10.0,
+     13.0
+    ],
+    "tensile_strength_mpa": [
+     85.0,
+     115.0
+    ],
+    "max_service_temp_c": [
+     100.0,
+     120.0
+    ],
+    "elongation_pct": [
+     0.5,
+     1.5
+    ],
+    "price_eur_kg": [
+     1.8,
+     4.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.25,
+    "fossilFuelMjPerKg": 2.5,
+    "biomassFuelMjPerKg": 8.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.18,
+    "quality": "estimate",
+    "source": "",
+    "note": "Slower kiln drying than softwood. Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "beech",
+   "name": "Beech, solid",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "biodegradable",
+   "processes": [
+    "cnc",
+    "lamination",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     680.0,
+     760.0
+    ],
+    "youngs_modulus_gpa": [
+     12.0,
+     16.0
+    ],
+    "tensile_strength_mpa": [
+     100.0,
+     125.0
+    ],
+    "max_service_temp_c": [
+     100.0,
+     120.0
+    ],
+    "elongation_pct": [
+     0.5,
+     1.5
+    ],
+    "price_eur_kg": [
+     1.2,
+     2.8
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.25,
+    "fossilFuelMjPerKg": 2.5,
+    "biomassFuelMjPerKg": 8.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.18,
+    "quality": "estimate",
+    "source": "",
+    "note": "Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "plywood",
+   "name": "Plywood, softwood",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "limited",
+   "processes": [
+    "cnc",
+    "lamination",
+    "cutting",
+    "sheet"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     450.0,
+     550.0
+    ],
+    "youngs_modulus_gpa": [
+     6.0,
+     10.0
+    ],
+    "tensile_strength_mpa": [
+     30.0,
+     60.0
+    ],
+    "max_service_temp_c": [
+     90.0,
+     110.0
+    ],
+    "elongation_pct": [
+     0.5,
+     1.5
+    ],
+    "price_eur_kg": [
+     1.0,
+     2.2
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.22,
+    "fossilFuelMjPerKg": 0.4,
+    "biomassFuelMjPerKg": 4.7,
+    "feedstockMjPerKg": 1.5,
+    "fixedKgco2ePerKg": 0.15,
+    "quality": "derived",
+    "source": "https://corrim.org/wp-content/uploads/2018/06/PNW-Plywood-LCA-final-May-2013.pdf",
+    "note": "Mill electricity 111 kWh/m3, 114 kg CO2e/m3 (CORRIM). Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "mdf",
+   "name": "MDF",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "limited",
+   "processes": [
+    "cnc",
+    "cutting",
+    "sheet",
+    "compression"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     680.0,
+     780.0
+    ],
+    "youngs_modulus_gpa": [
+     2.5,
+     4.0
+    ],
+    "tensile_strength_mpa": [
+     20.0,
+     40.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     100.0
+    ],
+    "elongation_pct": [
+     0.4,
+     1.0
+    ],
+    "price_eur_kg": [
+     0.5,
+     1.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.56,
+    "fossilFuelMjPerKg": 2.2,
+    "biomassFuelMjPerKg": 10.2,
+    "feedstockMjPerKg": 3.0,
+    "fixedKgco2ePerKg": 0.58,
+    "quality": "derived",
+    "source": "https://corrim.org/wp-content/uploads/2018/06/MDF-LCA-final-Sept-2013.pdf",
+    "note": "415 kWh/m3, 632 kg CO2e/m3, 741 kg/m3 (CORRIM). Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "bamboo-lam",
+   "name": "Bamboo, laminated",
+   "family": "wood",
+   "origin": "bio-based",
+   "endOfLife": "limited",
+   "processes": [
+    "cnc",
+    "lamination",
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     650.0,
+     750.0
+    ],
+    "youngs_modulus_gpa": [
+     9.0,
+     13.0
+    ],
+    "tensile_strength_mpa": [
+     80.0,
+     130.0
+    ],
+    "max_service_temp_c": [
+     100.0,
+     120.0
+    ],
+    "elongation_pct": [
+     0.5,
+     2.0
+    ],
+    "price_eur_kg": [
+     1.8,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.5,
+    "fossilFuelMjPerKg": 3.0,
+    "biomassFuelMjPerKg": 5.0,
+    "feedstockMjPerKg": 1.5,
+    "fixedKgco2ePerKg": 0.6,
+    "quality": "estimate",
+    "source": "",
+    "note": "Includes sea freight from China. Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "cork",
+   "name": "Cork, agglomerated",
+   "family": "natural",
+   "origin": "bio-based",
+   "endOfLife": "biodegradable",
+   "processes": [
+    "cutting",
+    "compression",
+    "cnc"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     150.0,
+     250.0
+    ],
+    "youngs_modulus_gpa": [
+     0.01,
+     0.04
+    ],
+    "tensile_strength_mpa": [
+     0.5,
+     1.5
+    ],
+    "max_service_temp_c": [
+     90.0,
+     120.0
+    ],
+    "elongation_pct": [
+     5.0,
+     20.0
+    ],
+    "price_eur_kg": [
+     4.0,
+     10.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.3,
+    "fossilFuelMjPerKg": 2.0,
+    "biomassFuelMjPerKg": 5.0,
+    "feedstockMjPerKg": 1.0,
+    "fixedKgco2ePerKg": 0.25,
+    "quality": "estimate",
+    "source": "",
+    "note": "Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "cardboard",
+   "name": "Corrugated cardboard",
+   "family": "natural",
+   "origin": "mixed",
+   "endOfLife": "recyclable",
+   "processes": [
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     120.0,
+     200.0
+    ],
+    "youngs_modulus_gpa": [
+     0.2,
+     0.9
+    ],
+    "tensile_strength_mpa": [
+     2.0,
+     7.0
+    ],
+    "max_service_temp_c": [
+     90.0,
+     110.0
+    ],
+    "elongation_pct": [
+     1.0,
+     4.0
+    ],
+    "price_eur_kg": [
+     0.6,
+     1.3
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.8,
+    "fossilFuelMjPerKg": 8.0,
+    "biomassFuelMjPerKg": 5.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.6,
+    "quality": "estimate",
+    "source": "",
+    "note": "Biogenic carbon excluded."
+   }
+  },
+  {
+   "id": "leather",
+   "name": "Leather, bovine",
+   "family": "natural",
+   "origin": "bio-based",
+   "endOfLife": "limited",
+   "processes": [
+    "cutting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     850.0,
+     1000.0
+    ],
+    "youngs_modulus_gpa": [
+     0.05,
+     0.4
+    ],
+    "tensile_strength_mpa": [
+     15.0,
+     35.0
+    ],
+    "max_service_temp_c": [
+     80.0,
+     110.0
+    ],
+    "elongation_pct": [
+     30.0,
+     70.0
+    ],
+    "price_eur_kg": [
+     20.0,
+     60.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 2.0,
+    "fossilFuelMjPerKg": 35.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 15.0,
+    "quality": "estimate",
+    "source": "",
+    "note": "Dominated by how cattle emissions are allocated; range about 5-30+."
+   }
+  },
+  {
+   "id": "glass-soda",
+   "name": "Soda-lime glass",
+   "family": "glass",
+   "origin": "primary",
+   "endOfLife": "recyclable",
+   "processes": [
+    "blowing",
+    "casting",
+    "sheet"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     2460.0,
+     2520.0
+    ],
+    "youngs_modulus_gpa": [
+     69.0,
+     73.0
+    ],
+    "tensile_strength_mpa": [
+     30.0,
+     60.0
+    ],
+    "max_service_temp_c": [
+     250.0,
+     300.0
+    ],
+    "elongation_pct": [
+     0.05,
+     0.1
+    ],
+    "price_eur_kg": [
+     0.6,
+     1.5
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.25,
+    "fossilFuelMjPerKg": 9.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.9,
+    "quality": "estimate",
+    "source": "",
+    "note": "Includes carbonate process CO2."
+   }
+  },
+  {
+   "id": "glass-boro",
+   "name": "Borosilicate glass",
+   "family": "glass",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "blowing",
+    "casting"
+   ],
+   "transparent": true,
+   "properties": {
+    "density_kg_m3": [
+     2220.0,
+     2250.0
+    ],
+    "youngs_modulus_gpa": [
+     62.0,
+     65.0
+    ],
+    "tensile_strength_mpa": [
+     25.0,
+     60.0
+    ],
+    "max_service_temp_c": [
+     400.0,
+     500.0
+    ],
+    "elongation_pct": [
+     0.05,
+     0.1
+    ],
+    "price_eur_kg": [
+     3.0,
+     8.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 1.0,
+    "fossilFuelMjPerKg": 15.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 1.3,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "porcelain",
+   "name": "Porcelain",
+   "family": "ceramic",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "slip-casting",
+    "compression"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     2300.0,
+     2500.0
+    ],
+    "youngs_modulus_gpa": [
+     60.0,
+     90.0
+    ],
+    "tensile_strength_mpa": [
+     35.0,
+     70.0
+    ],
+    "max_service_temp_c": [
+     900.0,
+     1100.0
+    ],
+    "elongation_pct": [
+     0.05,
+     0.1
+    ],
+    "price_eur_kg": [
+     2.0,
+     8.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.6,
+    "fossilFuelMjPerKg": 18.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 1.2,
+    "quality": "estimate",
+    "source": "",
+    "note": "Two firings."
+   }
+  },
+  {
+   "id": "stoneware",
+   "name": "Stoneware",
+   "family": "ceramic",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "slip-casting",
+    "compression"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     2000.0,
+     2400.0
+    ],
+    "youngs_modulus_gpa": [
+     30.0,
+     60.0
+    ],
+    "tensile_strength_mpa": [
+     15.0,
+     45.0
+    ],
+    "max_service_temp_c": [
+     800.0,
+     1000.0
+    ],
+    "elongation_pct": [
+     0.05,
+     0.1
+    ],
+    "price_eur_kg": [
+     1.0,
+     4.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.3,
+    "fossilFuelMjPerKg": 10.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.7,
+    "quality": "estimate",
+    "source": "",
+    "note": ""
+   }
+  },
+  {
+   "id": "alumina",
+   "name": "Alumina ceramic, 99%",
+   "family": "ceramic",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "compression",
+    "cnc"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     3800.0,
+     3950.0
+    ],
+    "youngs_modulus_gpa": [
+     350.0,
+     400.0
+    ],
+    "tensile_strength_mpa": [
+     250.0,
+     350.0
+    ],
+    "max_service_temp_c": [
+     1500.0,
+     1700.0
+    ],
+    "elongation_pct": [
+     0.05,
+     0.1
+    ],
+    "price_eur_kg": [
+     15.0,
+     40.0
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 3.0,
+    "fossilFuelMjPerKg": 50.0,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 4.0,
+    "quality": "estimate",
+    "source": "",
+    "note": "Refining, sintering and grinding."
+   }
+  },
+  {
+   "id": "concrete",
+   "name": "Concrete C25/30",
+   "family": "ceramic",
+   "origin": "primary",
+   "endOfLife": "limited",
+   "processes": [
+    "casting"
+   ],
+   "transparent": false,
+   "properties": {
+    "density_kg_m3": [
+     2300.0,
+     2400.0
+    ],
+    "youngs_modulus_gpa": [
+     28.0,
+     33.0
+    ],
+    "tensile_strength_mpa": [
+     2.0,
+     3.5
+    ],
+    "max_service_temp_c": [
+     250.0,
+     300.0
+    ],
+    "elongation_pct": [
+     0.01,
+     0.05
+    ],
+    "price_eur_kg": [
+     0.05,
+     0.12
+    ]
+   },
+   "energy": {
+    "electricityKwhPerKg": 0.03,
+    "fossilFuelMjPerKg": 0.6,
+    "biomassFuelMjPerKg": 0.0,
+    "feedstockMjPerKg": 0.0,
+    "fixedKgco2ePerKg": 0.126,
+    "quality": "derived",
+    "source": "https://kps.fsv.cvut.cz/upload/files/icev2.0summarytables.pdf",
+    "note": "ICE v2 RC25/30 0.140 kg CO2e/kg; electricity estimated."
+   }
+  }
+ ],
+ "grid": [
+  {
+   "code": "AR",
+   "country": "Argentina",
+   "gco2ePerKwh": 346.0,
+   "year": 2025
+  },
+  {
+   "code": "AU",
+   "country": "Australia",
+   "gco2ePerKwh": 525.18,
+   "year": 2025
+  },
+  {
+   "code": "AT",
+   "country": "Austria",
+   "gco2ePerKwh": 116.91,
+   "year": 2025
+  },
+  {
+   "code": "BH",
+   "country": "Bahrain",
+   "gco2ePerKwh": 902.24,
+   "year": 2024
+  },
+  {
+   "code": "BD",
+   "country": "Bangladesh",
+   "gco2ePerKwh": 696.13,
+   "year": 2025
+  },
+  {
+   "code": "BE",
+   "country": "Belgium",
+   "gco2ePerKwh": 149.82,
+   "year": 2025
+  },
+  {
+   "code": "BR",
+   "country": "Brazil",
+   "gco2ePerKwh": 109.95,
+   "year": 2025
+  },
+  {
+   "code": "BG",
+   "country": "Bulgaria",
+   "gco2ePerKwh": 275.55,
+   "year": 2025
+  },
+  {
+   "code": "CA",
+   "country": "Canada",
+   "gco2ePerKwh": 190.72,
+   "year": 2025
+  },
+  {
+   "code": "CL",
+   "country": "Chile",
+   "gco2ePerKwh": 289.49,
+   "year": 2025
+  },
+  {
+   "code": "CN",
+   "country": "China",
+   "gco2ePerKwh": 525.34,
+   "year": 2025
+  },
+  {
+   "code": "CO",
+   "country": "Colombia",
+   "gco2ePerKwh": 186.81,
+   "year": 2025
+  },
+  {
+   "code": "HR",
+   "country": "Croatia",
+   "gco2ePerKwh": 158.5,
+   "year": 2025
+  },
+  {
+   "code": "CZ",
+   "country": "Czechia",
+   "gco2ePerKwh": 401.46,
+   "year": 2025
+  },
+  {
+   "code": "DK",
+   "country": "Denmark",
+   "gco2ePerKwh": 114.41,
+   "year": 2025
+  },
+  {
+   "code": "EG",
+   "country": "Egypt",
+   "gco2ePerKwh": 563.23,
+   "year": 2025
+  },
+  {
+   "code": "EE",
+   "country": "Estonia",
+   "gco2ePerKwh": 319.15,
+   "year": 2025
+  },
+  {
+   "code": "FI",
+   "country": "Finland",
+   "gco2ePerKwh": 57.47,
+   "year": 2025
+  },
+  {
+   "code": "FR",
+   "country": "France",
+   "gco2ePerKwh": 41.44,
+   "year": 2025
+  },
+  {
+   "code": "DE",
+   "country": "Germany",
+   "gco2ePerKwh": 329.65,
+   "year": 2025
+  },
+  {
+   "code": "GR",
+   "country": "Greece",
+   "gco2ePerKwh": 315.09,
+   "year": 2025
+  },
+  {
+   "code": "HU",
+   "country": "Hungary",
+   "gco2ePerKwh": 163.02,
+   "year": 2025
+  },
+  {
+   "code": "IS",
+   "country": "Iceland",
+   "gco2ePerKwh": 27.82,
+   "year": 2024
+  },
+  {
+   "code": "IN",
+   "country": "India",
+   "gco2ePerKwh": 670.13,
+   "year": 2025
+  },
+  {
+   "code": "ID",
+   "country": "Indonesia",
+   "gco2ePerKwh": 680.25,
+   "year": 2024
+  },
+  {
+   "code": "IR",
+   "country": "Iran",
+   "gco2ePerKwh": 659.53,
+   "year": 2025
+  },
+  {
+   "code": "IE",
+   "country": "Ireland",
+   "gco2ePerKwh": 256.54,
+   "year": 2025
+  },
+  {
+   "code": "IL",
+   "country": "Israel",
+   "gco2ePerKwh": 492.69,
+   "year": 2025
+  },
+  {
+   "code": "IT",
+   "country": "Italy",
+   "gco2ePerKwh": 284.78,
+   "year": 2025
+  },
+  {
+   "code": "JP",
+   "country": "Japan",
+   "gco2ePerKwh": 477.26,
+   "year": 2025
+  },
+  {
+   "code": "KZ",
+   "country": "Kazakhstan",
+   "gco2ePerKwh": 805.32,
+   "year": 2025
+  },
+  {
+   "code": "LV",
+   "country": "Latvia",
+   "gco2ePerKwh": 138.76,
+   "year": 2025
+  },
+  {
+   "code": "LT",
+   "country": "Lithuania",
+   "gco2ePerKwh": 138.36,
+   "year": 2025
+  },
+  {
+   "code": "MY",
+   "country": "Malaysia",
+   "gco2ePerKwh": 601.97,
+   "year": 2025
+  },
+  {
+   "code": "MX",
+   "country": "Mexico",
+   "gco2ePerKwh": 474.02,
+   "year": 2025
+  },
+  {
+   "code": "MA",
+   "country": "Morocco",
+   "gco2ePerKwh": 596.4,
+   "year": 2025
+  },
+  {
+   "code": "NL",
+   "country": "Netherlands",
+   "gco2ePerKwh": 253.56,
+   "year": 2025
+  },
+  {
+   "code": "NZ",
+   "country": "New Zealand",
+   "gco2ePerKwh": 92.76,
+   "year": 2025
+  },
+  {
+   "code": "NO",
+   "country": "Norway",
+   "gco2ePerKwh": 28.11,
+   "year": 2025
+  },
+  {
+   "code": "OM",
+   "country": "Oman",
+   "gco2ePerKwh": 544.47,
+   "year": 2025
+  },
+  {
+   "code": "PK",
+   "country": "Pakistan",
+   "gco2ePerKwh": 346.56,
+   "year": 2025
+  },
+  {
+   "code": "PE",
+   "country": "Peru",
+   "gco2ePerKwh": 238.25,
+   "year": 2025
+  },
+  {
+   "code": "PH",
+   "country": "Philippines",
+   "gco2ePerKwh": 588.29,
+   "year": 2025
+  },
+  {
+   "code": "PL",
+   "country": "Poland",
+   "gco2ePerKwh": 588.6,
+   "year": 2025
+  },
+  {
+   "code": "PT",
+   "country": "Portugal",
+   "gco2ePerKwh": 127.91,
+   "year": 2025
+  },
+  {
+   "code": "QA",
+   "country": "Qatar",
+   "gco2ePerKwh": 581.52,
+   "year": 2025
+  },
+  {
+   "code": "RO",
+   "country": "Romania",
+   "gco2ePerKwh": 250.75,
+   "year": 2025
+  },
+  {
+   "code": "RU",
+   "country": "Russia",
+   "gco2ePerKwh": 449.73,
+   "year": 2025
+  },
+  {
+   "code": "SA",
+   "country": "Saudi Arabia",
+   "gco2ePerKwh": 691.95,
+   "year": 2024
+  },
+  {
+   "code": "RS",
+   "country": "Serbia",
+   "gco2ePerKwh": 695.8,
+   "year": 2025
+  },
+  {
+   "code": "SG",
+   "country": "Singapore",
+   "gco2ePerKwh": 497.09,
+   "year": 2025
+  },
+  {
+   "code": "SK",
+   "country": "Slovakia",
+   "gco2ePerKwh": 94.85,
+   "year": 2025
+  },
+  {
+   "code": "SI",
+   "country": "Slovenia",
+   "gco2ePerKwh": 183.29,
+   "year": 2025
+  },
+  {
+   "code": "ZA",
+   "country": "South Africa",
+   "gco2ePerKwh": 699.29,
+   "year": 2025
+  },
+  {
+   "code": "KR",
+   "country": "South Korea",
+   "gco2ePerKwh": 417.06,
+   "year": 2025
+  },
+  {
+   "code": "ES",
+   "country": "Spain",
+   "gco2ePerKwh": 153.6,
+   "year": 2025
+  },
+  {
+   "code": "SE",
+   "country": "Sweden",
+   "gco2ePerKwh": 35.26,
+   "year": 2025
+  },
+  {
+   "code": "CH",
+   "country": "Switzerland",
+   "gco2ePerKwh": 39.22,
+   "year": 2025
+  },
+  {
+   "code": "TW",
+   "country": "Taiwan",
+   "gco2ePerKwh": 633.21,
+   "year": 2025
+  },
+  {
+   "code": "TH",
+   "country": "Thailand",
+   "gco2ePerKwh": 545.74,
+   "year": 2025
+  },
+  {
+   "code": "TR",
+   "country": "Turkey",
+   "gco2ePerKwh": 474.74,
+   "year": 2025
+  },
+  {
+   "code": "UA",
+   "country": "Ukraine",
+   "gco2ePerKwh": 250.47,
+   "year": 2022
+  },
+  {
+   "code": "AE",
+   "country": "United Arab Emirates",
+   "gco2ePerKwh": 467.51,
+   "year": 2024
+  },
+  {
+   "code": "GB",
+   "country": "United Kingdom",
+   "gco2ePerKwh": 217.41,
+   "year": 2025
+  },
+  {
+   "code": "US",
+   "country": "United States",
+   "gco2ePerKwh": 384.4,
+   "year": 2025
+  },
+  {
+   "code": "VN",
+   "country": "Vietnam",
+   "gco2ePerKwh": 460.73,
+   "year": 2025
+  }
+ ]
+}

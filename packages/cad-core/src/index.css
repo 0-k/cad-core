@@ -1223,6 +1223,8 @@ button[data-has-sub="true"] {
 }
 
 .feature-tab-switch--bar {
+  /* Host apps can add tabs: wrap instead of overflowing the rail. */
+  flex-wrap: wrap;
   width: 100%;
   border-radius: 6px;
 }
