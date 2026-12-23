@@ -15,11 +15,25 @@ import {
   massKg,
   materialById,
   MATERIALS,
+  shapingPerKg,
   type Basis,
+  type Material,
 } from "./materials";
 
 const FAMILIES = [...new Set(MATERIALS.map((m) => m.family))];
 const CUSTOM = "custom";
+const FOOD_LABEL: Record<string, string> = {
+  common: "common, with a compliant grade",
+  limited: "limited",
+  avoid: "avoid",
+};
+/** Property, label and unit, in the order shown. */
+const FACTS = [
+  ["youngs_modulus_gpa", "Stiffness", "GPa"],
+  ["tensile_strength_mpa", "Strength", "MPa"],
+  ["impact_izod_j_m", "Impact, notched Izod", "J/m"],
+  ["max_service_temp_c", "Max temperature", "°C"],
+] as const;
 
 function formatMass(kg: number): string {
   return kg < 1 ? `${(kg * 1000).toPrecision(3)} g` : `${kg.toFixed(2)} kg`;
@@ -42,6 +56,8 @@ export function MaterialsPanel() {
   const setActiveFeatureId = useCadStore((s) => s.setActiveFeatureId);
   const [basis, setBasis] = useState<Basis>("volume");
   const [sameProcess, setSameProcess] = useState(true);
+  const [outdoor, setOutdoor] = useState(false);
+  const [food, setFood] = useState(false);
   const [lastCountry, setLastCountry] = useState(DEFAULT_COUNTRY);
 
   const ids = Object.keys(bodies);
@@ -73,7 +89,8 @@ export function MaterialsPanel() {
     const mass = massKg(m, bodies[id]!.volumeMm3);
     assigned += 1;
     totalMass += mass;
-    totalCo2 += mass * footprintPerKg(m, intensityOf(a));
+    const grid = intensityOf(a);
+    totalCo2 += mass * (footprintPerKg(m, grid) + shapingPerKg(m, a.process, grid));
   }
 
   return (
@@ -127,6 +144,10 @@ export function MaterialsPanel() {
           setBasis={setBasis}
           sameProcess={sameProcess}
           setSameProcess={setSameProcess}
+          outdoor={outdoor}
+          setOutdoor={setOutdoor}
+          food={food}
+          setFood={setFood}
           onChange={(next) => {
             setLastCountry(next.country);
             save(next);
@@ -144,7 +165,7 @@ export function MaterialsPanel() {
       ) : null}
       <p className="muted">
         Screening values, cradle to gate. Not an LCA. Check strength and
-        supplier data before you switch.
+        supplier data before you switch. Food contact is a guide, not an approval.
       </p>
     </div>
   );
@@ -157,6 +178,10 @@ function AssignedBody({
   setBasis,
   sameProcess,
   setSameProcess,
+  outdoor,
+  setOutdoor,
+  food,
+  setFood,
   onChange,
 }: {
   assignment: Assignment;
@@ -165,13 +190,25 @@ function AssignedBody({
   setBasis: (basis: Basis) => void;
   sameProcess: boolean;
   setSameProcess: (on: boolean) => void;
+  outdoor: boolean;
+  setOutdoor: (on: boolean) => void;
+  food: boolean;
+  setFood: (on: boolean) => void;
   onChange: (next: Assignment) => void;
 }) {
   const material = materialById(assignment.indexMaterialId)!;
   const grid = intensityOf(assignment);
   const mass = massKg(material, volumeMm3);
   const isCustom = assignment.gco2ePerKwh !== undefined;
-  const swaps = lowerFootprintSwaps(material, grid, { basis, sameProcess });
+  const swaps = lowerFootprintSwaps(material, grid, {
+    basis,
+    sameProcess,
+    outdoor,
+    food,
+  });
+  const shaping = assignment.process ? material.shaping[assignment.process] : undefined;
+  const shapingCo2 = mass * shapingPerKg(material, assignment.process, grid);
+  const { gco2ePerKwh: _custom, ...withoutCustom } = assignment;
 
   return (
     <>
@@ -180,11 +217,10 @@ function AssignedBody({
         <select
           value={isCustom ? CUSTOM : assignment.country}
           onChange={(e) => {
-            const { indexMaterialId, country } = assignment;
             onChange(
               e.target.value === CUSTOM
-                ? { indexMaterialId, country, gco2ePerKwh: Math.round(grid) }
-                : { indexMaterialId, country: e.target.value },
+                ? { ...assignment, gco2ePerKwh: Math.round(grid) }
+                : { ...withoutCustom, country: e.target.value },
             );
           }}
         >
@@ -220,6 +256,24 @@ function AssignedBody({
         </label>
       ) : null}
 
+      <label className="field">
+        <span>Shaped by</span>
+        <select
+          value={assignment.process ?? ""}
+          onChange={(e) => {
+            const { process: _old, ...rest } = assignment;
+            onChange(e.target.value ? { ...rest, process: e.target.value } : rest);
+          }}
+        >
+          <option value="">Not counted</option>
+          {material.processes.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <dl className="materials-figures">
         <div>
           <dt>Mass</dt>
@@ -227,10 +281,20 @@ function AssignedBody({
         </div>
         <div>
           <dt>Footprint</dt>
-          <dd>{formatCo2(mass * footprintPerKg(material, grid))}</dd>
+          <dd>{formatCo2(mass * footprintPerKg(material, grid) + shapingCo2)}</dd>
         </div>
+        {shaping ? (
+          <div title={shaping.note}>
+            <dt>of which shaping</dt>
+            <dd>
+              {shaping.quality === "included"
+                ? "included"
+                : `${formatCo2(shapingCo2)}${shaping.quality === "estimate" ? " (estimate)" : ""}`}
+            </dd>
+          </div>
+        ) : null}
         <div>
-          <dt>Electricity to make it</dt>
+          <dt>Electricity in the material</dt>
           <dd>
             {(mass * material.energy.electricityKwhPerKg).toPrecision(2)} kWh
           </dd>
@@ -241,6 +305,7 @@ function AssignedBody({
           ? "Energy data: based on a published source"
           : "Energy data: rough estimate"}
       </p>
+      <MaterialFacts material={material} />
 
       <h4>Similar, with a lower footprint</h4>
       <label className="field">
@@ -259,6 +324,22 @@ function AssignedBody({
           onChange={(e) => setSameProcess(e.target.checked)}
         />
         Can be made the same way
+      </label>
+      <label className="materials-check">
+        <input
+          type="checkbox"
+          checked={outdoor}
+          onChange={(e) => setOutdoor(e.target.checked)}
+        />
+        Good UV resistance
+      </label>
+      <label className="materials-check">
+        <input
+          type="checkbox"
+          checked={food}
+          onChange={(e) => setFood(e.target.checked)}
+        />
+        Commonly used with food
       </label>
       {swaps.length === 0 ? (
         <p className="muted">No close match with a lower footprint.</p>
@@ -288,6 +369,9 @@ function AssignedBody({
           ))}
         </ul>
       )}
+      {assignment.process && swaps.length > 0 ? (
+        <p className="muted">These changes leave out shaping.</p>
+      ) : null}
       {basis !== "volume" && swaps.length > 0 ? (
         <p className="muted">
           Changes assume the part is resized for equal stiffness. “Use” changes
@@ -295,5 +379,50 @@ function AssignedBody({
         </p>
       ) : null}
     </>
+  );
+}
+
+function SourceLink({ material, field }: { material: Material; field: string }) {
+  const source = material.sources[field];
+  if (!source || source.urls.length === 0) {
+    return <span className="muted">estimate</span>;
+  }
+  return (
+    <a href={source.urls[0]} target="_blank" rel="noreferrer" title={source.note}>
+      source
+    </a>
+  );
+}
+
+function MaterialFacts({ material }: { material: Material }) {
+  return (
+    <details>
+      <summary>Properties and sources</summary>
+      <dl className="materials-facts">
+        {FACTS.map(([field, label, unit]) => {
+          const range = material.properties[field];
+          return range ? (
+            <div key={field}>
+              <dt>{label}</dt>
+              <dd>
+                {range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`} {unit}
+              </dd>
+              <SourceLink material={material} field={field} />
+            </div>
+          ) : null;
+        })}
+        <div>
+          <dt>UV resistance</dt>
+          <dd>{material.uvResistance}</dd>
+          <SourceLink material={material} field="uv_resistance" />
+        </div>
+        <div title={material.foodRule}>
+          <dt>Food contact</dt>
+          <dd>{FOOD_LABEL[material.foodContact] ?? material.foodContact}</dd>
+          <SourceLink material={material} field="food_contact" />
+        </div>
+      </dl>
+      <p className="muted">{material.foodRule}</p>
+    </details>
   );
 }

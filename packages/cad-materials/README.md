@@ -12,7 +12,7 @@ registerMaterials(); // before mountCadApp()
 ```
 
 Assignments are stored in `doc.materials[featureId]` as `indexMaterialId`,
-`country` and an optional `gco2ePerKwh`. Other fields there are left alone.
+`country`, and optional `gco2ePerKwh` and `process`. Other fields there are left alone.
 
 ## Data
 
@@ -24,7 +24,11 @@ edit them here. To update both:
 material-index-export out/
 ```
 
-Footprints are screening values: cradle to gate, biogenic carbon excluded, one
-country's grid for all electricity. Property ranges are typical values without
-a source, and many energy figures are estimates (`energy.quality`). Grid data:
-Ember (2026) and others via Our World in Data, CC BY 4.0.
+Footprints are screening values: cradle to gate plus shaping when a process is
+chosen, biogenic carbon excluded, one country's grid for all electricity. The
+panel links each property to its source or marks it as an estimate. Food
+contact is a guide to common practice, not an approval.
+
+Grid data: Ember (2026) and others via Our World in Data, CC BY 4.0. Resin
+data: [ResinBridge](https://resinbridge.com/resin-properties-dataset), CC BY
+4.0. The other sources are listed per value in `materials.json`.

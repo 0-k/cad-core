@@ -83,3 +83,32 @@
   color: var(--ink);
   cursor: pointer;
 }
+
+.materials-panel summary {
+  cursor: pointer;
+}
+
+.materials-facts {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0;
+}
+
+.materials-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.materials-facts dt {
+  color: var(--muted);
+}
+
+.materials-facts dd {
+  margin: 0;
+}
+
+.materials-facts a {
+  color: inherit;
+  text-decoration: underline;
+}

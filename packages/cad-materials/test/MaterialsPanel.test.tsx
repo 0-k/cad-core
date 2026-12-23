@@ -36,6 +36,21 @@ describe("MaterialsPanel", () => {
     expect(stored()?.indexMaterialId).toBe("al-6061");
   });
 
+  it("counts shaping and shows where values come from", () => {
+    render(<MaterialsPanel />);
+    fireEvent.change(screen.getByLabelText("Material"), { target: { value: "abs" } });
+    fireEvent.change(screen.getByLabelText("Made in"), { target: { value: "custom" } });
+    const before = stored();
+    expect(screen.queryByText("of which shaping")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Shaped by"), { target: { value: "injection" } });
+    expect(stored()).toEqual({ ...before, process: "injection" });
+    expect(screen.getByText("of which shaping")).toBeTruthy();
+    expect(screen.getByText("Impact, notched Izod")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "source", hidden: true }).length).toBeGreaterThan(3);
+    fireEvent.change(screen.getByLabelText("Shaped by"), { target: { value: "" } });
+    expect(stored()).toEqual(before);
+  });
+
   it("accepts a custom mix and rejects a negative one", () => {
     render(<MaterialsPanel />);
     fireEvent.change(screen.getByLabelText("Material"), { target: { value: "abs" } });

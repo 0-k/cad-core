@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDefaultDocument } from "@materialssystems/cad-core/domain/document";
 import type { CadDocument, CadFeature } from "@materialssystems/cad-core/domain/types";
 import { assignmentOf, withAssignment } from "../src/assignment";
-import { footprintPerKg, gridByCode, lowerFootprintSwaps, massKg, materialById, type Basis } from "../src/materials";
+import { footprintPerKg, gridByCode, lowerFootprintSwaps, massKg, materialById, shapingPerKg, survivesOutdoors, type Basis } from "../src/materials";
 import cases from "./reference-cases.json";
 
 describe("matching", () => {
@@ -27,6 +27,25 @@ describe("matching", () => {
     for (const m of lowerFootprintSwaps(abs, 330, { sameProcess: true, limit: 50 })) {
       expect(m.material.processes.some((p) => abs.processes.includes(p))).toBe(true);
     }
+  });
+
+  it("can keep to outdoor and food-contact materials", () => {
+    const pmma = materialById("pmma")!;
+    const opts = { basis: "volume" as const, limit: 50 };
+    const all = lowerFootprintSwaps(pmma, 330, opts);
+    const outdoor = lowerFootprintSwaps(pmma, 330, { ...opts, outdoor: true });
+    const food = lowerFootprintSwaps(pmma, 330, { ...opts, food: true });
+    expect(outdoor.length).toBeLessThan(all.length);
+    expect(outdoor.every((m) => survivesOutdoors(m.material))).toBe(true);
+    expect(food.length).toBeGreaterThan(0);
+    expect(food.every((m) => m.material.foodContact === "common")).toBe(true);
+  });
+
+  it("adds shaping for the country's electricity", () => {
+    const abs = materialById("abs")!;
+    expect(shapingPerKg(abs, "injection", 400)).toBeCloseTo(0.5, 9);
+    expect(shapingPerKg(abs, undefined, 400)).toBe(0);
+    expect(shapingPerKg(materialById("zinc-zamak3")!, "casting", 0)).toBeCloseTo(9 * 0.0561, 9);
   });
 
   it("works out mass and footprint", () => {
@@ -67,6 +86,17 @@ describe("assignment", () => {
     expect(next.materials!.ex).toEqual({
       presetId: "steel-generic", indexMaterialId: "abs", country: "DE",
     });
+  });
+
+  it("drops a process the material cannot use", () => {
+    const doc = withAssignment(docWithFillet(), "ex", {
+      indexMaterialId: "abs", country: "DE", process: "injection",
+    });
+    expect(assignmentOf(doc, "ex")?.process).toBe("injection");
+    const swapped = withAssignment(doc, "ex", {
+      indexMaterialId: "oak", country: "DE", process: "injection",
+    });
+    expect(assignmentOf(swapped, "ex")).toEqual({ indexMaterialId: "oak", country: "DE" });
   });
 
   it("ignores broken values from a file", () => {

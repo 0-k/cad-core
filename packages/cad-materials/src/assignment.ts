@@ -11,15 +11,17 @@ export type Assignment = {
   country: string;
   /** Overrides the country when set. */
   gco2ePerKwh?: number;
+  /** How the part is shaped. Adds that step to the footprint when set. */
+  process?: string;
 };
 
 function read(doc: CadDocument, featureId: string): Assignment | null {
   const raw = doc.materials?.[featureId];
   if (typeof raw !== "object" || raw === null) return null;
-  const { indexMaterialId, country, gco2ePerKwh } = raw as Record<string, unknown>;
-  if (typeof indexMaterialId !== "string" || !materialById(indexMaterialId)) {
-    return null;
-  }
+  const { indexMaterialId, country, gco2ePerKwh, process } = raw as Record<string, unknown>;
+  if (typeof indexMaterialId !== "string") return null;
+  const material = materialById(indexMaterialId);
+  if (!material) return null;
   const custom =
     typeof gco2ePerKwh === "number" && Number.isFinite(gco2ePerKwh) && gco2ePerKwh >= 0;
   return {
@@ -27,6 +29,10 @@ function read(doc: CadDocument, featureId: string): Assignment | null {
     country:
       typeof country === "string" && gridByCode(country) ? country : DEFAULT_COUNTRY,
     ...(custom ? { gco2ePerKwh } : {}),
+    // A process the material cannot use is dropped, for example after a swap.
+    ...(typeof process === "string" && material.processes.includes(process)
+      ? { process }
+      : {}),
   };
 }
 
@@ -67,6 +73,7 @@ export function withAssignment(
     typeof raw === "object" && raw !== null ? { ...raw } : {};
   delete kept.country;
   delete kept.gco2ePerKwh;
+  delete kept.process;
   // null stops a cleared body from inheriting its parent's material again.
   const entry = next ? { ...kept, ...next } : { ...kept, indexMaterialId: null };
   return { ...doc, materials: { ...doc.materials, [bodyId]: entry } };
