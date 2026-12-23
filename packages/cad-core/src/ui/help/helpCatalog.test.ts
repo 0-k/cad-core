@@ -5,6 +5,7 @@ import { HELP_UI_KEYS } from "../../i18n/helpMessages";
 import { TOOL_CATALOG } from "../../tools/catalog";
 import {
   filterHelpEntries,
+  groupHelpEntries,
   HELP_REF_ENTRIES,
   HELP_REF_GROUP_ORDER,
   HELP_TREE_ACTIONS,
@@ -75,6 +76,32 @@ describe("help catalog", () => {
     for (const action of HELP_TREE_ACTIONS) {
       expect(action.icon).toBeTruthy();
     }
+  });
+
+  it("groups the overview into catalog chapters", () => {
+    const msg = getMessages("en");
+    const chapters = groupHelpEntries(
+      filterHelpEntries(HELP_REF_ENTRIES, { group: "all", query: "", msg }),
+    );
+    expect(chapters.map((c) => c.group)).toEqual([
+      "navigate",
+      "draw",
+      "modify",
+      "boolean",
+      "constraint",
+      "solid",
+      "boolean3d",
+      "layers",
+      "appbar",
+    ]);
+    expect(chapters.find((c) => c.group === "draw")?.entries.some((e) => e.id === "line")).toBe(
+      true,
+    );
+    expect(
+      groupHelpEntries(
+        filterHelpEntries(HELP_REF_ENTRIES, { group: "all", query: "extrude", msg }),
+      ).every((c) => c.entries.length > 0),
+    ).toBe(true);
   });
 
   it("exposes the Help filter groups in the documented order", () => {

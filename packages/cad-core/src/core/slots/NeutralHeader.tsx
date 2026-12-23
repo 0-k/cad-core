@@ -4,7 +4,7 @@ import { useMessages } from "../../i18n";
 import { useCadStore } from "../../store/cadStore";
 import { getCoreConfig } from "../config";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import "./shell.css";
+import { ToolDisplaySwitcher } from "./ToolDisplaySwitcher";
 
 /** Generic app chrome when no product Header is registered. No logo. */
 export function NeutralHeader() {
@@ -16,6 +16,7 @@ export function NeutralHeader() {
       <span className="core-header__title">{title}</span>
       <div className="core-header__actions">
         <LanguageSwitcher />
+        <ToolDisplaySwitcher />
         <Button
           type="button"
           variant="ghost"

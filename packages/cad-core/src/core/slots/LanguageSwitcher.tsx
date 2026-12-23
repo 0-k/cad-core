@@ -21,7 +21,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     >
       {LOCALES.map((item) => (
         <option key={item.code} value={item.code}>
-          {item.label}
+          {item.short}
         </option>
       ))}
     </select>

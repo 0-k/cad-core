@@ -14,6 +14,7 @@ export {
   hasCloudDrawer,
   HeaderSlot,
   LanguageSwitcher,
+  ToolDisplaySwitcher,
   mergeDocLifecycle,
   mergeStoreSlices,
   NeutralHeader,
